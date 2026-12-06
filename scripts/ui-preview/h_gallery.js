@@ -42,9 +42,10 @@ function render(board, inst) {
     if (n.tag === 'sc-for') { const l = hole(n.attrs, 'list', scope) || []; const as = attr(n.attrs, 'as'); l.forEach((it) => n.kids.forEach((k) => walk(k, { ...scope, [as]: it }, ctx, depth))); return; }
     if (n.tag === 'dc-import') {
       const name = attr(n.attrs, 'name');
-      if (article) article.raw.push({ name, depth });
+      const tag = name === 'StatusIcon' && attr(n.attrs, 'status') !== null;
+      if (article && !tag) article.raw.push({ name, depth });
       const e = H.expandImport(n, scope, { report: true });
-      if (e) { if (article) article.expanded.push({ name: e.name, depth }); e.tree.kids.forEach((k) => walk(k, e.scope, ctx, depth + 1)); }
+      if (e) { if (article && !tag) article.expanded.push({ name: e.name, depth }); e.tree.kids.forEach((k) => walk(k, e.scope, ctx, depth + 1)); }
       return;
     }
     let next = ctx.top ? { article: ctx.article } : ctx;
@@ -72,10 +73,11 @@ const EXPECT = {
   'Inbox item': ['NeedsRow'],
   'Progress': ['ProgressCard'],
   'Receipt': ['Receipt'],
-  'Sender rule': ['SenderLine', 'StateFooter'],
   'Stat': ['StatTile'],
   'Page link': ['PageLink'],
   'Evidence': ['EvidenceCard'],
+  'Evidence, several': ['EvidenceCard'],
+  'Evidence, blocked': ['EvidenceCard'],
   'Handoff': ['HandoffCard'],
   'Handoff to an agent': ['HandoffCard'],
   'Agent result card': ['ResultCard'],
@@ -100,15 +102,18 @@ const EXPECT = {
   'Resource panel': ['ResourcePanel'],
   'Capacity': ['CapacityTable'],
   'External thread': ['ExternalThread'],
+  'Invite form': ['InviteForm'],
+  'Node peek': ['NodeGrid'],
   'Invite': ['InviteCard'],
-  'Members': ['MemberList']
+  'Members': ['MemberList'],
+  'Status icon': ['StatusIcon']
 };
 const SIGNATURES = {
   ScheduleEditForm: 'data-form="schedule-edit"',
   StatusGroup: '<section aria-label="{{ group.aria }}"',
   StatusBlock: 'aria-controls="{{ c.bodyId }}"',
   NeedsRow: 'role="listitem" id="{{ r.domId }}"',
-  EvidenceCard: '<section aria-label="{{ ev.aria }}"',
+  EvidenceCard: '<section aria-label="{{ ev.title }}"',
   PlanDraft: 'aria-label="Plan draft"',
   ApplyCard: 'aria-label="Apply card"',
   ResourcePanel: 'aria-label="Resources of this chat"',
@@ -119,9 +124,12 @@ const SIGNATURES = {
   CapacityTable: 'aria-label="Team capacity"',
   ExternalThread: 'aria-label="External thread"',
   InviteCard: 'aria-label="Invite"',
+  InviteForm: 'data-form="invite"',
+  NodeGrid: 'data-node-grid="{{ g.uid }}"',
   MemberList: 'aria-label="Members"',
+  StatusIcon: 'data-status-icon="{{ s.state }}"',
   SenderLine: '<strong>{{ sender.agent }}</strong>',
-  StateFooter: 'From KanthorD state at {{ footer.at }}',
+  StateFooter: 'data-ts="state">{{ footer.at }}</time>',
   ChatHeader: '<sc-for list="{{ h.crumbs }}"'
 };
 const DAILY_AGENTS = 'DailyAgents.dc.html';
@@ -134,20 +142,21 @@ const PLAN_RESUME = 'PlanResume.dc.html';
 const TEAM = 'Team.dc.html';
 const INVITE = 'Invite.dc.html';
 const AGENT_SESSION = 'AgentSession.dc.html';
+const NEW_CHAT = 'NewChat.dc.html';
 const SCHEDULE_PAGE = 'SchedulePage.dc.html';
 const SLASH_STATUS = 'SlashStatus.dc.html';
 const SLASH_SCHEDULE = 'SlashSchedule.dc.html';
 const SLASH_PLAN = 'SlashPlan.dc.html';
 const STRIP_BOARDS = [SLASH_SCHEDULE, SLASH_STATUS, SLASH_PLAN];
 const BOARD_LITERALS = {
-  EvidenceCard: [{ literal: 'aria-label="Research evidence"' }],
-  SenderLine: [{ literal: '<strong', boards: [AGENT_SESSION] }, { literal: '</strong> · 16:', boards: [MISSION_CHAT] }, { literal: '</strong> · {{', boards: [MISSION_CHAT] }, { literal: '<strong style="color:#1d2421">Reviewer', boards: [MISSION_CHAT] }],
-  StateFooter: [{ literal: 'From KanthorD state at', boards: [AGENT_SESSION, MISSION_CHAT] }],
+  EvidenceCard: [{ literal: 'Passkey provider research · examine' }],
+  SenderLine: [{ literal: '<strong', boards: [AGENT_SESSION, NEW_CHAT] }, { literal: '</strong> · 16:', boards: [MISSION_CHAT] }, { literal: '</strong> · {{', boards: [MISSION_CHAT] }, { literal: '<strong style="color:#1d2421">Reviewer', boards: [MISSION_CHAT] }],
+  StateFooter: [{ literal: 'From KanthorD state at', boards: [AGENT_SESSION, MISSION_CHAT, NEW_CHAT] }],
   HandoffCard: [{ literal: 'aria-label="Handoff"', boards: [DAILY_HANDOFF, DAILY_AGENTS, MISSION_CHAT] }, { literal: 'aria-label="Handoff from Daily"', boards: [PLAN_FRESH] }],
   ResultCard: [{ literal: 'aria-label="Result"', boards: [DAILY_HANDOFF, DAILY_AGENTS, MISSION_CHAT] }],
-  ChatHeader: [{ literal: 'aria-label="Breadcrumb"', boards: [PLAN, PLAN_FRESH, PLAN_RESUME, TEAM, INVITE, MISSION_CHAT, AGENT_SESSION] }],
+  ChatHeader: [{ literal: 'aria-label="Breadcrumb"', boards: [PLAN, PLAN_FRESH, PLAN_RESUME, TEAM, INVITE, MISSION_CHAT, AGENT_SESSION, NEW_CHAT] }],
   Receipt: [{ literal: 'role="status"', boards: [SCHEDULE_PAGE] }, { literal: '.receiptId', boards: [SLASH_SCHEDULE] }, { literal: '.receipt }}', boards: [SLASH_SCHEDULE] }, { literal: 'receiptData.', boards: [SLASH_SCHEDULE] }],
-  QuestionCard: [{ literal: 'One fact first', boards: [PLAN] }, { literal: 'aria-label="Choice"', boards: [SLASH_STATUS, SLASH_SCHEDULE] }],
+  QuestionCard: [{ literal: 'One fact first', boards: [PLAN] }, { literal: 'aria-label="Choice"', boards: [SLASH_STATUS, SLASH_SCHEDULE, NEW_CHAT] }],
   ItemCard: [{ literal: 'aria-label="Escalation"', boards: [INVITE] }],
   HandoffPicker: [{ literal: 'data-popup="true" role="group" aria-label="Hand off to"', boards: [DAILY_HANDOFF, DAILY_AGENTS] }],
   AgentStrip: [{ literal: 'aria-label="Agents"', boards: [DAILY_AGENTS, DAILY_HANDOFF, MISSION_CHAT, ...STRIP_BOARDS] }, { literal: 'role="group" aria-label="{{', boards: STRIP_BOARDS }],
@@ -156,7 +165,7 @@ const BOARD_LITERALS = {
   ScheduleCard: [{ literal: 'aria-label="Schedule item"', boards: [DAILY_AGENTS] }],
   DaySummary: [{ literal: 'aria-label="Summary of the day"', boards: [DAILY_DAY] }]
 };
-const PER_SCOPE = { shared: 6, daily: 21, planning: 8, team: 5 };
+const PER_SCOPE = { shared: 9, daily: 21, planning: 8, team: 6 };
 const MUTED = /#5d6963|#3c4641|#b9c4bd|opacity\s*:\s*(?:0?\.\d+|0|\d{1,2}%)\s*[;"']|(?:^|[;"'\s])color\s*:\s*(?:rgba|hsla)\([^)]*,\s*0?\.\d+\s*\)/i;
 
 const gallery = H.load('Components.dc.html');
@@ -166,7 +175,7 @@ safe('G1', () => {
   const v = make().renderVals();
   const r = render(gallery, make());
   cover.items += r.articles.length;
-  check('G1a', v.items.length === 40 && r.articles.length === 40, 'scope all lists ' + v.items.length + ' items and renders ' + r.articles.length + ' articles, not 40');
+  check('G1a', v.items.length === 44 && r.articles.length === 44, 'scope all lists ' + v.items.length + ' items and renders ' + r.articles.length + ' articles, not 44');
   const counts = Object.keys(PER_SCOPE).map((s) => {
     const items = make(s).renderVals().items.length;
     const articles = render(gallery, make(s)).articles.length;
@@ -205,7 +214,7 @@ safe('G4', () => {
   const probe = render({ ...gallery, tpl: gallery.tpl.replace('<sc-if value="{{ c.is.ScheduleEditForm }}"', '<div>x</div><sc-if value="{{ c.is.ScheduleEditForm }}"') }, make());
   const blind = probe.articles.filter((a) => a.leftText.join() !== 'x').length;
   const leftover = /white-space:pre-line|notLive|c\.sample\b/.test(gallery.tpl);
-  check('G4', bad.length === 0 && blind === 0 && probe.articles.length === 40 && r.articles.length === 40 && !leftover, 'left column text: ' + bad.slice(0, 3).join('; ') + '; detector misses the injected text on ' + blind + ' entries; sample branch left in template: ' + leftover);
+  check('G4', bad.length === 0 && blind === 0 && probe.articles.length === 44 && r.articles.length === 44 && !leftover, 'left column text: ' + bad.slice(0, 3).join('; ') + '; detector misses the injected text on ' + blind + ' entries; sample branch left in template: ' + leftover);
 });
 
 safe('G5', () => {
@@ -228,4 +237,76 @@ safe('G6', () => {
   const files = ['Components.dc.html'].concat(H.library().map((n) => n + '.dc.html').filter((f) => fs.existsSync(dir + f)));
   const bad = files.filter((f) => MUTED.test(fs.readFileSync(dir + f, 'utf8')));
   check('G6', bad.length === 0, 'muted tone in: ' + bad.join(', '));
+});
+
+const G6B_BOARDS = ['Plan', 'Team', 'PlanResume', 'PlanFresh', 'AgentSession', 'DailyDay', 'DailyHandoff', 'Invite', 'MissionChat', 'DailyAgents', 'SlashPlan', 'SlashStatus', 'SlashSchedule', 'SchedulePage', 'NewChat'];
+const TEXT_COLORS = new Set(['#1d2421', '#fff', '#ffffff', 'inherit', '#1f6f5c', '#164f42', '#7a470c', '#9a5b12', '#7a5a0c', '#244b66', '#5b3f78', '#4a3a63', '#8a2d1f']);
+const FILL_COLORS = new Set(['#6fa596', '#8fb3cf', '#9aa29c', '#b7700f', '#b8cfe2', '#b9d6ca', '#d3d8d3', '#d6a24a', '#d9ded9', '#e2efe9', '#e3c9a4', '#e4edf5', '#eef1ee', '#fbefd9', '#2f7f6c', '#3f77a3', '#6b746f', '#a0640f', '#6b736e', '#2d5878']);
+const NOT_TEXT = /(?:border(?:-[a-z]+)*|background(?:-color)?|box-shadow|outline(?:-color)?)\s*:[^;"'}]*/gi;
+const COLOR_DECL = /(?<!\?\s*)(?<![-\w])color\s*:\s*['"`]?(#[0-9a-f]{3,8}\b|[a-z]+)/gi;
+const TEXT_FILL = /text-fill-color\s*:\s*['"`]?(#[0-9a-f]{3,8}\b|[a-z]+)/gi;
+const SPLIT_COLOR = /(?<![-\w])color\s*:\s*['"`]\s*\+\s*\(([^)]*)\)/gi;
+const HEX = /(?<![\w&])#[0-9a-f]{3,8}\b/gi;
+const LOW_OPACITY = /opacity['"]?\s*:\s*(?:0?\.\d+|0|\d{1,2}%)(?=[;"'},)!\s]|$)/i;
+const DIM_FILTER = /filter\s*:\s*(?!none\b)[a-z-]+\s*\(/i;
+const textColorIn = (src) => {
+  const r = [];
+  for (const m of src.matchAll(COLOR_DECL)) { const c = m[1].toLowerCase(); if (!TEXT_COLORS.has(c)) r.push('color ' + c); }
+  for (const m of src.matchAll(TEXT_FILL)) { const c = m[1].toLowerCase(); if (!TEXT_COLORS.has(c)) r.push('fill ' + c); }
+  for (const m of src.matchAll(SPLIT_COLOR)) for (const h of m[1].matchAll(HEX)) { const c = h[0].toLowerCase(); if (!TEXT_COLORS.has(c)) r.push('color ' + c); }
+  return r;
+};
+const mutedIn = (src) => {
+  const r = textColorIn(src);
+  for (const m of src.replace(NOT_TEXT, '').matchAll(HEX)) { const h = m[0].toLowerCase(); if (!TEXT_COLORS.has(h) && !FILL_COLORS.has(h)) r.push('hex ' + h); }
+  if (LOW_OPACITY.test(src)) r.push('opacity');
+  if (DIM_FILTER.test(src)) r.push('filter');
+  return [...new Set(r)];
+};
+const MUST_FLAG = [
+  ['<div style="color:#5d6963">x</div>', 'color'],
+  ['<span style="color:#3c4641">x</span>', 'color'],
+  ['<span style="color:#b9c4bd">x</span>', 'color'],
+  ["'border:0;background:#eef1ee;color:#8a948e'", 'color'],
+  ["chip('#eef1ee', '#3c4641', '#d9ded9')", 'hex'],
+  ["';color:' + (on ? '#1d2421' : '#5d6963')", 'hex'],
+  ['<b style="color:#777">x</b>', 'color'],
+  ['<b style="color:gray">x</b>', 'color'],
+  ["style: second + ';opacity:0.5;cursor:not-allowed'", 'opacity'],
+  ['<i style="opacity:.4">x</i>', 'opacity'],
+  ['<i style="opacity:60%;">x</i>', 'opacity'],
+  ['<i style="opacity:.5 !important">x</i>', 'opacity'],
+  ['({ opacity: 0.5, x: 1 })', 'opacity'],
+  ['<i style="color:rgba(29,36,33,0.6)">x</i>', 'color'],
+  ['<i style="color:hsla(150,8%,20%,.5)">x</i>', 'color'],
+  ['<i style="color:#1d242199">x</i>', 'color'],
+  ['({ color: \'gray\' })', 'color'],
+  ['<i style="-webkit-text-fill-color:gray">x</i>', 'fill'],
+  ['<i style="filter:opacity(0.5)">x</i>', 'filter'],
+  ['<i style="filter:grayscale(1)">x</i>', 'filter'],
+  ['<i style="filter:brightness(1.4)">x</i>', 'filter'],
+  ['<i style="filter:saturate(0)">x</i>', 'filter'],
+  ['<span style="color:#2d5878">x</span>', 'color'],
+  ["';color:' + (on ? '#2d5878' : '#1d2421')", 'color']
+];
+const MUST_PASS = ['<button style="border:1px solid #5d6963;background:transparent;color:#fff">x</button>', "'flex:none;border-right:2px solid #1d2421;border-bottom:2px solid #1d2421'", '<div style="box-shadow:0 6px 24px rgba(29,36,33,0.10)"></div>', '<span style="background:#eef1ee;color:#1d2421">x</span>', "['Discarded', '#9aa29c']", '<section style="border:1px dashed #b9c2bc"></section>', 'a{color:#1f6f5c}a:hover{color:#164f42}', '<span style="color:inherit">x</span>', '<span style="opacity:1;">x</span>', '<span style="background:#e2efe9;color:#164f42">done</span>', 'Slack thread #release-2-4 · Pull request #42', '<i style="filter:none">x</i>', "({ color: '#1d2421' })"];
+safe('G6b0', () => {
+  const bad = MUST_FLAG.filter(([sample, tag]) => !mutedIn(sample).some((x) => x.split(' ')[0] === tag)).map(([sample, tag]) => 'not flagged as ' + tag + ': ' + sample + ' got [' + mutedIn(sample) + ']')
+    .concat(MUST_PASS.filter((sample) => mutedIn(sample).length).map((sample) => 'flagged: ' + sample + ' ' + mutedIn(sample)));
+  check('G6b0', bad.length === 0, bad.join(' | '));
+});
+safe('G6b', () => {
+  const bad = [];
+  G6B_BOARDS.forEach((n) => {
+    const src = fs.readFileSync(dir + n + '.dc.html', 'utf8');
+    if (![...src.matchAll(COLOR_DECL)].length) { bad.push(n + ' [no color: match]'); return; }
+    const r = mutedIn(src);
+    if (r.length) bad.push(n + ' [' + r.join(', ') + ']');
+  });
+  check('G6b', bad.length === 0, 'muted text in: ' + bad.join('; '));
+});
+safe('G6c', () => {
+  const files = ['Components.dc.html'].concat(H.library().map((n) => n + '.dc.html')).filter((f) => fs.existsSync(dir + f));
+  const bad = files.map((f) => [f, textColorIn(fs.readFileSync(dir + f, 'utf8'))]).filter(([, r]) => r.length).map(([f, r]) => f + ' [' + [...new Set(r)].join(', ') + ']');
+  check('G6c', bad.length === 0, 'muted text in component files: ' + bad.join('; '));
 });

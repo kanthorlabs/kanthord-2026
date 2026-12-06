@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diary · day summaries of Daily</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<aside aria-label="Diary" style="width:100%;min-height:100%;box-sizing:border-box;background:#fff;border-left:1px solid #d9ded9;padding:18px 14px;display:flex;flex-direction:column;gap:12px;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14px;line-height:1.45">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px"><span style="font-weight:600;font-size:15px">Diary</span><span style="font-size:12px;color:#5d6963">one summary per day</span></div>
+<div>
+<label for="diaryq" style="position:absolute;left:-9999px">Search the diary</label>
+<input id="diaryq" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search days, decisions, nodes" style="width:100%;box-sizing:border-box;min-height:38px;border:1px solid #d9ded9;border-radius:8px;padding:0 10px;font:inherit;font-size:13.5px;background:#f6f7f5">
+</div>
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="5">
+<a href="{{ d.href }}" aria-current="{{ d.current }}" style="{{ d.style }}">
+<span style="display:flex;justify-content:space-between;gap:8px"><span style="font-weight:600;font-size:13.5px">{{ d.date }}</span><span style="{{ d.tagStyle }}">{{ d.tag }}</span></span>
+<span style="font-size:13px;color:#3c4641">{{ d.summary }}</span>
+<span style="font-size:11.5px;color:#5d6963">{{ d.meta }}</span>
+</a>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5d6963;padding:0 4px">No day matches.</div></sc-if>
+<div style="margin-top:auto;font-size:11.5px;color:#5d6963;border-top:1px solid #eef1ee;padding-top:10px">Yumi writes the summary of a day at 23:59 from KanthorD state. A day opens as its full chat. In this preview each past day opens the sample of Fri 4 Dec.</div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["today","fri4"],"default":"today"},"$preview":{"width":300,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '' }; }
+  renderVals() {
+    const active = this.props.active ?? 'today';
+    const q = this.state.q.trim().toLowerCase();
+    const all = [
+      { key: 'today', date: 'Today · Sat 5 Dec', tag: 'live', summary: 'Overnight: 20 node ends across 3 blocks.', meta: 'summary at 23:59', href: 'Main.dc.html' },
+      { key: 'fri4', date: 'Fri 4 Dec', tag: '3 decisions', summary: 'Hoa agreed: Android leaves 2.4. Add recovery codes blocked at the review limit. Data export moved to 2.5.', meta: '41 messages · 9 nodes completed · 2 carried to Sat', href: 'DailyDay.dc.html' },
+      { key: 'thu3', date: 'Thu 3 Dec', tag: '1 decision', summary: 'LA7 review round 2 passed.', meta: '14 messages · 9 nodes completed', href: 'DailyDay.dc.html' },
+      { key: 'wed2', date: 'Wed 2 Dec', tag: '2 decisions', summary: 'Imported Passkey sign-in: 28 nodes in 6 repositories. Minh contributed box-mac.', meta: '36 messages · 2 nodes completed', href: 'DailyDay.dc.html' },
+      { key: 'tue1', date: 'Tue 1 Dec', tag: '4 decisions', summary: 'Started Plan · Data export from ACME-431. Hoa joined Release 2.4 sign-off.', meta: '52 messages · 0 nodes completed', href: 'DailyDay.dc.html' },
+      { key: 'mon30', date: 'Mon 30 Nov', tag: 'quiet', summary: 'No escalation. No node ended.', meta: '6 messages · 0 nodes completed', href: 'DailyDay.dc.html' },
+      { key: 'w48', date: 'Week 48 · 23 to 29 Nov', tag: '7 days', summary: 'Worker V3 LA6 merged.', meta: 'week summary · open a day inside', href: 'DailyDay.dc.html' }
+    ];
+    const days = all.filter((d) => !q || (d.date + ' ' + d.summary).toLowerCase().includes(q)).map((d) => {
+      const on = d.key === active;
+      return {
+        ...d, current: on ? 'page' : 'false',
+        style: 'display:flex;flex-direction:column;gap:3px;padding:10px 10px;border-radius:8px;text-decoration:none;color:#1d2421;border:1px solid ' + (on ? '#b9d6ca' : '#eef1ee') + ';background:' + (on ? '#e2efe9' : '#fff'),
+        tagStyle: 'font-size:11px;border-radius:8px;padding:0 6px;white-space:nowrap;' + (d.key === 'today' ? 'background:#1f6f5c;color:#fff' : 'background:#eef1ee;color:#5d6963')
+      };
+    });
+    return { q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }), days, empty: days.length === 0 };
+  }
+}
+</script>
+</body>
+</html>

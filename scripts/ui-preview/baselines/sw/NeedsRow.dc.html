@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Needs you row</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="listitem" id="{{ r.domId }}" style="{{ rootStyle }}">
+<button type="button" onClick="{{ r.focus }}" aria-expanded="{{ r.expanded }}" aria-controls="{{ panelId }}" style="font:inherit;cursor:pointer;width:100%;border:0;background:none;text-align:left;padding:10px 16px;display:flex;align-items:center;gap:12px">
+<span style="{{ badgeStyle }}">{{ r.badge }}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="{{ titleStyle }}">{{ r.title }} · {{ r.sub }}</span></span>
+<sc-if value="{{ r.hasSince }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#9a5b12;white-space:nowrap">{{ r.since }}</span></sc-if>
+</button>
+<sc-if value="{{ r.expanded }}" hint-placeholder-val="{{ false }}">
+<div id="{{ panelId }}" style="padding:0 16px 14px 16px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ r.facts }}" as="f" hint-placeholder-count="2"><div style="font-size:13.5px">{{ f.text }}</div></sc-for>
+<sc-if value="{{ r.hasForm }}" hint-placeholder-val="{{ false }}"><div style="width:100%;min-width:0"><dc-import name="ScheduleEditForm" form="{{ r.form }}" uid="{{ formUid }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ r.hasSuggestion }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;background:#f4f1f8;border-radius:8px;padding:8px 10px;color:#1d2421">Suggestion: {{ r.suggestion }}</div></sc-if>
+<sc-for list="{{ r.proposals }}" as="pp" hint-placeholder-count="0">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border:1px solid #eef1ee;border-radius:8px;padding:8px 10px;font-size:13px">
+<span>{{ pp.text }}</span>
+<sc-if value="{{ pp.open }}" hint-placeholder-val="{{ true }}"><span style="display:flex;gap:6px"><button type="button" onClick="{{ pp.approve }}" style="font:inherit;cursor:pointer;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff">Approve</button><button type="button" onClick="{{ pp.reject }}" style="font:inherit;cursor:pointer;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff">Reject</button></span></sc-if>
+<sc-if value="{{ pp.decided }}" hint-placeholder-val="{{ false }}"><span style="color:#1f6f5c;font-weight:500">{{ pp.result }}</span></sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ r.hasWait }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:#2d5878">{{ r.waitText }}<button type="button" onClick="{{ r.arrive }}" style="font:inherit;cursor:pointer;border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">Preview: the merges arrive</button></div></sc-if>
+<sc-if value="{{ r.hasConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #e3c9a4;background:#fbf6ee;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+<span>{{ r.confirmText }}</span>
+<span style="display:flex;gap:8px"><button type="button" onClick="{{ r.confirmYes }}" style="font:inherit;cursor:pointer;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #9a5b12;background:#9a5b12;color:#fff">{{ r.confirmLabel }}</button><button type="button" onClick="{{ r.confirmNo }}" style="font:inherit;cursor:pointer;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff">Cancel</button></span>
+</div>
+</sc-if>
+<sc-if value="{{ r.showActs }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<sc-for list="{{ r.acts }}" as="a" hint-placeholder-count="2">
+<sc-if value="{{ a.isChatLink }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" data-nav="chat" data-board="{{ a.board }}" style="{{ a.linkStyle }}">{{ a.label }}</a></sc-if>
+<sc-if value="{{ a.isOtherLink }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" style="{{ a.linkStyle }}">{{ a.label }}</a></sc-if>
+<sc-if value="{{ a.isButton }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.fn }}" style="{{ a.style }}">{{ a.label }}</button></sc-if>
+<sc-if value="{{ a.isToggle }}" hint-placeholder-val="{{ false }}"><button type="button" id="{{ a.btnId }}" onClick="{{ a.fn }}" aria-expanded="{{ a.expanded }}" style="{{ a.style }}">{{ a.label }}</button></sc-if>
+</sc-for>
+<button type="button" onClick="{{ r.skip }}" style="font:inherit;cursor:pointer;min-height:36px;padding:0 10px;border:0;background:none;color:#1d2421;font-size:13px">Skip for now</button>
+</div>
+<sc-if value="{{ r.hasReason }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#1d2421">Reason: “{{ r.reason }}” · <a href="#" style="color:#1f6f5c">Edit</a></div></sc-if>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ r.isDone }}" hint-placeholder-val="{{ false }}"><div id="{{ r.receiptId }}" tabindex="-1" role="status" style="padding:0 16px 10px 16px;font-size:12.5px;color:#1f6f5c;outline:none">{{ r.receipt }}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"row":{"editor":null},"sample":{"editor":"enum","options":["blocked","reminder","approval","inbox"],"default":"blocked"},"uid":{"editor":"text"},"$preview":{"width":760,"height":123}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  demo(kind) {
+    return this.state[kind] ?? { expanded: true, done: '', editing: false };
+  }
+  patch(kind, o) {
+    this.setState({ [kind]: { ...this.demo(kind), ...o } });
+  }
+  sample(kind, uid) {
+    const st = this.demo(kind);
+    const primary = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff';
+    const second = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421';
+    const defs = {
+      blocked: { badge: 'Blocked', title: 'Add recovery codes', sub: 'Acme Platform › Passkey sign-in', since: 'since 08:41', facts: ['The reviewer asked for a change.'], acts: [{ label: 'Done', receipt: 'Done · 09:12' }] },
+      reminder: { badge: 'Reminder', title: '“Review the LA7 exit gate result”', sub: 'Daily', since: 'since 09:00', facts: [], acts: [{ label: 'Done', receipt: 'Done · 09:12' }, { label: 'Snooze to 14:00', receipt: 'Snoozed to 14:00 · 09:12' }, { label: 'Edit', edit: true }] },
+      approval: { badge: 'Approval', title: 'Snooze Issue 117 to Mon 7 Dec 09:00', sub: 'Daily › Engineer · swe@1', since: 'since 16:10', facts: ['Holds the run of Engineer · swe@1'], acts: [{ label: 'Approve', receipt: 'Approved · 16:12' }, { label: 'Reject', receipt: 'Rejected · 16:12' }] },
+      inbox: { badge: 'Inbox', title: 'Issue 117', sub: 'also handle the empty list', since: '', facts: [], acts: [{ label: 'Done', receipt: 'Done · 09:12' }, { label: 'Snooze', receipt: 'Snoozed · 09:12' }] }
+    };
+    const d = defs[kind];
+    const isDone = !!st.done;
+    const expanded = st.expanded && !isDone;
+    return {
+      domId: uid + '-row', rowStyle: 'border-bottom:1px solid #eef1ee;', expanded, focus: () => this.patch(kind, { expanded: !st.expanded }),
+      badge: d.badge, title: d.title, sub: d.sub, hasSince: !!d.since && !isDone, since: d.since,
+      facts: d.facts.map((text) => ({ text })), hasForm: expanded && st.editing, form: null, hasSuggestion: false, suggestion: '', proposals: [],
+      hasWait: false, waitText: '', arrive: () => {}, hasConfirm: false, confirmText: '', confirmLabel: '', confirmYes: () => {}, confirmNo: () => {},
+      showActs: true,
+      acts: d.acts.map((a, k) => ({ isButton: true, isToggle: false, isChatLink: false, isOtherLink: false, label: a.label, fn: a.edit ? () => this.patch(kind, { editing: !st.editing }) : () => this.patch(kind, { done: a.receipt }), style: k === 0 ? primary : second, href: '', board: '', linkStyle: '', btnId: '', expanded: 'false' })),
+      skip: () => this.patch(kind, { expanded: false }), hasReason: false, reason: '', isDone, receiptId: uid + '-receipt', receipt: st.done
+    };
+  }
+  renderVals() {
+    const uid = this.props.uid ?? 'sample';
+    const r = this.props.row ?? this.sample(this.props.sample ?? 'blocked', uid);
+    const tone = (b) => b.startsWith('Blocked') ? 'background:#f6ead9;color:#7a470c' : b.startsWith('Paused') ? 'background:#fbefd9;color:#7a5a0c' : b.startsWith('Merge') ? 'background:#e4edf5;color:#2d5878' : b.startsWith('Question') ? 'background:#efe8f5;color:#5b3f78' : 'background:#eef1ee;color:#1d2421';
+    const badgeStyle = 'font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap;' + (r.isDone ? 'background:#eef1ee;color:#1d2421' : tone(r.badge));
+    const titleStyle = 'font-weight:500;' + (r.isDone ? 'color:#1d2421;text-decoration:line-through' : '');
+    return { r, badgeStyle, titleStyle, formUid: uid + '-form', panelId: r.domId + '-panel', rootStyle: "font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;" + r.rowStyle };
+  }
+}
+</script>
+</body>
+</html>

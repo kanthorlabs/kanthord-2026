@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Status block</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+<sc-if value="{{ c.isSched }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px 6px"><h3 style="margin:0;font-size:14.5px;font-weight:600"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3><sc-if value="{{ c.isPlanned }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></sc-if></div>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ c.sections }}" as="sec" hint-placeholder-count="3">
+<div style="padding:8px 16px;background:#f6f7f5;border-bottom:1px solid #eef1ee;font-size:12.5px;font-weight:600;color:#1d2421">{{ sec.title }}</div>
+<ul style="margin:0;padding:0;list-style:none"><sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3"><li style="padding:10px 16px;border-bottom:1px solid #eef1ee;overflow-wrap:anywhere">{{ r.text }}</li></sc-for></ul>
+</sc-for>
+<sc-if value="{{ c.isEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:4px 16px 12px;font-size:13.5px;color:#1d2421">{{ c.emptyText }}</div></sc-if>
+<div style="padding:10px 16px;background:#fbfcfb"><a href="SchedulePage.dc.html" style="color:#1f6f5c">Open the Schedule page</a></div>
+</sc-if></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ c.isNeeds }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #eef1ee;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+<sc-if value="{{ c.isLive }}" hint-placeholder-val="{{ false }}"><h3 id="needs-you" tabindex="-1" style="margin:0;font-size:14.5px;font-weight:600;outline:none"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3></sc-if>
+<sc-if value="{{ c.notLive }}" hint-placeholder-val="{{ true }}"><h3 style="margin:0;font-size:14.5px;font-weight:600"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3></sc-if>
+<sc-if value="{{ c.showFilter }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;font-size:13px"><label for="{{ c.filterId }}" style="color:#1d2421">Project</label>
+<select id="{{ c.filterId }}" value="{{ c.project }}" onChange="{{ c.onProject }}" style="min-height:32px;border:1px solid #d9ded9;border-radius:8px;padding:0 8px;font:inherit;font-size:13px;background:#fff">
+<sc-for list="{{ c.projects }}" as="p" hint-placeholder-count="5"><option value="{{ p.value }}">{{ p.label }}</option></sc-for>
+</select></span></sc-if>
+</div>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ c.isEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 16px;font-size:13.5px;color:#1d2421">{{ c.emptyText }}</div></sc-if>
+<sc-for list="{{ c.sections }}" as="sec" hint-placeholder-count="2">
+<div style="padding:8px 16px;background:#f6f7f5;border-bottom:1px solid #eef1ee;font-size:12.5px;font-weight:600;color:#1d2421">{{ sec.title }} · {{ sec.count }}</div>
+<div role="list" style="margin:0;padding:0"><sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="4">
+<dc-import name="NeedsRow" row="{{ r }}" hint-size="100%,60px"></dc-import>
+</sc-for></div>
+</sc-for>
+<sc-if value="{{ c.hasMore }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13.5px"><span>{{ c.moreText }}</span><button type="button" onClick="{{ c.onShowAll }}" aria-label="{{ c.showAllLabel }}" style="font:inherit;cursor:pointer;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421">Show all</button></div></sc-if>
+<sc-if value="{{ c.allDone }}" hint-placeholder-val="{{ false }}"><div style="padding:12px 16px;background:#e2efe9;font-size:13.5px;color:#164f42">Nothing needs you. KanthorD posts here when a new item arrives.</div></sc-if>
+</sc-if></div>
+<sc-for list="{{ c.anchorRows }}" as="h" hint-placeholder-count="3"><span id="{{ h.domId }}" style="display:block;height:0;overflow:hidden"></span></sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ c.isPast }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<h3 style="margin:0;font-size:14.5px;font-weight:600;padding:12px 16px 6px"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<div style="padding:0 16px 8px;font-size:13px;color:#1d2421">{{ c.note }}</div>
+<ul style="margin:0;padding:0;list-style:none">
+<sc-for list="{{ c.rows }}" as="q" hint-placeholder-count="6">
+<li style="padding:8px 16px;border-top:1px solid #f1f3f1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;font-size:13px"><span style="color:#1d2421;text-decoration:line-through">{{ q.title }}</span><span style="color:#1f6f5c">{{ q.receipt }}</span></li>
+</sc-for></ul>
+</sc-if></div>
+</section>
+</sc-if>
+
+
+<sc-if value="{{ c.isStates }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<div style="padding:12px 16px 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+<h3 style="margin:0;font-size:14.5px;font-weight:600"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3>
+<sc-if value="{{ c.showViews }}" hint-placeholder-val="{{ false }}"><span role="group" aria-label="View" style="display:flex;gap:4px;font-size:12.5px"><sc-for list="{{ c.views }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for></span></sc-if>
+</div>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ c.isEmpty }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:4px 16px 12px;font-size:13.5px"><span>{{ c.emptyText }}</span><sc-if value="{{ c.hasEmptyLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.emptyHref }}" data-nav="chat" data-board="{{ c.emptyBoard }}" style="color:#1f6f5c">{{ c.emptyLinkLabel }}</a></sc-if></div></sc-if>
+<sc-if value="{{ c.hasNodes }}" hint-placeholder-val="{{ true }}">
+<div style="padding:0 16px 12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px">
+<sc-for list="{{ c.stateBar }}" as="b" hint-placeholder-count="5"><div style="{{ b.style }}" title="{{ b.label }}"></div></sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px">
+<sc-for list="{{ c.stateBar }}" as="b" hint-placeholder-count="5"><span style="display:inline-flex;align-items:center;gap:6px"><span style="{{ b.dot }}"></span>{{ b.label }} {{ b.count }}</span></sc-for>
+</div>
+<sc-if value="{{ c.byState }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div role="img" aria-label="{{ c.gridLabel }}" style="display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px">
+<sc-for list="{{ c.cells }}" as="x" hint-placeholder-count="28"><span title="{{ x.label }}" aria-hidden="true" style="{{ x.style }}"></span></sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ c.byRepo }}" hint-placeholder-val="{{ false }}">
+<div>
+<sc-for list="{{ c.repos }}" as="g" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,3fr) minmax(0,1fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #f1f3f1;font-size:13px">
+<span style="font-weight:500">{{ g.name }}</span>
+<span style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:1px"><sc-for list="{{ g.parts }}" as="p" hint-placeholder-count="3"><span style="{{ p.style }}"></span></sc-for></span>
+<span style="color:#1d2421;white-space:nowrap">{{ g.done }}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ c.hasTable }}" hint-placeholder-val="{{ false }}"><div><a href="#" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;display:inline-flex;align-items:center;text-decoration:none">Open node table</a></div></sc-if>
+</div>
+</sc-if>
+</sc-if></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ c.isNode }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<div style="padding:12px 16px 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
+<div style="display:flex;flex-direction:column"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><h3 style="margin:0;font-size:14.5px;font-weight:600"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3><span style="{{ c.nBadgeStyle }}">{{ c.nBadge }}</span></div><span style="font-size:12.5px;color:#1d2421">{{ c.nMeta }} · {{ c.nScope }}</span></div>
+<sc-if value="{{ c.showClose }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.nClose }}" style="font:inherit;cursor:pointer;min-height:30px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;font-size:12.5px">Close</button></sc-if>
+</div>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<div style="padding:6px 16px 14px;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ c.nLines }}" as="l" hint-placeholder-count="2"><div>{{ l.text }}</div></sc-for>
+<div style="font-size:13.5px;color:#1d2421">{{ c.nWaits }}</div>
+<sc-if value="{{ c.nHasFacts }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ c.nFacts }}" as="f" hint-placeholder-count="2"><div style="font-size:13.5px">{{ f.text }}</div></sc-for>
+<sc-if value="{{ c.nHasSuggestion }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;background:#f4f1f8;border-radius:8px;padding:8px 10px;color:#4a3a63">{{ c.nSuggestion }}</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ c.nHasConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid #e3c9a4;background:#fbf6ee;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px">
+<span>{{ c.nConfirmText }}</span>
+<span style="display:flex;gap:8px"><button type="button" onClick="{{ c.nConfirmYes }}" style="font:inherit;cursor:pointer;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #9a5b12;background:#9a5b12;color:#fff">{{ c.nConfirmLabel }}</button><button type="button" onClick="{{ c.nConfirmNo }}" style="font:inherit;cursor:pointer;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff">Cancel</button></span>
+</div>
+</sc-if>
+<sc-if value="{{ c.nShowActs }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<sc-for list="{{ c.nActs }}" as="a" hint-placeholder-count="2">
+<sc-if value="{{ a.isLink }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" data-nav="chat" data-board="{{ a.board }}" style="{{ a.linkStyle }}">{{ a.label }}</a></sc-if>
+<sc-if value="{{ a.isButton }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.fn }}" style="{{ a.style }}">{{ a.label }}</button></sc-if>
+</sc-for>
+</div>
+<sc-if value="{{ c.nHasReason }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#1d2421">Reason sent with the act: “{{ c.nReason }}” · <a href="#" style="color:#1f6f5c">Edit</a></div></sc-if>
+<sc-if value="{{ c.nHasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#1d2421">{{ c.nNote }}</div></sc-if>
+</sc-if>
+<sc-if value="{{ c.nHasReceipt }}" hint-placeholder-val="{{ false }}"><dc-import name="Receipt" receipt="{{ receipt }}" hint-size="100%,24px"></dc-import></sc-if>
+</div>
+</sc-if></div>
+</section>
+</sc-if>
+
+<sc-if value="{{ c.isFail }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.domId }}" style="background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<h3 style="margin:0;font-size:14.5px;font-weight:600;padding:12px 16px 6px"><button type="button" id="{{ c.btnId }}" onClick="{{ c.toggle }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.bodyId }}" style="font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="{{ c.chevronStyle }}"></span><span>{{ c.heading }}</span></button></h3>
+<div id="{{ c.bodyId }}"><sc-if value="{{ c.open }}" hint-placeholder-val="{{ true }}">
+<div style="padding:4px 16px;font-size:13.5px;padding-bottom:12px">{{ c.text }}</div>
+</sc-if></div>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"comp":{"editor":null},"sample":{"editor":"enum","options":["sched","needs","states","node","fail"],"default":"fail"},"uid":{"editor":"text"},"collapsed":{"editor":"boolean"},"$preview":{"width":760,"height":89}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  demo(kind) {
+    return this.state[kind] ?? { open: !this.props.collapsed, focus: 'first', done: {}, view: 'state' };
+  }
+  patch(kind, o) {
+    this.setState({ [kind]: { ...this.demo(kind), ...o } });
+  }
+  sampleComp(kind, uid) {
+    const st = this.demo(kind);
+    const noop = () => {};
+    const flags = { isSched: false, isNeeds: false, isPast: false, isStates: false, isNode: false, isFail: false };
+    const chevron = 'flex:none;width:7px;height:7px;border-right:2px solid #1d2421;border-bottom:2px solid #1d2421;transform:rotate(' + (st.open ? '45deg' : '-45deg') + ');margin:0 4px 2px 2px';
+    const common = { ...flags, domId: uid + '-block', btnId: uid + '-btn', bodyId: uid + '-body', open: st.open, expanded: st.open ? 'true' : 'false', chevronStyle: chevron, toggle: () => this.patch(kind, { open: !st.open }), anchorRows: [] };
+    const primary = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff';
+    const lines = (list) => list.map((text) => ({ text }));
+    if (kind === 'sched') {
+      return {
+        ...common, isSched: true, isPlanned: true, heading: 'Schedule · 4', isEmpty: false, emptyText: '',
+        sections: [
+          { title: 'Fired before you opened Daily', rows: lines(['07:30 · Resume Crash detail screen · Not run · in Needs you', '08:00 · Status · posted below']) },
+          { title: 'Later today', rows: lines(['18:00 · Reminder · “Send the capacity numbers to Minh”']) },
+          { title: 'Still open from earlier days', rows: lines(['Fri 4 Dec 08:45 · Reminder · “Check the LA7 run in Worker V3 build” · due · in Needs you']) }
+        ]
+      };
+    }
+    if (kind === 'needs') {
+      const defs = [
+        { id: 'merge', sec: 0, badge: 'Merge', title: 'Merge × 2', sub: 'Holds Release 2.4 regression and sign-off', since: '', facts: ['Two pull requests wait for a human merge.'] },
+        { id: 'blocked', sec: 0, badge: 'Blocked', title: 'Add recovery codes', sub: 'review limit', since: 'since Fri', facts: ['The reviewer asked for a change.'] },
+        { id: 'question', sec: 1, badge: 'Question', title: 'Does a passkey replace the second factor?', sub: 'Holds nothing', since: '', facts: ['Jeremy asks in Plan · Passkey sign-in.'] }
+      ];
+      const focus = st.focus === 'first' ? 'merge' : st.focus;
+      const row = (x) => {
+        const done = st.done[x.id];
+        const expanded = !done && focus === x.id;
+        return {
+          domId: uid + '-' + x.id, rowStyle: 'border-bottom:1px solid #eef1ee;' + (expanded ? 'background:#fbfcfb;box-shadow:inset 3px 0 0 #1f6f5c' : ''),
+          expanded, focus: () => this.patch(kind, { focus: expanded ? 'none' : x.id }),
+          badge: x.badge, title: x.title, sub: x.sub, hasSince: !!x.since && !done, since: x.since,
+          facts: x.facts.map((text) => ({ text })), hasForm: false, form: null, hasSuggestion: false, suggestion: '', proposals: [],
+          hasWait: false, waitText: '', arrive: noop, hasConfirm: false, confirmText: '', confirmLabel: '', confirmYes: noop, confirmNo: noop,
+          showActs: true, acts: [{ isButton: true, isToggle: false, isChatLink: false, isOtherLink: false, label: 'Done', fn: () => this.patch(kind, { done: { ...st.done, [x.id]: 'Done · 09:12' } }), style: primary, href: '', board: '', linkStyle: '', btnId: '', expanded: 'false' }],
+          skip: () => this.patch(kind, { focus: 'none' }), hasReason: false, reason: '', isDone: !!done, receiptId: uid + '-receipt-' + x.id, receipt: done || ''
+        };
+      };
+      const open = defs.filter((x) => !st.done[x.id]).length;
+      const sections = [['Holds work', 0], ['Holds nothing', 1]].map(([title, sec]) => ({ title, count: defs.filter((x) => x.sec === sec && !st.done[x.id]).length, rows: defs.filter((x) => x.sec === sec).map(row) }));
+      return {
+        ...common, isNeeds: true, isLive: false, notLive: true, heading: 'Needs you · ' + open, showFilter: false, filterId: uid + '-filter', project: 'All', projects: [{ value: 'All', label: 'All' }], onProject: noop,
+        isEmpty: false, emptyText: '', sections, hasMore: false, moreText: '', onShowAll: noop, showAllLabel: '', allDone: false
+      };
+    }
+    if (kind === 'states') {
+      const defs = [['Completed', '#1f6f5c', 11], ['External.Requested', '#6fa596', 4], ['Executing', '#2d5878', 2], ['Available', '#8fb3cf', 3], ['Pending', '#d3d8d3', 5], ['Blocked', '#b7700f', 2], ['Discarded', '#9aa29c', 1]];
+      const total = defs.reduce((n, d) => n + d[2], 0);
+      const pill = (on) => 'min-height:28px;padding:0 10px;border-radius:14px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+      const cells = defs.flatMap((d) => Array.from({ length: d[2] }, (_, i) => ({ label: d[0], style: 'display:block;aspect-ratio:1;border-radius:3px;background:' + d[1] })));
+      const parts = (list) => list.map((d) => ({ style: 'flex:' + d[2] + ' 1 0;background:' + d[1] }));
+      return {
+        ...common, isStates: true, heading: 'Nodes · ' + total, isEmpty: false, emptyText: '', hasEmptyLink: false, emptyHref: '', emptyBoard: '', emptyLinkLabel: '',
+        hasViews: true, showViews: st.open,
+        views: [['state', 'By state'], ['repo', 'By repository']].map(([k, n]) => ({ name: n, pressed: st.view === k ? 'true' : 'false', style: pill(st.view === k), pick: () => this.patch(kind, { view: k }) })),
+        hasNodes: true, stateBar: defs.map((d) => ({ label: d[0], count: d[2], style: 'flex:' + d[2] + ' 1 0;background:' + d[1], dot: 'width:10px;height:10px;border-radius:2px;background:' + d[1] })),
+        byState: st.view === 'state', byRepo: st.view === 'repo',
+        gridLabel: total + ' nodes in plan order: ' + defs.map((d) => d[2] + ' ' + d[0]).join(', '), cells,
+        repos: [{ name: 'api-repo', parts: parts(defs.slice(0, 3)), done: '11 of 17 done' }, { name: 'web-app', parts: parts(defs.slice(3, 6)), done: '0 of 10 done' }, { name: 'ios-app', parts: parts(defs.slice(6)), done: '0 of 1 done' }], hasTable: true
+      };
+    }
+    if (kind === 'node') {
+      return {
+        ...common, isNode: true, heading: 'Node · Add recovery codes', nBadge: 'Blocked', nBadgeStyle: 'font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap;background:#f6ead9;color:#7a470c',
+        nMeta: 'Blocked · attempt 1 · api-repo', nScope: 'Acme Platform › Passkey sign-in', showClose: false, nHasClose: false, nClose: noop,
+        nLines: lines(['The reviewer asked for a change.']), nWaits: 'Waits on it: Recovery codes screen on web +2.',
+        nHasFacts: false, nFacts: [], nHasSuggestion: false, nSuggestion: '', nHasConfirm: false, nConfirmText: '', nConfirmLabel: '', nConfirmYes: noop, nConfirmNo: noop,
+        nShowActs: true, nActs: [{ label: 'Open in Passkey sign-in', isLink: true, isButton: false, href: 'MissionChat.dc.html', board: 'MissionChat.dc.html', linkStyle: 'min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;text-decoration:none', style: '' }],
+        nHasReason: false, nReason: '', nHasNote: false, nNote: '', nHasReceipt: false, nReceipt: ''
+      };
+    }
+    return { ...common, isFail: true, heading: 'Nodes · not read', text: 'KanthorD could not read Nodes: gateway.invocation.timeout.' };
+  }
+  renderVals() {
+    const uid = this.props.uid ?? 'sample';
+    const c = this.props.comp ?? this.sampleComp(this.props.sample ?? 'fail', uid);
+    return { c, receipt: { text: c.nReceipt } };
+  }
+}
+</script>
+</body>
+</html>

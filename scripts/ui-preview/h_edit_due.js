@@ -1,6 +1,6 @@
 const fs = require('fs');
 const H = require('./h_core.js');
-const dir = require('path').join(__dirname, '.') + '/kd-ui/project/';
+const dir = process.env.KD_DIR || require('path').join(__dirname, '.') + '/kd-ui/project/';
 const SC = require('./h_scn.js');
 const RUN = require('./h_run.js');
 global.setTimeout = (fn) => { try { fn(); } catch (e) {} return 0; };
@@ -72,6 +72,11 @@ const ck = (id, fn) => {
 const eq = (a, b, msg) => [a === b, msg + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)];
 const yes = (cond, msg) => [!!cond, msg];
 
+const receiptText = (data) => {
+  if (!data) return undefined;
+  const head = data.headTime ? data.head + ' ' + data.headTime + (data.headTail || '') : data.head;
+  return data.time ? head + ' · ' + data.time : head;
+};
 const labels = (list) => list.filter((b) => b.isButton).map((b) => b.label).join();
 const turns = (c) => c.renderVals().turns;
 const cardOf = (c, aria, nth) => turns(c).filter((t) => t.isCard && t.cardAria === aria)[nth || 0];
@@ -79,7 +84,10 @@ const buttonOf = (list, label) => list.find((b) => b.isButton && b.label === lab
 const press = (c, aria, label, nth) => buttonOf(cardOf(c, aria, nth).buttons, label).fn();
 const form = (c, aria, nth) => cardOf(c, aria, nth).form;
 const allRows = (c) => turns(c).filter((t) => t.isGroups).flatMap((t) => t.groups.flatMap((g) => g.rows.map((r) => Object.assign({ group: g.title, turn: t }, r))));
-const texts = (f) => f.preview.map((p) => p.text);
+const vis = (p) => (p.times ? p.text + p.times.map((t) => t.time).join(' · ') + (p.tail || '') : p.text + (p.time || '') + (p.tail || ''));
+const texts = (f) => f.preview.map(vis);
+const timed = (p) => !!p && !!p.time && /^\d{4}-/.test(p.dt || '') && (p.ts || 'plan') === 'plan';
+const runList = (f) => f.preview.find((p) => Array.isArray(p.times));
 
 const walkSlash = () => RUN.missing.size === 0;
 
@@ -88,7 +96,7 @@ ck('S1', () => {
   press(c, 'Reminder set', 'Edit');
   const v = c.renderVals();
   const card = cardOf(c, 'Reminder set');
-  return [eq(c.state.input, '', 'input'), eq(v.hasChip, undefined, 'hasChip'), eq(card.hasForm, true, 'hasForm'), eq(card.form.text, c.sample, 'form.text'), eq(card.form.when, 'mon 09:00', 'form.when'), eq(card.form.preview[0].text, 'Runs Mon 7 Dec 09:00.', 'preview')];
+  return [eq(c.state.input, '', 'input'), eq(v.hasChip, undefined, 'hasChip'), eq(card.hasForm, true, 'hasForm'), eq(card.form.text, c.sample, 'form.text'), eq(card.form.when, 'mon 09:00', 'form.when'), eq(vis(card.form.preview[0]), 'Runs Mon 7 Dec 09:00.', 'preview'), eq(timed(card.form.preview[0]), true, 'runs preview time part')];
 });
 ck('S2', () => {
   const c = SC.mk('reminder');
@@ -97,7 +105,7 @@ ck('S2', () => {
   form(c, 'Reminder set').onWhen(ev('mon 10:00'));
   form(c, 'Reminder set').onSubmit(submit);
   const card = cardOf(c, 'Reminder set');
-  return [eq(c.state.items.i1.at, c.stamp(7, 10, 0), 'at'), eq(card.cardTitle, 'Reminder · Mon 7 Dec 10:00', 'title'), eq(card.receipt, 'Changed · 16:11', 'receipt'), eq(card.hasForm, false, 'hasForm'), eq(c.state.turns.length, before, 'turns')];
+  return [eq(c.state.items.i1.at, c.stamp(7, 10, 0), 'at'), eq(card.cardTitle, 'Reminder set', 'title'), eq(card.cardLines[0].text, 'Reminder · Mon 7 Dec 10:00', 'first line'), eq(receiptText(card.receiptData), 'Changed · 16:11', 'receipt'), eq(card.hasForm, false, 'hasForm'), eq(c.state.turns.length, before, 'turns')];
 });
 ck('S3', () => {
   const out = [];
@@ -137,17 +145,19 @@ ck('S5', () => {
   out.push(eq(save('cron "0 9 31 2 *"').error, 'This pattern runs on no day in the next 30 days.', 'no day'));
   form(c, 'Status set').onWhen(ev('cron "30 9 * * 1-5"'));
   out.push(eq(texts(form(c, 'Status set')).join(' | '), 'every weekday 09:30 · 30 9 * * 1-5 | Next: Mon 7 Dec 09:30 · Tue 8 Dec 09:30 · Wed 9 Dec 09:30 | UTC pattern 30 2 * * 1-5', 'preview'));
+  const rl = runList(form(c, 'Status set'));
+  out.push(eq(!!rl && rl.times.length === 3 && rl.times.every((t) => /^\d{4}-/.test(t.dt || '') && (t.ts || 'plan') === 'plan'), true, 'run list times'));
   return out;
 });
 ck('S6', () => {
   const c = SC.mk('agent');
   press(c, 'Scheduled by Yumi', 'Edit');
   const f = form(c, 'Scheduled by Yumi');
-  const out = [yes(f.facts.some((x) => x.text === 'Set by Yumi Sat 5 Dec 16:11'), 'facts ' + JSON.stringify(f.facts))];
+  const out = [yes(f.facts.some((x) => x.text === 'Set by Yumi'), 'facts ' + JSON.stringify(f.facts))];
   f.onWhen(ev('tue 09:00'));
   form(c, 'Scheduled by Yumi').onSubmit(submit);
   const card = cardOf(c, 'Scheduled by Yumi');
-  out.push(eq(card.cardLines[0].text, 'Reminder · Tue 8 Dec 09:00', 'first line'), eq(card.receipt, 'Changed · 16:12', 'receipt'));
+  out.push(eq(card.cardLines[0].text, 'Reminder · Tue 8 Dec 09:00', 'first line'), eq(receiptText(card.receiptData), 'Changed · 16:12', 'receipt'));
   return out;
 });
 ck('S7', () => {
@@ -164,9 +174,9 @@ ck('S8', () => {
   const text = 'Reminder · “Review the LA7 exit gate result before the Monday sync” · Daily · since 09:00';
   const rowOf = () => c.renderVals().needRows.find((r) => r.text === text);
   const row = rowOf();
-  const out = [yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'a fired Reminder card exists'), yes(!!row, 'needs row'), eq(row ? labels(row.buttons) : '', 'Done,Snooze to 14:00,Edit', 'buttons'), eq(c.renderVals().pillLabel, 'Needs you · 14', 'pill')];
+  const out = [yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'a fired Reminder card exists'), yes(!!row, 'needs row'), eq(row ? labels(row.buttons) : '', 'Edit,Snooze to 14:00,Done', 'buttons'), eq(c.renderVals().pillLabel, 'Needs you · 14', 'pill')];
   if (row) buttonOf(row.buttons, 'Done').fn();
-  out.push(eq(rowOf().receipt, 'Done · 09:01', 'receipt'), eq(c.renderVals().pillLabel, 'Needs you · 13', 'pill after'));
+  out.push(eq(receiptText(rowOf().receiptData), 'Done · 09:01', 'receipt'), eq(c.renderVals().pillLabel, 'Needs you · 13', 'pill after'));
   return out;
 });
 ck('S9', () => {
@@ -178,11 +188,11 @@ ck('S9', () => {
   edit(c);
   rowOf(c).form.onWhen(ev('15:00'));
   rowOf(c).form.onSubmit(submit);
-  const out = [eq(rowOf(c).receipt, 'Changed to Mon 7 Dec 15:00 · 09:01', 'receipt'), eq(c.state.items.i1.state, 'scheduled', 'state'), eq(c.state.items.i1.at, c.stamp(7, 15, 0), 'at'), eq(c.renderVals().pillLabel, 'Needs you · 13', 'pill')];
+  const out = [eq(receiptText(rowOf(c).receiptData), 'Changed to 15:00 · 09:01', 'receipt'), eq(c.state.items.i1.state, 'scheduled', 'state'), eq(c.state.items.i1.at, c.stamp(7, 15, 0), 'at'), eq(c.renderVals().pillLabel, 'Needs you · 13', 'pill')];
   const d = SC.mk('reminder');
   d.renderVals().onJump();
   edit(d);
-  out.push(eq(rowOf(d).hasForm, true, 'form in the row'), eq(rowOf(d).form.preview[0].text, 'Due Mon 7 Dec 09:00. It waits in Needs you.', 'due preview'));
+  out.push(eq(rowOf(d).hasForm, true, 'form in the row'), eq(vis(rowOf(d).form.preview[0]), 'Due 09:00. It waits in Needs you.', 'due preview'), eq(timed(rowOf(d).form.preview[0]), true, 'due preview time part'));
   rowOf(d).form.onText(ev('New text'));
   rowOf(d).form.onSubmit(submit);
   out.push(eq(d.state.items.i1.state, 'open', 'second state'), eq(d.state.items.i1.at, d.stamp(7, 9, 0), 'second due'), eq(d.state.items.i1.text, 'New text', 'second text'), eq(d.renderVals().pillLabel, 'Needs you · 14', 'second pill'), eq(turns(d).some((t) => t.isCard && t.cardAria === 'Reminder'), false, 'no card after edit'));
@@ -196,10 +206,10 @@ ck('S10', () => {
   const line = rows.find((r) => r.text === 'Daily · 1 · Reminder 1');
   const text = 'Reminder · “Review the LA7 exit gate result before the Monday sync” · Daily · since 09:00';
   const row = rows.find((r) => r.text === text);
-  const out = [yes(!!line, 'count line ' + JSON.stringify(rows.map((r) => r.text))), yes(!!row, 'row'), eq(row ? labels(row.buttons) : '', 'Done,Snooze to 14:00,Edit', 'row buttons'), yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'no fired Reminder card')];
+  const out = [yes(!!line, 'count line ' + JSON.stringify(rows.map((r) => r.text))), yes(!!row, 'row'), eq(row ? labels(row.buttons) : '', 'Edit,Snooze to 14:00,Done', 'row buttons'), yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'no fired Reminder card')];
   if (row) buttonOf(row.buttons, 'Done').fn();
   const after = c.renderVals().needRows.find((r) => r.text === text);
-  out.push(eq(after && after.receipt, 'Done · 09:01', 'row receipt'), yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'no card after the decision'));
+  out.push(eq(after && receiptText(after.receiptData), 'Done · 09:01', 'row receipt'), yes(!turns(c).some((t) => t.isCard && t.cardAria === 'Reminder'), 'no card after the decision'));
   return out;
 });
 ck('S11', () => {
@@ -214,8 +224,8 @@ ck('S12', () => {
   SC.type(c, '/schedule every day 09:00 Stand-up notes');
   c.renderVals().onJump();
   const occs = Object.values(c.state.occs).filter((o) => o.itemId === 'i2' && c.occIsOpen(c.state, o));
-  const row = allRows(c).find((r) => /^Sun 6 Dec 09:00 · Reminder/.test(r.text));
-  return [eq(occs.length, 1, 'open occs'), eq(row && row.receipt, 'Next run posted · Mon 7 Dec 09:00', 'row receipt'), eq(c.renderVals().pillLabel, 'Needs you · 15', 'pill')];
+  const row = allRows(c).find((r) => /^Sun 09:00 · Reminder/.test(r.text));
+  return [eq(occs.length, 1, 'open occs'), eq(row && receiptText(row.receiptData), 'Next run posted · 09:00', 'row receipt'), eq(c.renderVals().pillLabel, 'Needs you · 15', 'pill')];
 });
 ck('S13', () => {
   const NAV = require('./lens/h_nav.js');
@@ -245,7 +255,7 @@ ck('S14', () => {
     yes(rows.includes('09:00 · Resume Crash list screen · Acme Mobile › Crash triage · Resumed'), 'act row'),
     yes(all.length > 0 && all.every((r) => r.buttons.length === 0), 'rows hold no button'),
     yes(!!next && next.isCard && next.cardAria === 'Status', 'status card after summary'),
-    eq(next && next.senderRest, '10:12 · scheduled status · Acme Mobile', 'sender rest'),
+    eq(next && next.senderLine.time + next.senderLine.rest, '10:12 · scheduled status · Acme Mobile', 'sender rest'),
     eq(next && next.hasCmd, false, 'no cmd'),
     yes(!list.some((t) => t.isCard && t.cardAria === 'Reminder'), 'no fired Reminder card'),
     yes(!JSON.stringify(c.renderVals().turns).includes('Show status') && !/Show status/.test(html.replace(/showStatus/g, '')), 'no Show status button')
@@ -262,7 +272,7 @@ ck('S15', () => {
   c.renderVals().onJump();
   SC.type(c, '/schedule');
   const row = allRows(c).find((r) => r.group === 'Open' && /Resume Crash list screen/.test(r.text));
-  return [eq(row ? labels(row.buttons) : '', 'Run now,Cancel', 'buttons')];
+  return [eq(row ? labels(row.buttons) : '', 'Run now,Cancel this run', 'buttons')];
 });
 
 const page = H.load('SchedulePage.dc.html');
@@ -277,7 +287,7 @@ ck('P0', () => {
   const tab = (key) => v.tabs.find((t) => t.id === 'tab-' + key).label;
   const byWhat = (w) => v.ended.find((e) => e.what === w);
   return [yes(!v.groups.some((g) => g.title === 'Open'), 'Open group present'), eq(tab('ongoing'), 'Ongoing · 11', 'ongoing'), eq(tab('completed'), 'Completed · 7', 'completed'),
-    eq(v.ended.map((e) => e.stateLabel).join(), 'Canceled,Done,Done,Done,Done,Posted,Canceled', 'chips'),
+    eq(v.ended.map((e) => e.status.word).join(), 'Canceled,Done,Done,Done,Done,Posted,Canceled', 'chips'),
     eq(byWhat('Resume Crash list screen') && byWhat('Resume Crash list screen').reason, 'Crash list screen is Executing, not Paused.', 'list reason'),
     eq(byWhat('Resume Crash detail screen') && byWhat('Resume Crash detail screen').reason, 'KanthorD was not running at 07:30. It started at 07:50.', 'detail reason')];
 });
@@ -297,7 +307,7 @@ ck('P2', () => {
   rowOf(c, 'r4').form.onWhen(ev('mon 11:00'));
   rowOf(c, 'r4').form.onSubmit(submit);
   const r = rowOf(c, 'r4');
-  return [eq(r.whenMain, 'Mon 7 Dec 11:00', 'whenMain'), eq(r.receipt.text, 'Changed · 09:13', 'receipt')];
+  return [eq(r.whenMain, 'Mon 7 Dec 11:00', 'whenMain'), eq(receiptText(r.receipt), 'Changed · 09:13', 'receipt')];
 });
 ck('P3', () => {
   const c = pageMk('morning');
@@ -308,13 +318,13 @@ ck('P3', () => {
   const item = () => c.state.items.find((i) => i.id === 'r2');
   const out = [eq(rowOf(c, 'r2').form.error, 'This item changed while you edited it. Check the values and save again.', 'error'), eq(item().state, 'open', 'open'), eq(c.renderVals().clockLabel, 'now Sat 5 Dec 18:00', 'clock')];
   rowOf(c, 'r2').form.onSubmit(submit);
-  out.push(eq(item().state, 'scheduled', 'scheduled'), eq(item().at, c.stamp(5, 19, 0), 'at'), eq(rowOf(c, 'r2').receipt.text, 'Changed to Sat 5 Dec 19:00 · 18:01', 'receipt'));
+  out.push(eq(item().state, 'scheduled', 'scheduled'), eq(item().at, c.stamp(5, 19, 0), 'at'), eq(rowOf(c, 'r2').receipt.head, 'Changed to', 'receipt head'), eq(rowOf(c, 'r2').receipt.headTime, '19:00', 'receipt headTime'), eq(rowOf(c, 'r2').receipt.time, '18:01', 'receipt time'));
   pageView(c, 'p3');
   return out;
 });
 ck('P4', () => {
   const c = pageMk('morning');
-  return [eq(labels(rowOf(c, 'r1').buttons), 'Done,Snooze to 14:00,Edit', 'r1'), eq(labels(rowOf(c, 'r6').buttons), 'Done,Edit,Turn off,Cancel', 'r6')];
+  return [eq(labels(rowOf(c, 'r1').buttons), 'Edit,Snooze to 14:00,Done', 'r1'), eq(labels(rowOf(c, 'r6').buttons), 'Edit,Turn off,Done,Cancel the reminder', 'r6')];
 });
 
 const main = H.load('Main.dc.html');
@@ -339,7 +349,7 @@ ck('M1', () => {
   const r = render(main, c);
   const pill = r.links.find((l) => /Needs you · 17/.test(l.text));
   return [eq(v.openCount, 17, 'openCount'), eq(needsOf(v).heading, 'Needs you · 17', 'heading'),
-    eq(holds.filter((x) => x.badge === 'Reminder').length, 2, 'reminder rows'), eq(holds.filter((x) => x.badge === 'Not run · scheduled act').length, 1, 'act row'),
+    eq(holds.filter((x) => x.status.detail === 'Reminder').length, 2, 'reminder rows'), eq(holds.filter((x) => x.status.state === 'not_run' && x.status.detail === 'scheduled act').length, 1, 'act row'),
     yes(['needs-sr1', 'needs-sr6', 'needs-sm1'].every((id) => rows.some((x) => x.domId === id)) || ['needs-sr1', 'needs-sr6', 'needs-sm1'].every((id) => r.ids.includes(id)), 'row ids'),
     yes(!!pill && pill.href === '#needs-you', 'pill links to #needs-you')];
 });
@@ -349,7 +359,7 @@ ck('M2', () => {
   const row = () => mainRows(c.renderVals()).find((x) => x.domId === 'needs-sr1');
   buttonOf(row().acts, 'Done').fn();
   const v2 = c.renderVals();
-  const out = [eq(row().isDone, true, 'row done'), eq(row().receipt, 'Done · 09:13', 'row receipt'), eq(v2.openCount, 16, 'openCount')];
+  const out = [eq(row().isDone, true, 'row done'), eq(receiptText(row().receipt), 'Done · 09:13', 'row receipt'), eq(v2.openCount, 16, 'openCount')];
   const html = main.tpl;
   out.push(yes(!/<section aria-label="Reminder"/.test(html) && !/reminderCard|reminderButtons|reminder<\/div>/.test(html) && !/09:00 · reminder/.test(html), 'a fired Reminder card exists in the Main template'));
   out.push(yes(!Object.keys(v2).some((k) => /^reminder/.test(k)), 'the Main values still hold a fired card'));
@@ -369,11 +379,12 @@ ck('M3', () => {
   mainRows(nc.renderVals()).find((x) => x.domId === 'needs-sr1').focus();
   const li = NAV.find(nc, (n) => n.attrs.role === 'listitem' && n.attrs.id === 'needs-sr1')[0];
   const chatLink = li ? NAV.all(li, (n) => n.tag === 'a').map((x) => x.node.attrs) : [];
-  return [eq(row ? row.acts.map((b) => b.label).join() : '', 'Done,Snooze to 14:00,Edit,Open the chat', 'row acts'),
+  return [eq(row ? row.acts.map((b) => b.label).join() : '', 'Edit,Open the chat,Snooze to 14:00,Done', 'row acts'),
     yes(!!row && row.acts.find((b) => b.label === 'Edit').isToggle === true, 'Edit is a toggle button'),
     yes(chatLink.some((a) => a['data-nav'] === 'chat'), 'chat link data-nav'),
-    yes(!!today && today.text.includes('07:30 · Resume Crash detail screen · Not run · in Needs you') && today.text.includes('09:00 · Reminder · “Reply to the Bakery client about the footer copy”') && !today.text.includes('footer copy” · due') && today.text.includes('Fri 4 Dec 08:45 · Reminder · “Check the LA7 run in Worker V3 build” · due · in Needs you'), 'today lines'),
-    yes(!!today && today.buttons.filter((b) => b.text !== 'Schedule · 4').length === 0, 'today holds no act button')];
+    yes(!!today && today.text.includes('07:30 ·\nResume Crash detail screen\n·\nin Needs you') && today.text.includes('09:00 ·\nReminder · “Reply to the Bakery client about the footer copy”') && !today.text.includes('footer copy” · due') && today.text.includes('Fri 08:45 ·\nReminder · “Check the LA7 run in Worker V3 build”\n·\nin Needs you'), 'today lines'),
+    yes(!!today && today.buttons.filter((b) => b.text !== 'Schedule · 4').length === 0, 'today holds no act button'),
+    eq(c.renderVals().dailyStatus.comps.find((x) => x.isSched).sections.find((x) => x.title === 'Passed').rows.map((x) => x.status.state + '/' + (x.status.word || '')).join(), 'open/due,not_run/', 'passed row states')];
 });
 
 ck('M3b', () => {
@@ -383,11 +394,15 @@ ck('M3b', () => {
   const acts = rowOf().acts.map((b) => b.label).join();
   rowOf().acts.find((b) => b.label === 'Edit').fn();
   const r = rowOf();
-  const out = [eq(acts, 'Done,Snooze to 14:00,Edit,Open the chat', 'sr6 acts'), eq(r.hasForm, true, 'sr6 form in the row'), eq(r.form.when, 'every weekday 08:45', 'sr6 when'),
-    eq(r.form.preview[0].text, 'every weekday 08:45 · 45 8 * * 1-5', 'sr6 repeat preview')];
+  const p1 = r.form.preview[1] || { text: '', times: [] };
+  const p3 = r.form.preview[3] || { text: '' };
+  const out = [eq(acts, 'Edit,Open the chat,Snooze to 14:00,Done', 'sr6 acts'), eq(r.hasForm, true, 'sr6 form in the row'), eq(r.form.when, 'every weekday 08:45', 'sr6 when'),
+    eq(vis(r.form.preview[0]), 'every weekday 08:45 · 45 8 * * 1-5', 'sr6 repeat preview'),
+    eq(p1.times.length === 3 && p1.times.every(timed), true, 'sr6 next preview time parts'),
+    eq(vis(p3), 'The open run of Fri 08:45 stays open.', 'sr6 open run line'), eq(timed(p3), true, 'sr6 open run time part')];
   r.form.onWhen(ev('every weekday 09:15'));
   rowOf().form.onSubmit(submit);
-  out.push(eq(rowOf().isDone, true, 'sr6 changed row closes'), eq(rowOf().receipt.startsWith('Changed to '), true, 'sr6 receipt'), eq(mainRows(c.renderVals()).find((x) => x.domId === 'needs-sr1').hasForm, false, 'sr1 form stays closed'));
+  out.push(eq(rowOf().isDone, true, 'sr6 changed row closes'), eq(receiptText(rowOf().receipt).startsWith('Changed to '), true, 'sr6 receipt'), eq(mainRows(c.renderVals()).find((x) => x.domId === 'needs-sr1').hasForm, false, 'sr1 form stays closed'));
   return out;
 });
 ck('M4', () => {
@@ -396,10 +411,10 @@ ck('M4', () => {
   const rowOf = () => mainRows(c.renderVals()).find((x) => x.domId === 'needs-sr1');
   rowOf().acts.find((b) => b.label === 'Edit').fn();
   const r = rowOf();
-  const out = [eq(r.hasForm, true, 'form in the row'), eq(r.form.preview[0].text, 'Due Sat 5 Dec 09:00. It waits in Needs you.', 'main due preview'), eq(r.form.when, '09:00', 'when')];
+  const out = [eq(r.hasForm, true, 'form in the row'), eq(vis(r.form.preview[0]), 'Due 09:00. It waits in Needs you.', 'main due preview'), eq(timed(r.form.preview[0]), true, 'main due preview time part'), eq(r.form.when, '09:00', 'when')];
   r.form.onWhen(ev('15:00'));
   rowOf().form.onSubmit(submit);
-  out.push(eq(rowOf().isDone, true, 'changed row closes'), eq(rowOf().receipt, 'Changed to Sat 5 Dec 15:00 · 09:13', 'receipt'), eq(c.renderVals().openCount, 16, 'openCount'));
+  out.push(eq(rowOf().isDone, true, 'changed row closes'), eq(receiptText(rowOf().receipt), 'Changed to 15:00 · 09:13', 'receipt'), eq(c.renderVals().openCount, 16, 'openCount'));
   const d = new main.C({});
   needsOf(d.renderVals()).onShowAll();
   const rd = () => mainRows(d.renderVals()).find((x) => x.domId === 'needs-sr1');
@@ -434,7 +449,7 @@ ck('K1', () => {
   return [yes(names.includes('Schedule item form') && names.includes('Fired schedule item'), 'items ' + names.length), yes(v.items.find((i) => i.name === 'Fired schedule item').purpose.includes('posts no message'), 'fired item posts no message'), yes(needs && needs.purpose.includes('read from the engine and the schedule'), 'needs purpose')];
 });
 ck('K2', () => {
-  const t = JSON.parse(fs.readFileSync(dir + 'canvas.json', 'utf8')).notes.s1.text;
+  const t = (n => n.s1.text + (n.s3 ? n.s3.text : ''))(JSON.parse(fs.readFileSync(dir + 'canvas.json', 'utf8')).notes);
   return ['Edit opens one form in the card or the row', 'read from the engine and the schedule', 'A Daily Reminder has no project and shows under the filter All. An act shows under the project of its target.', 'A Reminder at its due time posts no message. Its row in Needs you offers Done, Snooze and Edit, and Edit opens the form in the row.'].map((s) => yes(t.includes(s), 'canvas ' + s));
 });
 ck('K3', () => {

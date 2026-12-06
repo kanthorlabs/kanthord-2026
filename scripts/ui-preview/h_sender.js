@@ -21,7 +21,7 @@ function render(board, inst) {
   cover.renders++;
   const v = inst.renderVals();
   const tree = H.parse(board.tpl);
-  const out = { lines: [], strongs: [], groups: [] };
+  const out = { lines: [], strongs: [], groups: [], msgs: [] };
   const walk = (n, scope, ctx) => {
     if (n.text !== undefined) { const t = fill(n.text, scope).replace(/\s+/g, ' ').trim(); if (t) { out.lines.push(t); ctx.forEach((c) => c.push(t)); } return; }
     if (n.tag === 'sc-if') { if (hole(n.attrs, 'value', scope)) n.kids.forEach((k) => walk(k, scope, ctx)); return; }
@@ -29,6 +29,7 @@ function render(board, inst) {
     if (n.tag === 'dc-import') { const e = H.expandImport(n, scope, { report: true }); if (e) { e.tree.kids.forEach((k) => walk(k, e.scope, ctx)); return; } }
     let next = ctx;
     if (n.tag === 'section' && /^Yumi · \d\d:\d\d · /.test(hole(n.attrs, 'aria-label', scope) || '')) { const rec = []; out.groups.push(rec); next = ctx.concat([rec]); }
+    if (/(?:^|\s)data-msg(?:\s|=|$)/.test(n.attrs || '')) { const rec = []; out.msgs.push(rec); next = ctx.concat([rec]); }
     if (n.tag === 'strong') { const rec = []; out.strongs.push(rec); next = ctx.concat([rec]); }
     n.kids.forEach((k) => walk(k, scope, next));
   };
@@ -51,13 +52,15 @@ const states = (file, make) => {
 const AGENTS = ['Yumi', 'Jeremy', 'Reviewer · re@1', 'Engineer · swe@1'];
 const wrongSenders = (all, allowed) => [...new Set(all.flatMap((x) => x.o.strongs.map((s) => s.trim()).filter((s) => AGENTS.includes(s) && !allowed.includes(s)).map((s) => x.file + '#' + x.i + ':' + s)))];
 const footerTimeMisses = (all) => [...new Set(all.flatMap((x) => {
-  let cardTime = null;
   const misses = [];
-  x.o.lines.forEach((l) => {
-    const m = l.match(/^· (?:\w{3} )?(\d\d:\d\d) ·/);
-    if (m) cardTime = m[1];
-    const f = l.match(/^From KanthorD state at (?:\w{3} )?(\d\d:\d\d)$/);
-    if (f && cardTime && f[1] !== cardTime) misses.push(x.file + '#' + x.i + ': card ' + cardTime + ' footer ' + f[1]);
+  x.o.msgs.forEach((msg) => {
+    let cardTime = null;
+    msg.forEach((l) => {
+      const m = l.match(/^· (?:\w{3} )?(\d\d:\d\d) ·/);
+      if (m) cardTime = m[1];
+      const f = l.match(/^From KanthorD state at (?:\w{3} )?(\d\d:\d\d)$/);
+      if (f && cardTime && f[1] !== cardTime) misses.push(x.file + '#' + x.i + ': card ' + cardTime + ' footer ' + f[1]);
+    });
   });
   return misses;
 }))];
@@ -115,9 +118,9 @@ family('SP', [
   check('SPd', hasSenderAndFooter(all, 'SlashStatus.dc.html', 'Jeremy') && hasSenderAndFooter(all, 'SlashSchedule.dc.html', 'Jeremy') && hasSenderAndFooter(all, 'SlashPlan.dc.html', 'Jeremy'), 'a chat view of a Slash board has no Jeremy sender with the state footer');
 }, ['Jeremy', 'Ulrich']);
 family('PF', [
-  ['MissionChat.dc.html', plain], ['Plan.dc.html', (b) => { const c = new b.C({}); const d = new b.C({}); d.setState({ stage: 'applied' }); return [c, d]; }], ['PlanFresh.dc.html', plain], ['PlanResume.dc.html', plain], ['Team.dc.html', plain], ['Invite.dc.html', plain]
+  ['MissionChat.dc.html', plain], ['Plan.dc.html', (b) => { const c = new b.C({}); const d = new b.C({}); d.setState({ stage: 'applied' }); return [c, d]; }], ['PlanFresh.dc.html', plain], ['PlanResume.dc.html', plain], ['Team.dc.html', plain], ['Invite.dc.html', plain], ['NewChat.dc.html', sessions]
 ], (all) => {
-  const cards = ['MissionChat.dc.html', 'Plan.dc.html', 'Team.dc.html', 'Invite.dc.html'];
+  const cards = ['MissionChat.dc.html', 'Plan.dc.html', 'Team.dc.html', 'Invite.dc.html', 'NewChat.dc.html'];
   check('PFd', cards.every((f) => all.filter((x) => x.file === f).some((x) => x.o.strongs.includes('Jeremy') && /From KanthorD state at/.test(x.o.text))), 'a project chat board has no Jeremy sender with the state footer');
 }, ['Jeremy', 'Ulrich']);
 family('AS', [['AgentSession.dc.html', sessions]], (all) => {

@@ -38,14 +38,25 @@ function readAttrs(raw) {
   return out;
 }
 
-function interpolate(s, scope) {
-  const whole = s.match(/^\s*\{\{([^}]*)\}\}\s*$/);
+function interpolate(s, scope, asText) {
+  const whole = asText ? null : s.match(/^\s*\{\{([^}]*)\}\}\s*$/);
   if (whole) return lookup(whole[1], scope);
   return s.replace(/\{\{([^}]*)\}\}/g, (_, p) => { const v = lookup(p, scope); return v === undefined || v === null ? '' : String(v); });
 }
 
 function expand(n, scope, out) {
-  if (n.text !== undefined) { out.push({ text: String(interpolate(n.text, scope) ?? '') }); return; }
+  if (n.text !== undefined) {
+    if (!n.segments) { out.push({ text: String(interpolate(n.text, scope, true) ?? '') }); return; }
+    const segments = n.segments.map((sg) => {
+      if (sg.text !== undefined) return { text: String(interpolate(sg.text, scope, true) ?? '') };
+      const attrs = {};
+      const raw = readAttrs(sg.time.attrs);
+      for (const k of Object.keys(raw)) { const v = interpolate(raw[k], scope); if (v !== undefined && v !== null) attrs[k] = String(v); }
+      return { time: { attrs, text: String(interpolate(sg.time.text, scope, true) ?? '') } };
+    });
+    out.push({ text: segments.map((sg) => (sg.text !== undefined ? sg.text : sg.time.text)).join(''), segments });
+    return;
+  }
   if (n.tag === 'dc-import') { const e = H.expandImport(n, scope, { report: true }); if (e) { const host = { tag: 'div', attrs: { 'data-sc-host': '' }, on: {}, kids: [] }; expand(e.tree, e.scope, host.kids); out.push(host); return; } }
   navStats.nodes++;
   const raw = readAttrs(n.attrs || '');
@@ -76,8 +87,12 @@ function dom(c) {
 }
 
 const VOIDS = new Set(['input', 'br', 'img', 'hr', 'meta', 'link']);
+function serializeTime(t) {
+  const a = Object.keys(t.attrs).map((k) => ' ' + k + '="' + t.attrs[k] + '"').join('');
+  return '<time' + a + '>' + t.text + '</time>';
+}
 function serialize(n) {
-  if (n.text !== undefined) return n.text;
+  if (n.text !== undefined) return n.segments ? n.segments.map((sg) => (sg.text !== undefined ? sg.text : serializeTime(sg.time))).join('') : n.text;
   const a = Object.keys(n.attrs).map((k) => ' ' + k + '="' + n.attrs[k] + '"').join('');
   if (VOIDS.has(n.tag)) return '<' + n.tag + a + '>';
   return '<' + n.tag + a + '>' + n.kids.map(serialize).join('') + '</' + n.tag + '>';
@@ -96,6 +111,25 @@ function all(n, pred, acc, path) {
   if (n.text !== undefined) return acc;
   if (pred(n)) acc.push({ node: n, path });
   n.kids.forEach((k) => all(k, pred, acc, path.concat([n])));
+  return acc;
+}
+
+function times(root) {
+  const acc = [];
+  const visit = (n, path) => {
+    if (n.text !== undefined) {
+      if (!n.segments) return;
+      n.segments.forEach((sg, index) => {
+        if (!sg.time) return;
+        const before = n.segments.slice(0, index).map((x) => (x.text !== undefined ? x.text : x.time.text)).join('');
+        const after = n.segments.slice(index + 1).map((x) => (x.text !== undefined ? x.text : x.time.text)).join('');
+        acc.push({ time: sg.time, node: n, index, path, before, after });
+      });
+      return;
+    }
+    n.kids.forEach((k) => visit(k, path.concat([n])));
+  };
+  visit(root, []);
   return acc;
 }
 
@@ -145,4 +179,4 @@ function type(c, value) {
   flush();
 }
 
-module.exports = { mount, html, dom, text, norm, all, find, click, send, links, flush, type, serialize, board };
+module.exports = { mount, html, dom, text, norm, all, find, times, click, send, links, flush, type, serialize, board };

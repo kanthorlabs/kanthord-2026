@@ -2,7 +2,7 @@ const { mk, dump, clickBtn, type } = require('./h_scn.js');
 let fails=0,passes=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL',m);}else passes++; };
 const last=(c)=>c.renderVals().turns.slice(-1)[0];
 for (const [w,href,ctx,name] of [['project','Team.dc.html','Acme Platform › Team · capacity','Team · capacity'],['feature','Plan.dc.html','Acme Platform › Plan · Passkey sign-in','Passkey sign-in']]) {
-  let c=mk('reminder',w); type(c,'/schedule 18:00 Call Minh'); ok(new RegExp('Set Sat 5 Dec 16:11 in '+ctx).test(dump(c)),'meta '+w);
+  let c=mk('reminder',w); type(c,'/schedule 18:00 Call Minh'); ok(new RegExp('Set in '+ctx).test(dump(c)) && last(c).senderLine.time==='16:11','meta '+w);
   c.renderVals().onJump && 0;
   const v=c.renderVals(); ok(v.placeholder==='Message '+name+' · / for commands' && v.composerLabel==='Message '+name,'placeholder '+v.placeholder);
   const d=mk('reminder','daily'); const item=mk('list'); 

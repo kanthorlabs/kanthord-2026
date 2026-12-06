@@ -10,7 +10,7 @@ const chk=(o,fields,where)=>{fields.forEach(f=>{if(!(f in o)||o[f]===undefined||
 const btnF=['isButton','isPlain','isToggle','id','expanded','label','aria','fn','style'];
 function check(c,tag){
   const v=c.renderVals();
-  chk(v,['clockLabel','zoneLabel','total','scope','scopes','onScope','tabs','onTabKey','ongoingStyle','completedStyle','ongoingEmpty','ongoingEmptyText','completedEmpty','groups','ended','previews'],tag);
+  chk(v,['clockLabel','total','scope','scopes','onScope','tabs','onTabKey','ongoingStyle','completedStyle','ongoingEmpty','ongoingEmptyText','completedEmpty','groups','ended','previews'],tag);
   v.previews.forEach(o=>chk(o,['name','pressed','pick','style'],tag+'.prev'));
   v.scopes.forEach(o=>chk(o,['value','label'],tag+'.scope'));
   v.tabs.forEach(o=>chk(o,['id','panelId','label','selected','index','pick','style'],tag+'.tab'));

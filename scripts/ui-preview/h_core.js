@@ -1,6 +1,6 @@
 const fs=require('fs');
 let dir=process.env.KD_DIR||require('path').join(__dirname, '.') + '/kd-ui/project/';
-const LIBRARY=['ScheduleEditForm','StatusGroup','StatusBlock','NeedsRow','SenderLine','HumanBubble','Composer','ChatHeader','AgentStrip','DailyHeader','NeedsPanel','ApprovalCard','ResultCard','HandoffCard','ScheduleCard','ApplyCard','PlanDraft','ProgressCard','Receipt','StateFooter','StatTile','PageLink','EvidenceCard','HandoffPicker','AgentChip','DaySummary','DiaryEntry','QuestionCard','ResourcePanel','ResourceRequest','SessionSummary','ResumeBrief','ItemCard','CapacityTable','ExternalThread','InviteCard','MemberList'];
+const LIBRARY=['ScheduleEditForm','StatusGroup','StatusBlock','NeedsRow','SenderLine','HumanBubble','Composer','ChatHeader','AgentStrip','DailyHeader','NeedsPanel','ApprovalCard','ResultCard','HandoffCard','ScheduleCard','ApplyCard','PlanDraft','ProgressCard','Receipt','StateFooter','StatTile','PageLink','EvidenceCard','HandoffPicker','AgentChip','DaySummary','DiaryEntry','QuestionCard','ResourcePanel','ResourceRequest','SessionSummary','ResumeBrief','ItemCard','CapacityTable','ExternalThread','InviteForm','InviteCard','MemberList','StatusIcon','NodeGrid'];
 let allow=new Set(LIBRARY);
 const importMisses=new Set();
 const importStats={expanded:0};
@@ -15,15 +15,27 @@ function load(file,props,from){
   return {html,C,tpl:x,props:props||{}};
 }
 const VOID=new Set(['input','meta','link','br','img','hr','dc-import']);
+function pushSegment(parent,seg){
+  const last=parent.kids[parent.kids.length-1];
+  const text=seg.text!==undefined?seg.text:seg.time.text;
+  if(!last||last.text===undefined){parent.kids.push(seg.time?{text,segments:[seg]}:{text});return;}
+  if(seg.time&&!last.segments)last.segments=[{text:last.text}];
+  if(last.segments){
+    const tail=last.segments[last.segments.length-1];
+    if(seg.text!==undefined&&tail.text!==undefined)tail.text+=seg.text;else last.segments.push(seg);
+  }
+  last.text+=text;
+}
 function parse(t){
-  const re=/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g;
+  const re=/<!--[\s\S]*?-->|<time((?:\s(?:"[^"]*"|'[^']*'|[^>"'])*)?)>([^<]*)<\/time>|<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g;
   const root={tag:'root',attrs:'',kids:[]};const st=[root];let m;
   while((m=re.exec(t))){
-    if(m[4]!==undefined){st[st.length-1].kids.push({text:m[4]});continue;}
-    if(!m[2])continue;
-    if(m[1]){ if(m[2]==='dc-import')continue; if(st.length>1&&st[st.length-1].tag===m[2])st.pop(); else throw new Error('mismatch </'+m[2]+'> in '+st[st.length-1].tag); continue;}
-    const n={tag:m[2],attrs:m[3],kids:[]};st[st.length-1].kids.push(n);
-    if(!VOID.has(m[2])&&!/\/\s*$/.test(m[3]))st.push(n);
+    if(m[6]!==undefined){pushSegment(st[st.length-1],{text:m[6]});continue;}
+    if(m[2]!==undefined){pushSegment(st[st.length-1],{time:{attrs:m[1]||'',text:m[2]}});continue;}
+    if(!m[4])continue;
+    if(m[3]){ if(m[4]==='dc-import')continue; if(st.length>1&&st[st.length-1].tag===m[4])st.pop(); else throw new Error('mismatch </'+m[4]+'> in '+st[st.length-1].tag); continue;}
+    const n={tag:m[4],attrs:m[5],kids:[]};st[st.length-1].kids.push(n);
+    if(!VOID.has(m[4])&&!/\/\s*$/.test(m[5]))st.push(n);
   }
   if(st.length!==1)throw new Error('unclosed '+st.map(s=>s.tag).join('>'));
   return root;
@@ -39,7 +51,11 @@ function lookup(path,scope){
   return {v};
 }
 function walk(n,scope,miss,stats){
-  if(n.text!==undefined){ for(const m of n.text.matchAll(/\{\{([^}]*)\}\}/g)){stats.n++;if(lookup(m[1],scope).miss)miss.add(m[1].trim());} return;}
+  if(n.text!==undefined){
+    for(const m of n.text.matchAll(/\{\{([^}]*)\}\}/g)){stats.n++;if(lookup(m[1],scope).miss)miss.add(m[1].trim());}
+    if(n.segments)for(const sg of n.segments)if(sg.time)for(const m of sg.time.attrs.matchAll(/\{\{([^}]*)\}\}/g)){stats.n++;if(lookup(m[1],scope).miss)miss.add(m[1].trim());}
+    return;
+  }
   if(n.attrs) for(const m of n.attrs.matchAll(/\{\{([^}]*)\}\}/g)){stats.n++;if(lookup(m[1],scope).miss)miss.add(m[1].trim());}
   if(n.tag==='dc-import'){
     const e=expandImport(n,scope);

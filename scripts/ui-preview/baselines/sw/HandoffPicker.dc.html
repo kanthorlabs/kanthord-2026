@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff picker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-popup="true" role="group" aria-label="Hand off to" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:10px;overflow:hidden">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+<div>
+<div style="padding:8px 14px;background:#f6f7f5;border-bottom:1px solid #eef1ee;font-size:12.5px;font-weight:600">{{ g.title }}</div>
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<sc-if value="{{ r.isLink }}" hint-placeholder-val="{{ false }}"><div style="{{ r.style }}"><span style="font-weight:500">{{ r.label }}</span><a href="{{ r.href }}" style="color:#1f6f5c">{{ r.linkLabel }}</a></div></sc-if>
+<sc-if value="{{ r.isButton }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.pick }}" aria-disabled="{{ r.disabled }}" style="{{ r.style }}">
+<span style="font-weight:500">{{ r.label }}</span>
+<span style="font-size:12.5px">{{ r.desc }}</span>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#7a470c">{{ r.note }}</span></sc-if>
+</button></sc-if>
+</sc-for>
+</div>
+</sc-for>
+<sc-if value="{{ p.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;font-size:13px">No agent or chat has that name.</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"picker":{"editor":null},"sample":{"editor":"enum","options":["full","empty"],"default":"full"},"$preview":{"width":640,"height":199}}'>
+class Component extends DCLogic {
+  sample(kind) {
+    const row = (label, desc, note, disabled) => ({ label, desc, hasNote: !!note, note, disabled: disabled ? 'true' : 'false', pick: () => {} });
+    if (kind === 'empty') {
+      return { groups: [{ title: 'Agents', rows: [{ isLink: true, label: 'No agent is enabled', href: 'DailyAgents.dc.html', linkLabel: 'Open the agents page' }] }], empty: false };
+    }
+    return {
+      groups: [
+        { title: 'Agents', rows: [row('Reviewer · re@1', 'new session · reads and judges, changes no file', '', false), row('Engineer · swe@1', 'new session · works in its own directory', 'Engineer joins after the tool sandbox of the Workbench.', true)] },
+        { title: 'Chats', rows: [row('Plan · Data export', 'Acme Platform', '', false)] }
+      ],
+      empty: false
+    };
+  }
+  renderVals() {
+    const p = this.props.picker ?? this.sample(this.props.sample ?? 'full');
+    const base = 'width:100%;min-height:40px;border:0;border-bottom:1px solid #eef1ee;text-align:left;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:13px;color:#1d2421;';
+    const fill = (r) => ({ isLink: false, href: '', linkLabel: '', desc: '', hasNote: false, note: '', disabled: 'false', pick: () => {}, ...r, isButton: !r.isLink, style: base + (r.disabled === 'true' ? 'background:#f6f7f5' : 'background:#fff') });
+    return { p, groups: p.groups.map((g) => ({ title: g.title, rows: g.rows.map(fill) })) };
+  }
+}
+</script>
+</body>
+</html>

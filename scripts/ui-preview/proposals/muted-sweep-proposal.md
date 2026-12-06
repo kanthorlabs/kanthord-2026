@@ -549,3 +549,5 @@ Cursor rules: `grep -cF 'button[aria-disabled="true"]{cursor:not-allowed}'` prin
 ## Open question
 
 - Q1 · Placeholders, for Ulrich. No composer has a visible label, so the rule as stated removes every placeholder. Outcome (a): delete every placeholder, keep the hidden labels, and add G6b check 5 that bans a non-empty placeholder. Outcome (b): keep a name-only placeholder as an owner exception, with G6b check 5 that bans a hint mark. Step 5 holds either outcome. Steps 1–4 do not wait.
+
+- Ruling (Aelita, 2026-12-07, T1 plan part 2): blue `#2d5878` is no longer a text or glyph color; such text becomes `#1d2421`. It stays a StatusIcon state color and a non-text fill. h_gallery moves `#2d5878` from TEXT_COLORS to FILL_COLORS. This replaces lines 14 and 394 for text.

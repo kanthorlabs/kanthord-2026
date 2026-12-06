@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Progress card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+<section aria-label="{{ p.aria }}" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+<h3 style="margin:0;font-size:14.5px;font-weight:600">{{ p.title }}</h3>
+<ol style="list-style:none;margin:0;padding:0;display:flex;gap:6px"><sc-for list="{{ phases }}" as="ph" hint-placeholder-count="4"><li aria-current="{{ ph.ariaCurrent }}" style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px"><span aria-hidden="true" style="{{ ph.barStyle }}"></span><span style="font-size:13px;font-weight:500;overflow-wrap:anywhere">{{ ph.label }}</span><span style="font-size:12.5px">{{ ph.stateText }}</span></li></sc-for></ol>
+<sc-for list="{{ meters }}" as="m" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span>{{ m.label }}</span><span>{{ m.valueText }}</span></div><div role="meter" aria-label="{{ m.label }}" aria-valuemin="0" aria-valuemax="{{ m.max }}" aria-valuenow="{{ m.now }}" aria-valuetext="{{ m.valueText }}" style="height:6px;border-radius:3px;background:#eef1ee;overflow:hidden"><span style="{{ m.fillStyle }}"></span></div></div></sc-for>
+<div style="font-size:13px"><a href="{{ p.href }}" style="color:#1f6f5c">{{ p.linkLabel }}</a></div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"progress":{"editor":null},"$preview":{"width":560,"height":235}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props.progress ?? {
+      aria: 'Progress of Passkey sign-in API', title: 'Progress · Passkey sign-in API',
+      phases: [{ label: 'prepare', state: 'done' }, { label: 'tasks 2/3', state: 'current' }, { label: 'verify', state: 'todo' }, { label: 'release', state: 'todo' }],
+      meters: [{ label: 'turns', now: 14, max: 40, unit: '' }, { label: 'wall', now: 18, max: 60, unit: 'min' }],
+      href: '#', linkLabel: 'Open the trace'
+    };
+    const bar = { done: '#1f6f5c', current: '#2d5878', todo: '#d9ded9' };
+    const text = { done: 'done', current: 'current', todo: 'to do' };
+    return {
+      p,
+      phases: p.phases.map((ph) => ({ label: ph.label, stateText: text[ph.state], ariaCurrent: ph.state === 'current' ? 'step' : 'false', barStyle: 'display:block;height:6px;border-radius:3px;background:' + bar[ph.state] })),
+      meters: p.meters.map((m) => ({ label: m.label, now: m.now, max: m.max, valueText: m.now + ' of ' + m.max + (m.unit ? ' ' + m.unit : ''), fillStyle: 'display:block;height:6px;width:' + Math.round(100 * m.now / m.max) + '%;background:#2d5878' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

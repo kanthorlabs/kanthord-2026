@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rail · Daily and blocks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Daily and blocks" style="width:100%;min-height:100%;box-sizing:border-box;background:#fff;border-right:1px solid #d9ded9;padding:18px 12px;display:flex;flex-direction:column;gap:16px;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14px;line-height:1.45">
+<div style="display:flex;align-items:center;gap:10px;padding:0 6px">
+<div style="width:28px;height:28px;border-radius:7px;background:#1f6f5c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">K</div>
+<div style="font-weight:600">KanthorD</div>
+</div>
+
+<a href="Main.dc.html" style="{{ dailyStyle }}">
+<span style="font-weight:600">{{ today }}</span>
+<span style="min-width:22px;height:22px;border-radius:11px;background:#9a5b12;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">2</span>
+</a>
+
+<div>
+<label for="railq" style="position:absolute;left:-9999px">Search chats</label>
+<input id="railq" value="{{ q }}" onChange="{{ onQ }}" placeholder="Search chats, nodes, people" style="width:100%;box-sizing:border-box;min-height:38px;border:1px solid #d9ded9;border-radius:8px;padding:0 10px;font:inherit;font-size:13.5px;background:#f6f7f5">
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px">
+<span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5d6963">Blocks</span>
+<a href="#" style="font-size:12.5px;color:#1f6f5c;text-decoration:none">New block</a>
+</div>
+
+<sc-for list="{{ blocks }}" as="b" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:1px">
+<div style="font-weight:600;padding:4px 8px">{{ b.name }}</div>
+<sc-for list="{{ b.chats }}" as="c" hint-placeholder-count="2">
+<a href="{{ c.href }}" style="{{ c.style }}" aria-label="{{ c.label }}"><span>{{ c.name }}</span><sc-if value="{{ c.hasTag }}" hint-placeholder-val="{{ true }}"><span title="Actions waiting for you" style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#9a5b12;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;flex:none">{{ c.tag }}</span></sc-if></a>
+</sc-for>
+</div>
+</sc-for>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;color:#5d6963;padding:0 8px">No chat matches. Search in Daily to find nodes and messages.</div>
+</sc-if>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["daily","plan","planfresh","planresume","team","invite","report"],"default":"daily"},"$preview":{"width":280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '' }; }
+  renderVals() {
+    const active = this.props.active ?? 'daily';
+    const q = this.state.q.trim().toLowerCase();
+    const row = 'display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:6px;text-decoration:none;color:#1d2421;';
+    const on = row + 'background:#e2efe9;font-weight:500;';
+    const c = (name, href, key, waiting) => ({ name, href, tag: waiting ? String(waiting) : '', hasTag: !!waiting, label: waiting ? name + ', ' + waiting + ' waiting for you' : name, style: key && (key === active || (key === 'planresume' && active === 'planfresh')) ? on : row });
+    const all = [
+      { name: 'Acme Platform', chats: [c('Plan · Passkey sign-in', 'Plan.dc.html', 'plan', 1), c('Plan · Data export', 'PlanResume.dc.html', 'planresume', 1), c('Release 2.4 sign-off', 'Invite.dc.html', 'invite', 2), c('Team · capacity', 'Team.dc.html', 'team'), c('Weekly cost', '#', null)] },
+      { name: 'Acme Mobile', chats: [c('iOS release train', '#', null), c('Crash triage', '#', null, 3)] },
+      { name: 'KanthorD', chats: [c('Worker V3 build', '#', null), c('Untrusted text audit', '#', null, 1)] },
+      { name: 'Bakery client', chats: [c('Site refresh', '#', null)] }
+    ];
+    const blocks = all.map((b) => ({ name: b.name, chats: b.chats.filter((x) => !q || x.name.toLowerCase().includes(q) || b.name.toLowerCase().includes(q)) })).filter((b) => b.chats.length);
+    const dailyBase = 'display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 10px;border-radius:8px;text-decoration:none;color:#1d2421;border:1px solid #d9ded9;';
+    return {
+      q: this.state.q, onQ: (e) => this.setState({ q: e.target.value }),
+      blocks, empty: blocks.length === 0,
+      today: (() => { const d = new Date(); return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; })(),
+      dailyStyle: dailyBase + (active === 'daily' || active === 'report' ? 'background:#e2efe9;border-color:#b9d6ca;' : 'background:#fff;')
+    };
+  }
+}
+</script>
+</body>
+</html>

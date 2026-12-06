@@ -27,7 +27,15 @@ const COMMANDS = {
   lens: node(['lens/checks.js']),
   builderb: node([path.join(base, 'builderb/harness.js'), ...fs.readdirSync(project).filter((f) => f.endsWith('.dc.html')).sort()], project),
   static_changed: node(['cl/static_changed.js']),
-  nest_fixture: node(['fixtures/nest_test.js'])
+  nest_fixture: node(['fixtures/nest_test.js']),
+  status_gate: node(['status_gate.js']),
+  h_members: node(['h_members.js']),
+  h_newchat: node(['h_newchat.js']),
+  h_invite: node(['h_invite.js']),
+  h_peek: node(['h_peek.js']),
+  icon_inline: node(['lens/icon_inline.js']),
+  fields: node(['lens/fields.js']),
+  ts_checks: node(['lens/ts_checks.js'])
 };
 
 const COUNT_KEYS = ['renders', 'refs', 'holes', 'doms', 'nodes', 'checks', 'passes', 'items', 'live'];
@@ -72,7 +80,7 @@ const errors = [];
 
 for (const [name, c] of Object.entries(COMMANDS)) {
   if (only.length && !only.includes(name)) continue;
-  const r = spawnSync('node', c.args, { cwd: c.cwd, encoding: 'utf8', maxBuffer: 1 << 28 });
+  const r = spawnSync('node', c.args, { cwd: c.cwd, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, COV_CHILD: '1' } });
   const output = (r.stdout || '') + (r.stderr || '');
   current[name] = measure(output);
   problems(output, r.status).forEach((p) => errors.push(name + ': ' + p));

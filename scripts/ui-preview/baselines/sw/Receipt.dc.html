@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Receipt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div id="{{ domId }}" tabindex="{{ tabindex }}" role="status" style="{{ style }}">{{ receipt.text }}</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"receipt":{"editor":null},"$preview":{"width":480,"height":21}}'>
+class Component extends DCLogic {
+  sample() {
+    return { text: 'Attempt 3 opened · 09:13' };
+  }
+  renderVals() {
+    const receipt = this.props.receipt ?? this.sample();
+    const focusable = !!receipt.domId;
+    const style = "font-family:'IBM Plex Sans',sans-serif;line-height:1.55;font-size:13px;color:#1f6f5c;font-weight:500" + (focusable ? ';outline:none' : '');
+    return { receipt, domId: receipt.domId ?? null, tabindex: focusable ? '-1' : null, style };
+  }
+}
+</script>
+</body>
+</html>

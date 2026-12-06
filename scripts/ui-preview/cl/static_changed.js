@@ -1,13 +1,16 @@
-const fs = require('fs'); const cp = require('child_process');
-const dir = require('path').join(__dirname, '..') + '/kd-ui/project/';
-const files = ['Main','DailyDay','DailyHandoff','DailyAgents','SlashStatus','SlashPlan','SlashSchedule','SchedulePage','MissionChat','Plan','PlanFresh','PlanResume','Team','Invite','AgentSession','Diary','Components','ScheduleEditForm','NeedsRow','StatusBlock','StatusGroup','ProgressCard','Receipt','StateFooter','SenderLine','StatTile','PageLink','EvidenceCard','HandoffCard','ResultCard','ApprovalCard','ScheduleCard','HandoffPicker','AgentChip','AgentStrip','DaySummary','DiaryEntry','ChatHeader','ItemCard','QuestionCard','PlanDraft','ApplyCard','ResourceRequest','SessionSummary','ResumeBrief','ResourcePanel','CapacityTable','ExternalThread','InviteCard','MemberList'].map((f) => f + '.dc.html');
+const fs = require('fs'); const cp = require('child_process'); const os = require('os'); const path = require('path');
+const scratchDir = fs.mkdtempSync(path.join(process.env.TMPDIR || os.tmpdir(), 'static_changed-'));
+const scratch = path.join(scratchDir, '_s.js');
+process.on('exit', () => { fs.rmSync(scratch, { force: true }); fs.rmdirSync(scratchDir); });
+const dir = process.env.KD_DIR || require('path').join(__dirname, '..') + '/kd-ui/project/';
+const files = ['Main','DailyDay','DailyHandoff','DailyAgents','SlashStatus','SlashPlan','SlashSchedule','SchedulePage','MissionChat','Plan','PlanFresh','PlanResume','Team','Invite','InviteForm','AgentSession','Diary','Components','ScheduleEditForm','NeedsRow','StatusBlock','StatusGroup','ProgressCard','Receipt','StateFooter','SenderLine','StatTile','PageLink','EvidenceCard','HandoffCard','ResultCard','ApprovalCard','ScheduleCard','HandoffPicker','AgentChip','AgentStrip','DaySummary','DiaryEntry','ChatHeader','ItemCard','QuestionCard','PlanDraft','ApplyCard','ResourceRequest','SessionSummary','ResumeBrief','ResourcePanel','CapacityTable','ExternalThread','InviteCard','MemberList','StatusIcon','NewChat','Rail','NodeGrid'].map((f) => f + '.dc.html');
 let bad = 0; const fail = (f, m) => { bad++; console.log('FAIL', f, m); };
 const opNames = /\b(mission|project|workbench|scheduler|tracking)\.[a-z_]+(\.[a-z_]+)+\b|\bmission\.[a-z.]+/;
 for (const f of files) {
   const h = fs.readFileSync(dir + f, 'utf8');
   const sm = /<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/.exec(h);
-  fs.writeFileSync(require('path').join(__dirname, '..') + '/builderb/_s.js', sm[1].replace(/^class Component extends DCLogic/, 'class DCLogic{}\nclass Component extends DCLogic'));
-  try { cp.execFileSync('node', ['--check', require('path').join(__dirname, '..') + '/builderb/_s.js']); } catch (e) { fail(f, 'node --check'); }
+  fs.writeFileSync(scratch, sm[1].replace(/^class Component extends DCLogic/, 'class DCLogic{}\nclass Component extends DCLogic'));
+  try { cp.execFileSync('node', ['--check', scratch]); } catch (e) { fail(f, 'node --check'); }
   const tpl = /<x-dc>([\s\S]*?)<\/x-dc>/.exec(h)[1];
   const btns = tpl.match(/<button\b[^>]*>/g) || [];
   btns.forEach((b) => { if (!/\btype="(button|submit)"/.test(b)) fail(f, 'button type ' + b.slice(0, 60)); });

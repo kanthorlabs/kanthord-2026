@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Apply card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Apply card" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:600">{{ a.title }}</div>
+<sc-if value="{{ a.hasCounts }}" hint-placeholder-val="{{ true }}">
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{ a.counts }}" as="c" hint-placeholder-count="2"><div><div style="font-size:12px">{{ c.label }}</div><div style="font-size:22px;font-weight:600">{{ c.value }}</div></div></sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ a.hasLine }}" hint-placeholder-val="{{ false }}"><div style="font-size:13.5px">{{ a.line }}</div></sc-if>
+<sc-if value="{{ a.hasNames }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:2px;font-size:13px">
+<sc-for list="{{ a.names }}" as="p" hint-placeholder-count="3"><span>{{ p.text }}</span></sc-for>
+</div>
+</sc-if>
+<sc-for list="{{ a.retired }}" as="p" hint-placeholder-count="1"><div style="font-size:13px;color:#8a2d1f">{{ p.text }}</div></sc-for>
+<div style="font-size:13px">{{ a.summary }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px"><span>Reason: {{ a.reason.text }}</span><button type="button" onClick="{{ a.reason.toggle }}" aria-expanded="{{ a.reason.expanded }}" aria-controls="{{ a.reason.inputId }}" style="font:inherit;font-size:13px;border:0;background:none;color:#1f6f5c">edit</button></div>
+<sc-if value="{{ a.reason.editing }}" hint-placeholder-val="{{ false }}"><input id="{{ a.reason.inputId }}" aria-label="Reason" value="{{ a.reason.text }}" onChange="{{ a.reason.change }}" style="border:1px solid #d9ded9;border-radius:8px;padding:6px 8px;font:inherit"></sc-if>
+<sc-if value="{{ a.hasWarn }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;padding:6px 10px;border-radius:8px;background:#f6ead9;color:#7a470c">{{ a.warn }}</div></sc-if>
+<sc-for list="{{ a.notes }}" as="n" hint-placeholder-count="2"><div style="{{ n.style }}"><sc-for list="{{ n.parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.code }}" hint-placeholder-val="{{ false }}"><code style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px">{{ p.text }}</code></sc-if><sc-if value="{{ p.plain }}" hint-placeholder-val="{{ true }}">{{ p.text }}</sc-if></sc-for></div></sc-for>
+<sc-if value="{{ showButtons }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px"><sc-for list="{{ buttons }}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{ b.fn }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div>
+</sc-if>
+<sc-if value="{{ showApplied }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ applied }}" as="n" hint-placeholder-count="2"><div style="{{ n.style }}"><sc-for list="{{ n.parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.code }}" hint-placeholder-val="{{ false }}"><code style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px">{{ p.text }}</code></sc-if><sc-if value="{{ p.plain }}" hint-placeholder-val="{{ true }}">{{ p.text }}</sc-if></sc-for></div></sc-for>
+</sc-if>
+<sc-if value="{{ showRetire }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ r.canRetire }}" hint-placeholder-val="{{ true }}">
+<div style="font-size:13px">{{ r.note }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ retireButtons }}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{ b.fn }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div>
+<button type="button" onClick="{{ r.toggle.fn }}" style="align-self:flex-start;border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">{{ r.toggle.label }}</button>
+</sc-if>
+<sc-if value="{{ r.outside }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ outsideButtons }}" as="b" hint-placeholder-count="1"><button type="button" onClick="{{ b.fn }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#1f6f5c;font-weight:500">{{ r.doneText }}</div></sc-if>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"apply":{"editor":null},"uid":{"editor":"text"},"stage":{"editor":"enum","options":["preview","applied","retire"],"default":"preview"},"$preview":{"width":640,"height":449}}'>
+class Component extends DCLogic {
+  demo(stage) {
+    return this.state[stage] ?? { edit: false, text: null };
+  }
+  sample(stage) {
+    const st = this.demo(stage);
+    const toggle = () => this.setState({ [stage]: { ...st, edit: !st.edit } });
+    const change = (e) => this.setState({ [stage]: { ...st, text: e.target.value } });
+    const reason = { text: st.text ?? 'Apply draft v1 of Passkey sign-in', editing: st.edit, toggle, change };
+    if (stage === 'retire') {
+      return {
+        title: 'Apply draft v8 · Passkey sign-in → Acme Platform', line: 'Add 0 nodes · Update 0 · Retire 1',
+        retired: [{ text: '- Web end-to-end tests for sign-in · Pending, attempt 0' }],
+        summary: 'Other nodes of Acme Platform: 0, unchanged · Removed dependencies 0 · Drift 0 · Problems 0', reason,
+        withdraw: { warn: '', canRetire: true, note: 'Retire these 1 nodes. A retirement is final.', buttons: [{ label: 'Retire and apply', primary: true, fn: () => {} }, { label: 'Cancel', primary: false, fn: () => {} }], toggle: { label: 'Preview: the draft also edits an outside node', fn: () => {} }, outside: false, outsideButtons: [], done: false, doneText: '' }
+      };
+    }
+    return {
+      title: 'Apply draft v1 · Passkey sign-in → Acme Platform',
+      counts: [{ label: 'Add', value: '3 nodes' }, { label: 'Update', value: '0' }],
+      names: [{ text: '+ Passkey provider research' }, { text: '+ Credentials table migration' }, { text: '+ Passkey API' }],
+      summary: 'No node retires. Other nodes of Acme Platform: 0, unchanged. Removed dependencies 0 · Drift 0 · Problems 0. No change names a node outside this feature.', reason,
+      notes: [{ preview: false, parts: [{ text: 'Each node matches a worker binding by tag: ' }, { text: 'research', code: true }, { text: ' and ' }, { text: 'db', code: true }, { text: '. The team server covers the rest. No tag is unmatched.' }] }, { preview: true, parts: [{ text: 'Preview: this world applies draft v1 at Tue 09:48.' }] }],
+      buttons: [{ label: 'Apply', primary: true, fn: () => {} }, { label: 'Edit the draft', primary: false, fn: () => {} }],
+      applied: [{ done: true, parts: [{ text: '3 nodes added to Acme Platform · Tue 09:48' }] }, { done: false, parts: [{ text: 'Node 1 is ' }, { text: 'Available', code: true }, { text: '. Nodes 2 and 3 stay ' }, { text: 'Pending', code: true }, { text: ' on their dependencies.' }] }]
+    };
+  }
+  renderVals() {
+    const stage = this.props.stage ?? 'preview';
+    const none = { title: '', counts: [], line: '', names: [], retired: [], summary: '', notes: [], buttons: [], applied: [], withdraw: { warn: '', canRetire: false, note: '', buttons: [], toggle: { label: '', fn: () => {} }, outside: false, outsideButtons: [], done: false, doneText: '' } };
+    const a0 = { ...none, ...(this.props.apply ?? this.sample(stage)) };
+    const height = stage === 'retire' ? '36px' : '40px';
+    const pad = stage === 'retire' ? '12px' : '14px';
+    const button = (b) => ({ ...b, style: 'min-height:' + height + ';padding:0 ' + pad + ';border-radius:8px;font:inherit;' + (b.primary ? 'border:1px solid #1f6f5c;background:#1f6f5c;color:#fff' : 'border:1px solid #d9ded9;background:#fff;color:#1d2421') });
+    const parts = (list) => list.map((p) => ({ code: false, ...p, plain: !p.code }));
+    const notes = a0.notes.map((n) => ({ parts: parts(n.parts), style: n.preview ? 'font-size:12.5px;color:#2d5878' : 'font-size:13px' }));
+    const uid = this.props.uid ?? 'sample-apply';
+    const a = { ...a0, reason: { ...a0.reason, inputId: uid + '-reason', expanded: a0.reason.editing ? 'true' : 'false' }, notes, hasCounts: a0.counts.length > 0, hasLine: !!a0.line, hasNames: a0.names.length > 0, hasWarn: !!a0.withdraw.warn, warn: a0.withdraw.warn };
+    const r = a0.withdraw;
+    return {
+      a, r,
+      showButtons: stage === 'preview' && a0.buttons.length > 0, buttons: a0.buttons.map(button),
+      showApplied: stage === 'applied', applied: a0.applied.map((n) => ({ parts: parts(n.parts), style: n.done ? 'font-size:13.5px;color:#1f6f5c;font-weight:500' : 'font-size:13.5px' })),
+      showRetire: stage === 'retire', retireButtons: r.buttons.map(button), outsideButtons: r.outsideButtons.map(button)
+    };
+  }
+}
+</script>
+</body>
+</html>

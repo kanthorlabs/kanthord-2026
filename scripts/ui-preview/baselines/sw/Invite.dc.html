@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD chat · invite a guest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div role="group" aria-label="Preview as" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 20px;background:#1d2421;color:#fff;font-size:13px">
+<span>Preview as</span>
+<button type="button" onClick="{{ asAdmin }}" aria-pressed="{{ adminPressed }}" style="{{ adminTab }}">Ulrich · admin (planned)</button>
+<button type="button" onClick="{{ asGuest }}" aria-pressed="{{ guestPressed }}" style="{{ guestTab }}">Hoa · guest (planned)</button>
+<span style="color:#b9c4bd">Roles and guests are planned. Today every authenticated human has the same authority. Team mode later changes a role, not the mechanism.</span>
+</div>
+
+<div style="flex:1;display:flex;flex-wrap:wrap">
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+<div style="flex:1 1 240px;max-width:290px;display:flex"><dc-import name="Rail" active="invite" hint-size="100%,900px"></dc-import></div>
+</sc-if>
+<sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Threads" style="flex:1 1 240px;max-width:290px;box-sizing:border-box;background:#fff;border-right:1px solid #d9ded9;padding:20px 14px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;align-items:center;gap:10px;padding:0 6px">
+<div style="width:28px;height:28px;border-radius:7px;background:#1f6f5c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px">K</div>
+<div><div style="font-weight:600">KanthorD</div><div style="font-size:12px;color:#5d6963">Acme Platform · guest (planned)</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#5d6963;padding:0 8px 6px">Your threads</div>
+<a href="#" style="padding:9px 8px;border-radius:6px;background:#e2efe9;text-decoration:none;color:#1d2421;font-weight:500">Release 2.4 sign-off</a>
+</div>
+<div style="font-size:12.5px;color:#5d6963;padding:0 8px">Planned. A guest has no Daily and no blocks. You see only the threads that an admin invites you to. Access ends on 19 Dec.</div>
+</nav>
+</sc-if>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<dc-import name="ChatHeader" header="{{ chatHeader }}" href="{{ backHref }}" label="{{ backLabel }}" hint-size="100%,64px"></dc-import>
+
+<div style="flex:1;padding:28px;display:flex;flex-direction:column;gap:22px;max-width:860px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Ulrich</strong> · admin (planned) · Sat 5 Dec 09:10</div>
+<div>@kanthord invite Hoa from product. Hoa signs off the release checklist of 2.4.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · 09:10 · invite <span style="color:#9a5b12">(planned)</span></div>
+<dc-import name="InviteCard" invite="{{ inviteCard }}" hint-size="100%,320px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 09:10</div>
+</div>
+
+<sc-if value="{{ inviteSent }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:center"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:12px;padding:4px 12px">Hoa joined as guest (planned) · 09:24</div></div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · 09:25 · sign-off request <span style="color:#9a5b12">(planned)</span></div>
+<div>The checklist of Release 2.4 waits for a sign-off. The node Release 2.4 regression and sign-off stays <code>Pending</code> until Add recovery codes completes.</div>
+<section aria-label="Release checklist" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:600">Release 2.4 checklist</div>
+<sc-for list="{{ checklist }}" as="k" hint-placeholder-count="4">
+<sc-if value="{{ k.signed }}" hint-placeholder-val="{{ false }}"><label style="display:flex;gap:10px;align-items:center;min-height:32px"><input type="checkbox" checked disabled> {{ k.text }}</label></sc-if>
+<sc-if value="{{ k.unsigned }}" hint-placeholder-val="{{ true }}"><label style="display:flex;gap:10px;align-items:center;min-height:32px"><input type="checkbox" disabled> {{ k.text }}</label></sc-if>
+</sc-for>
+<sc-if value="{{ guestCanSign }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px"><button type="button" onClick="{{ signOff }}" style="min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff">Sign off as Hoa</button></div>
+</sc-if>
+<sc-if value="{{ adminWaits }}" hint-placeholder-val="{{ true }}">
+<div style="font-size:13px;color:#5d6963">Waiting for Hoa (planned).</div>
+</sc-if>
+<sc-if value="{{ signed }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13.5px;color:#1f6f5c;font-weight:500">Signed off · 09:31 · Hoa (guest, planned)</div>
+</sc-if>
+</section>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 09:25</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · 09:40 · escalation <span style="color:#9a5b12">(planned)</span></div>
+<dc-import name="ItemCard" item="{{ escalation }}" kind="blocked" hint-size="100%,300px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 09:40</div>
+</div>
+
+<sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
+<div id="members" style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · 09:41 · members <span style="color:#9a5b12">(planned)</span></div>
+<dc-import name="MemberList" members="{{ memberList }}" hint-size="100%,280px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 09:41</div>
+</div>
+</sc-if>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:12px 28px 20px" onSubmit="{{ noSubmit }}">
+<div style="max-width:860px;margin:0 auto;display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="ask4" style="position:absolute;left:-9999px">Message this thread</label>
+<input id="ask4" placeholder="{{ placeholder }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</form>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const rawFrom = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
+    const from = rawFrom && /^[A-Za-z]+\.dc\.html(#[a-z0-9-]+)?$/.test(rawFrom) ? rawFrom : 'Main.dc.html';
+    const labels = { 'SchedulePage.dc.html': 'Back to Schedule', 'DailyDay.dc.html': 'Back to Fri 4 Dec', 'MissionChat.dc.html': 'Back to Plan · Passkey sign-in', 'Plan.dc.html': 'Back to Plan · Passkey sign-in', 'PlanFresh.dc.html': 'Back to Plan · Data export', 'PlanResume.dc.html': 'Back to Plan · Data export', 'Team.dc.html': 'Back to Team · capacity', 'Invite.dc.html': 'Back to Release 2.4 sign-off' };
+    this.back = { href: from, label: labels[from.split('#')[0]] || 'Back to Daily' };
+    this.state = { viewer: 'admin', sent: false, signed: false };
+  }
+  renderVals() {
+    const admin = this.state.viewer === 'admin';
+    const on = 'min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #fff;background:#fff;color:#1d2421';
+    const off = 'min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #5d6963;background:transparent;color:#fff';
+    const rows = [
+      ['Ulrich', 'admin', 'project Acme Platform', 'owner'],
+      ['Hoa', 'guest', 'thread Release 2.4 sign-off · ends 19 Dec', 'Make teammate · later'],
+      ['Minh', 'guest', 'thread Team · capacity · contributes box-mac', 'Make teammate · later'],
+      ['Lan', 'guest', 'thread Team · capacity · contributes claude-lan', 'Make teammate · later']
+    ];
+    return {
+      chatHeader: { crumbs: [{ text: 'Acme Platform' }, { text: 'Release 2.4 sign-off', current: true }], side: 'wrap', parts: [{ type: 'pill', text: 'Ulrich · admin (planned)', tone: 'good' }, { type: 'pill', text: 'Hoa · guest (planned)', tone: 'warn' }, { type: 'pill', text: 'KanthorD', tone: 'neutral' }] },
+      backHref: this.back.href, backLabel: this.back.label,      isAdmin: admin, isGuest: !admin,
+      adminPressed: admin ? 'true' : 'false', guestPressed: admin ? 'false' : 'true',
+      adminTab: admin ? on : off, guestTab: admin ? off : on,
+      sideSub: admin ? 'acme · admin' : 'acme · guest',
+      escalation: {
+        label: 'Escalation', kind: 'Blocked', title: 'Add recovery codes',
+        why: 'Round 3 of 3 failed in attempt 1. Blocker B1: the codes are stored as plain text, because the requirement names no hash. Release 2.4 regression and sign-off waits on this node.',
+        acts: admin ? [{ label: 'Edit in Passkey sign-in', primary: false, href: 'MissionChat.dc.html?from=Invite.dc.html', nav: 'chat' }, { label: 'Unblock with this change (planned)', primary: true }, { label: 'Override as success (planned)', primary: false }, { label: 'Discard (planned)', primary: false }] : [],
+        note: admin ? '' : 'Planned. An admin or a teammate acts on this node. You can reply in the thread.'
+      },
+      inviteCard: {
+        rows: [
+          { label: 'Person', value: 'Hoa · product' },
+          { label: 'Role', bold: 'guest', value: '(planned)' },
+          { label: 'Scope', value: 'this thread and the node "Release 2.4 regression and sign-off"' },
+          { label: 'Can', value: 'read the thread, reply, answer questions, sign off the checklist' },
+          { label: 'Cannot', value: 'unblock, override, edit a node, see other threads or credentials' },
+          { label: 'Ends', value: '19 Dec · the admin can end it at any time' }
+        ],
+        open: admin && !this.state.sent, onCreate: () => this.setState({ sent: true }), sent: this.state.sent, sentText: 'Link created 09:11. It works once and only for this membership.'
+      },
+      inviteSent: this.state.sent,
+      guestCanSign: !admin && !this.state.signed,
+      adminWaits: admin && !this.state.signed,
+      signed: this.state.signed, unsigned: !this.state.signed,
+      checklist: ['Passkey sign-in works on web and iOS', 'Password fallback still asks for TOTP', 'Android stays out of 2.4 and moves to 2.5', 'Support notes are ready'].map((text) => ({ text, signed: this.state.signed, unsigned: !this.state.signed })),
+      placeholder: admin ? 'Message the thread, or type @kanthord' : 'Reply to Ulrich and KanthorD',
+      memberList: { rows: rows.map((r) => ({ name: r[0], role: r[1], scope: r[2], action: r[3] })), note: 'Team mode: the admin changes a guest to teammate, and the scope becomes the project. Nothing else changes.' },
+      asAdmin: () => this.setState({ viewer: 'admin' }),
+      asGuest: () => this.setState({ viewer: 'guest' }),
+      signOff: () => this.setState({ signed: true }),
+      noSubmit: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

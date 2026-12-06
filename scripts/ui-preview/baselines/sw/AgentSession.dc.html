@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent session · transcript and session composer (planned)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<sc-if value="{{ railDaily }}" hint-placeholder-val="{{ true }}"><div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div></sc-if>
+<sc-if value="{{ railPlan }}" hint-placeholder-val="{{ false }}"><div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="plan" hint-size="100%,900px"></dc-import></div></sc-if>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<dc-import name="ChatHeader" header="{{ chatHeader }}" href="{{ backHref }}" label="{{ backLabel }}" hint-size="100%,64px"></dc-import>
+
+<div style="padding:10px 28px;background:#fbfcfb;border-bottom:1px solid #d9ded9;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="previewlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Preview scenario</span>
+<div role="group" aria-labelledby="previewlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ scenarios }}" as="o" hint-placeholder-count="7"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+<div style="font-size:12.5px;color:#5d6963">{{ scenarioNote }}</div>
+<sc-if value="{{ hasControls }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span style="font-size:12.5px;color:#5d6963;font-weight:500">Preview</span>
+<sc-for list="{{ controls }}" as="k" hint-placeholder-count="1"><button type="button" onClick="{{ k.fn }}" style="min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-size:12.5px;font-weight:500">{{ k.label }}</button></sc-for>
+</div>
+</sc-if>
+</div>
+
+<section aria-label="Transcript" style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:14px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+<sc-for list="{{ entries }}" as="e" hint-placeholder-count="5">
+<sc-if value="{{ e.isHuman }}" hint-placeholder-val="{{ false }}"><div data-bubble="human" style="align-self:flex-end;max-width:78%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;overflow-wrap:anywhere;white-space:pre-wrap">{{ e.text }}</div></sc-if>
+<sc-if value="{{ e.isRequest }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px">
+<dc-import name="SenderLine" sender="{{ e.senderLine }}" hint-size="100%,24px"></dc-import>
+<div style="background:#fff;border:1px solid #d9ded9;border-radius:10px;padding:10px 14px;font-size:13.5px;overflow-wrap:anywhere">“{{ e.text }}”</div>
+<dc-import name="StateFooter" footer="{{ e.footer }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ e.isTool }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:8px;padding:6px 10px;align-self:flex-start;overflow-wrap:anywhere">{{ e.text }}</div></sc-if>
+<sc-if value="{{ e.isAgent }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:2px"><dc-import name="SenderLine" sender="{{ e.senderLine }}" hint-size="100%,24px"></dc-import><div style="overflow-wrap:anywhere">{{ e.text }}</div></div></sc-if>
+<sc-if value="{{ e.isRefused }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px">
+<dc-import name="SenderLine" sender="{{ e.senderLine }}" hint-size="100%,24px"></dc-import>
+<div style="font-weight:600">{{ e.title }}</div>
+<div style="overflow-wrap:anywhere">{{ e.text }}</div>
+<dc-import name="StateFooter" footer="{{ e.footer }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ e.isResult }}" hint-placeholder-val="{{ false }}">
+<div data-entry="result" style="display:flex;flex-direction:column;gap:4px">
+<dc-import name="SenderLine" sender="{{ e.senderLine }}" hint-size="100%,24px"></dc-import>
+<div style="font-weight:600">{{ e.text }}</div>
+<dc-import name="StateFooter" footer="{{ e.footer }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ e.isApproval }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><dc-import name="SenderLine" sender="{{ approvalSender }}" hint-size="100%,24px"></dc-import><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<section aria-label="Approval" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600">{{ approvalAsker }}</div>
+<div>{{ approvalQuestion }}</div>
+<sc-for list="{{ approvalLines }}" as="l" hint-placeholder-count="4"><div style="font-size:13.5px;overflow-wrap:anywhere">{{ l.text }}</div></sc-for>
+<sc-if value="{{ approvalHasReceipt }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#1f6f5c;font-weight:500">{{ approvalReceipt }}</div></sc-if>
+<sc-for list="{{ approvalNotes }}" as="n" hint-placeholder-count="1"><div style="font-size:13px;color:#5d6963">{{ n.text }}</div></sc-for>
+</div>
+<sc-if value="{{ approvalOpen }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" onClick="{{ onApprove }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff">Approve</button>
+<button type="button" onClick="{{ onReject }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421">Reject</button>
+</div>
+</sc-if>
+</section>
+<dc-import name="StateFooter" footer="{{ approvalFooter }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+</sc-for>
+
+</section>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ onSend }}">
+<div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}"><div id="sessionnote" role="status" style="font-size:12.5px;color:#7a470c">{{ note }}</div></sc-if>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="asks" style="position:absolute;left:-9999px">Message {{ agentName }}</label>
+<input id="asks" value="{{ draft }}" onChange="{{ onDraft }}" aria-describedby="{{ noteDesc }}" autocomplete="off" placeholder="Reply to {{ agentName }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<sc-if value="{{ canSend }}" hint-placeholder-val="{{ true }}"><button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button></sc-if>
+<sc-if value="{{ runOpen }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ onStop }}" aria-label="{{ stopAria }}" style="min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500">Stop</button></sc-if>
+</div>
+</div>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.timers = [];
+    this.reserve = 16384;
+    this.agents = {
+      re: { name: 'Reviewer · re@1', model: 'gpt-5', effort: 'high', window: 400000, dot: '#1f6f5c', reply: 'Rows 12 to 40 repeat an email. The criterion fails on them.' },
+      swe: { name: 'Engineer · swe@1', model: 'claude-opus-4-5', effort: 'medium', window: 200000, dot: '#2d5878', reply: 'The backfill now merges rows that share an email. Reviewer · re@1 judges the criterion.' }
+    };
+    this.asks = {
+      reviewer: 'Check the criterion of “Backfill credential ids” against the duplicate email rule.',
+      engineer: 'Fix the empty-list case of Issue 117 in its own directory.',
+      call: 'Judge whether Backfill credential ids passes its criterion after the merge of the 212 duplicate emails.',
+      judge: 'Judge whether Backfill credential ids can pass its criterion.',
+      merge: 'Merge the 212 duplicate emails in the backfill of Backfill credential ids.',
+      feature: 'Judge whether Backfill credential ids can pass its criterion after the 212 duplicate emails merge.'
+    };
+    this.reviewerSteps = ['Read the criterion of Backfill credential ids', 'Compared it with the duplicate email rule'];
+    this.scenarioList = [
+      { key: 'called', name: 'Called by you in Daily' },
+      { key: 'yumi', name: 'Called by Yumi' },
+      { key: 'caller', name: 'Engineer · swe@1 waits for an approval' },
+      { key: 'chain', name: 'Called by Engineer · swe@1' },
+      { key: 'feature', name: 'Held by Plan · Passkey sign-in' },
+      { key: 'stopped', name: 'Stopped by you' },
+      { key: 'failed', name: 'Run failed' }
+    ];
+    this.notes = {
+      called: 'Reply, then press Answer arrives. A draft that starts with / does not send.',
+      yumi: 'Yumi called this session. The request shows the sender and the approval time.',
+      caller: 'Use Approve and Reject on the card, or press Decided in Daily. Preview approximation: Daily links an Engineer session here in each state except stopped and failed.',
+      chain: 'Engineer · swe@1 called this session. The breadcrumb shows the call chain.',
+      feature: 'Jeremy called this session in the feature chat. The breadcrumb names the chat.',
+      stopped: 'You stopped the run. A reply starts a new run of this session. Preview approximation: Daily links each stopped session here, also a stopped Engineer · swe@1.',
+      failed: 'The run ended with an error. A reply starts a new run of this session.'
+    };
+    const rawScenario = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('scenario') : null;
+    const key = this.scenarioList.some((o) => o.key === rawScenario) ? rawScenario : 'called';
+    const rawFrom = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
+    const from = rawFrom && /^[A-Za-z]+\.dc\.html(#[a-z0-9-]+)?$/.test(rawFrom) ? rawFrom : 'Main.dc.html';
+    const labels = { 'SchedulePage.dc.html': 'Back to Schedule', 'DailyDay.dc.html': 'Back to Fri 4 Dec', 'MissionChat.dc.html': 'Back to Plan · Passkey sign-in', 'Plan.dc.html': 'Back to Plan · Passkey sign-in', 'PlanFresh.dc.html': 'Back to Plan · Data export', 'PlanResume.dc.html': 'Back to Plan · Data export', 'Team.dc.html': 'Back to Team · capacity', 'Invite.dc.html': 'Back to Release 2.4 sign-off' };
+    this.back = { href: from, label: labels[from.split('#')[0]] || 'Back to Daily' };
+    this.state = this.seed(key);
+    this.onEscape = (e) => { if (e.key === 'Escape' && this.state.popOpen) this.setState({ popOpen: false }); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    this.timers.forEach(clearTimeout);
+  }
+  pad(n) { return String(n).padStart(2, '0'); }
+  stamp(m) { return this.pad(Math.floor(m / 60)) + ':' + this.pad(m % 60); }
+  firstWords(text, n) {
+    const w = (text || '').split(' ');
+    return w.length > n ? w.slice(0, n).join(' ') + '…' : text || '';
+  }
+  threshold(agent) { const w = this.agents[agent].window; return Math.round((w - this.reserve) / w * 100); }
+  windowText(agent) { return Math.round(this.agents[agent].window / 1000) + 'k'; }
+  seed(key) {
+    const home = [{ text: 'Daily', href: 'Main.dc.html' }];
+    const reviewer = 'Reviewer · re@1';
+    const engineer = 'Engineer · swe@1';
+    const tools = (list) => list.map((text) => ({ kind: 'tool', text }));
+    const answer = (agent, text) => ({ kind: 'agent', who: this.agents[agent].name, text });
+    const base = { key, agent: 're', crumbs: home.concat([{ text: reviewer }]), rail: 'daily', head: '', caller: '', reply: '', ctx: 9, compactions: 0, last: '', run: 'idle', started: '16:08', waitSince: '', lastAnswer: '', clock: 972, entries: [], approval: null, draft: '', note: '', popOpen: false };
+    const defs = {
+      called: { head: this.asks.reviewer, lastAnswer: '16:12', entries: [{ kind: 'human', text: this.asks.reviewer }].concat(tools(this.reviewerSteps), [answer('re', 'The criterion asks for one account per email. 212 rows share an email, so the node cannot pass until the backfill merges them.'), { kind: 'result', text: 'Result · 16:12' }]) },
+      yumi: { head: this.asks.judge, caller: 'Yumi', lastAnswer: '16:12', entries: [{ kind: 'request', sender: 'Request from Yumi · Approved · 16:11', text: this.asks.judge }].concat(tools(this.reviewerSteps), [answer('re', 'The criterion asks for one account per email. 212 rows share an email, so the node cannot pass until the backfill merges them.'), { kind: 'result', text: 'Result · 16:12' }]) },
+      caller: { agent: 'swe', crumbs: home.concat([{ text: engineer }]), head: this.asks.merge, ctx: 12, run: 'waits', started: '16:09', waitSince: '16:10', clock: 970, entries: [{ kind: 'human', text: this.asks.merge }].concat(tools(['Read the files of its directory', 'Ran the unit tests', 'Asked to hand off to ' + reviewer]), [{ kind: 'approval' }]), approval: { at: '16:10', request: this.asks.call, attached: 'the criterion of Backfill credential ids', decision: '', decidedAt: '', place: '', how: '' } },
+      chain: { crumbs: [home[0], { text: engineer, href: 'AgentSession.dc.html?scenario=caller' }, { text: reviewer }], head: this.asks.call, caller: engineer, lastAnswer: '16:14', clock: 974, entries: [{ kind: 'request', sender: 'Request from ' + engineer + ' · Approved · 16:11', text: this.asks.call }].concat(tools(this.reviewerSteps.concat(['Asked to hand off to ' + engineer])), [{ kind: 'refused', title: 'Refused · 16:13', text: reviewer + ' asked to hand off to ' + engineer + '. ' + engineer + ' is already in this call chain.' }, answer('re', 'The criterion passes on the merged rows: no two rows share an email. Run pnpm migrate:check again before the node retries.'), { kind: 'result', text: 'Result · 16:14' }]) },
+      feature: { crumbs: [{ text: 'Acme Platform' }, { text: 'Plan · Passkey sign-in', href: 'MissionChat.dc.html' }, { text: reviewer }], rail: 'plan', head: this.asks.feature, caller: 'Jeremy', compactions: 1, last: '16:13', lastAnswer: '16:14', clock: 974, entries: [{ kind: 'request', sender: 'Request from Jeremy · Approved · 16:12', text: this.asks.feature }].concat(tools(this.reviewerSteps), [answer('re', 'The criterion asks for one account per email. 212 rows still share an email, so the node cannot pass until the backfill merges them.'), { kind: 'result', text: 'Result · 16:14' }]) },
+      stopped: { head: this.asks.reviewer, clock: 970, entries: [{ kind: 'human', text: this.asks.reviewer }].concat(tools([this.reviewerSteps[0]]), [{ kind: 'result', text: 'Stopped · 16:10' }]) },
+      failed: { agent: 'swe', crumbs: home.concat([{ text: engineer }]), head: this.asks.engineer, ctx: 12, clock: 971, reply: 'The empty-list case of Issue 117 now returns an empty page. The unit tests pass.', entries: [{ kind: 'human', text: this.asks.engineer }].concat(tools(['Read the files of its directory']), [{ kind: 'result', text: 'Failed · 16:11. The run ended with an error.' }]) }
+    };
+    return Object.assign({}, base, defs[key]);
+  }
+  tick() { const c = this.state.clock + 1; this.setState({ clock: c }); return this.stamp(c); }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup]') : null;
+    if (!hit && this.state.popOpen) this.setState({ popOpen: false });
+  }
+  onChip() { this.setState({ popOpen: !this.state.popOpen }); }
+  onDraft(e) { this.setState({ draft: e.target.value, note: '' }); }
+  onSend(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state;
+    const text = s.draft.trim();
+    if (!text || s.run !== 'idle') return;
+    if (text.startsWith('/')) { this.setState({ note: 'Commands run in the Daily composer.' }); return; }
+    const t = this.tick();
+    this.setState((x) => ({ entries: x.entries.concat([{ kind: 'human', text }]), run: 'works', started: t, ctx: Math.min(95, x.ctx + 3), draft: '', note: '' }));
+  }
+  onStop() {
+    const s = this.state;
+    if (s.run === 'idle') return;
+    const t = this.tick();
+    const approval = s.approval && !s.approval.decision ? Object.assign({}, s.approval, { decision: 'rejected', decidedAt: t, how: 'stop' }) : s.approval;
+    this.setState((x) => ({ entries: x.entries.concat([{ kind: 'result', text: 'Stopped · ' + t }]), run: 'idle', approval, popOpen: false }));
+  }
+  arrive() {
+    const s = this.state;
+    if (s.run !== 'works') return;
+    const t = this.tick();
+    this.setState((x) => ({ entries: x.entries.concat([{ kind: 'agent', who: this.agents[x.agent].name, text: x.reply || this.agents[x.agent].reply }, { kind: 'result', text: 'Result · ' + t }]), run: 'idle', lastAnswer: t, ctx: Math.min(95, x.ctx + 2) }));
+  }
+  decide(decision, place) {
+    const s = this.state;
+    if (!s.approval || s.approval.decision) return;
+    const t = this.tick();
+    this.setState((x) => ({ approval: Object.assign({}, x.approval, { decision, decidedAt: t, place, how: 'human' }), run: decision === 'approved' ? 'works' : 'idle' }));
+  }
+  renderVals() {
+    const s = this.state;
+    const a = this.agents[s.agent];
+    const times = s.compactions === 1 ? '1 time' : s.compactions + ' times';
+    const word = s.run === 'works' ? ' · works 0:01' : s.run === 'waits' ? ' · waits for you' : '';
+    const pill = (on) => 'min-height:32px;padding:0 12px;border-radius:16px;font-size:12.5px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+    const who = this.agents[s.agent].name;
+    const entries = s.entries.map((x) => ({ isHuman: x.kind === 'human', isRequest: x.kind === 'request', isTool: x.kind === 'tool', isAgent: x.kind === 'agent', isRefused: x.kind === 'refused', isResult: x.kind === 'result', isApproval: x.kind === 'approval', text: x.text || '', title: x.title || '', senderLine: x.kind === 'request' ? { agent: who, time: '', kind: x.sender } : { agent: x.kind === 'agent' ? x.who : who }, footer: { at: ((x.sender || x.title || x.text || '').match(/\d\d:\d\d/) || [''])[0] } }));
+    const ap = s.approval;
+    const open = !!ap && !ap.decision;
+    const reviewer = this.agents.re.name;
+    const receiptWord = ap && ap.decision === 'approved' ? 'Approved' : 'Rejected';
+    const controls = [];
+    if (s.run === 'works') controls.push({ label: 'Answer arrives', fn: () => this.arrive() });
+    if (open) controls.push({ label: 'Decided in Daily', fn: () => this.decide('approved', 'Daily') });
+    const notes = [];
+    if (ap && ap.decision === 'approved' && ap.place) notes.push({ text: 'Decided in ' + ap.place + '.' });
+    if (ap && ap.decision === 'rejected') notes.push({ text: ap.how === 'stop' ? 'You stopped ' + who + ', so the call ended.' : who + ' gets a blocked call.' });
+    const noop = () => {};
+    const chip = {
+      triggerId: 'sessionchip', onTrigger: () => this.onChip(), expanded: s.popOpen ? 'true' : 'false', popId: 'sessionpop', reasonId: 'sessionchip-startreason',
+      waits: s.run === 'waits', hasDot: true, dotColor: a.dot, text: who + word,
+      hasStop: false, onStop: noop, stopAria: '',
+      showPop: !!s.popOpen, popAria: who, popAlign: 'right', popTitle: who,
+      hasLine2: true, line2: s.caller ? 'Called by ' + s.caller + ' · ' + this.firstWords(s.head, 5) : this.firstWords(s.head, 7), modelLine: 'Model ' + a.model + ' · effort ' + a.effort,
+      stateLine: s.run === 'works' ? 'Works 0:01 · started ' + s.started : s.run === 'waits' ? 'Waits for you since ' + s.waitSince : (s.lastAnswer ? 'Idle · last answer ' + s.lastAnswer : 'Idle'),
+      contextLine: 'Context ' + s.ctx + '% of ' + this.windowText(s.agent) + ' tokens',
+      hasCompactLine: s.compactions > 0, compactLine: 'Compacted ' + times + ' · last at ' + s.last + '. Each message stays in its session.', hasFail: false, failLine: '', autoLine: who + ' compacts by itself near ' + this.threshold(s.agent) + '%.',
+      hasFooter: false, hasStopBtn: false, onStopBtn: noop, hasGo: false, onGo: noop, hasSessionLink: false, sessionHref: '', sessionAria: '', hasFresh: false, onFresh: noop, freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '', hasConfirm: false, confirmText: '', onYes: noop, onNo: noop
+    };
+    const strip = { chips: [chip], hasMore: false, moreLabel: '', moreAria: '', moreExpanded: 'false', moreOpen: false, moreId: '', onMore: noop, moreRows: [] };
+    const chatHeader = {
+      crumbs: s.crumbs.map((k, i) => ({ text: k.text, href: k.href || '', current: i === s.crumbs.length - 1 })),
+      side: 'strip', parts: [{ type: 'pill', text: 'planned', tone: 'warn' }, { type: 'strip', strip }]
+    };
+    return {
+      railDaily: s.rail === 'daily', railPlan: s.rail === 'plan',
+      onOutside: (e) => this.onOutside(e),
+      chatHeader,
+      backHref: this.back.href, backLabel: this.back.label,
+      agentName: who,
+      scenarios: this.scenarioList.map((o) => ({ name: o.name, pressed: s.key === o.key ? 'true' : 'false', style: pill(s.key === o.key), pick: () => this.setState(this.seed(o.key)) })),
+      scenarioNote: this.notes[s.key], hasControls: controls.length > 0, controls,
+      entries,
+      hasApproval: !!ap, approvalSender: { agent: who, time: ap ? ap.at : '', kind: 'approval' }, approvalFooter: { at: ap ? ap.at : '' }, approvalAsker: who + ' asks to hand off to ' + reviewer, approvalQuestion: 'Start ' + reviewer + ' with this request?',
+      approvalLines: ap ? [{ text: 'Request “' + ap.request + '”' }, { text: 'Attached ' + ap.attached }, { text: 'Not attached the Daily transcript, the session of ' + who + ', other sessions' }, { text: 'The result returns to ' + who + ' and shows here.' }] : [],
+      approvalHasReceipt: !!ap && !!ap.decision, approvalReceipt: ap && ap.decision ? receiptWord + ' · ' + ap.decidedAt : '', approvalNotes: notes, approvalOpen: open,
+      onApprove: () => this.decide('approved', ''), onReject: () => this.decide('rejected', ''),
+      onSend: (e) => this.onSend(e), draft: s.draft, onDraft: (e) => this.onDraft(e), hasNote: !!s.note, note: s.note, noteDesc: s.note ? 'sessionnote' : '',
+      canSend: s.run === 'idle', runOpen: s.run !== 'idle', onStop: () => this.onStop(), stopAria: 'Stop ' + who
+    };
+  }
+}
+</script>
+</body>
+</html>

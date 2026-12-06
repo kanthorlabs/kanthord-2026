@@ -4,9 +4,9 @@ const nav = require('./h_nav.js');
 const { parse } = require('../h_core.js');
 const { mount, html, dom, text, all, find, click, send, type, links, flush } = nav;
 
-const DIR = require('path').join(__dirname, '..') + '/kd-ui/project/';
+const DIR = process.env.KD_DIR || require('path').join(__dirname, '..') + '/kd-ui/project/';
 const boards = fs.readdirSync(DIR).filter((f) => f.endsWith('.dc.html'));
-const CHAT_BOARDS = ['MissionChat.dc.html', 'Plan.dc.html', 'PlanFresh.dc.html', 'PlanResume.dc.html', 'Team.dc.html', 'Invite.dc.html'];
+const CHAT_BOARDS = ['MissionChat.dc.html', 'Plan.dc.html', 'PlanFresh.dc.html', 'PlanResume.dc.html', 'Team.dc.html', 'Invite.dc.html', 'NewChat.dc.html'];
 const SESSION_KEYS = ['called', 'yumi', 'caller', 'chain', 'feature', 'stopped', 'failed'];
 const FROM_RE = /^[A-Za-z]+\.dc\.html(#[a-z0-9-]+)?$/;
 const read = (f) => fs.readFileSync(DIR + f, 'utf8');
@@ -41,7 +41,7 @@ run('D4 (t1 maxW is a page setting of Ulrich, so it is not checked)', (errs) => 
   const order = cv.order.slice().sort();
   if (JSON.stringify(keys) !== JSON.stringify(order)) errs.push('boards keys differ from order: ' + keys.filter((k) => !order.includes(k)).concat(order.filter((k) => !keys.includes(k))).join(','));
   keys.forEach((k) => { if (!fs.existsSync(DIR + k)) errs.push(k + ' has no file'); if (/lens/i.test(cv.boards[k].title || '')) errs.push(k + ' title holds lens'); });
-  const t = cv.notes.s1.text;
+  const t = cv.notes.s1.text + (cv.notes.s3 ? cv.notes.s3.text : '');
   ['16. One page shows one chat and one composer.', 'Yumi keeps the result card of a chat.', 'A schedule item that an agent creates with the grant waits for no approval.'].forEach((s) => { if (!t.includes(s)) errs.push('s1 lacks "' + s + '"'); });
   const rects = keys.map((k) => ({ k, ...cv.boards[k] }));
   rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => { if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) errs.push('overlap ' + a.k + ' ' + b.k); }));
@@ -81,7 +81,8 @@ const CRUMBS = {
   'PlanFresh.dc.html': ['Acme Platform', 'Plan · Data export'],
   'PlanResume.dc.html': ['Acme Platform', 'Plan · Data export'],
   'Team.dc.html': ['Acme Platform', 'Team · capacity'],
-  'Invite.dc.html': ['Acme Platform', 'Release 2.4 sign-off']
+  'Invite.dc.html': ['Acme Platform', 'Release 2.4 sign-off'],
+  'NewChat.dc.html': ['New block', 'Project chat']
 };
 const breadcrumbOf = (c) => {
   const navs = find(c, (n) => n.tag === 'nav' && n.attrs['aria-label'] === 'Breadcrumb');
@@ -168,14 +169,14 @@ const checkLinks = (f, c, tag, errs, needOrigin) => {
   });
 };
 
-const D10_BOARDS = ['Main.dc.html', 'DailyHandoff.dc.html', 'DailyAgents.dc.html', 'DailyDay.dc.html', 'SlashStatus.dc.html', 'SlashPlan.dc.html', 'MissionChat.dc.html', 'Team.dc.html', 'Invite.dc.html', 'SlashSchedule.dc.html', 'SchedulePage.dc.html'];
+const D10_BOARDS = ['Main.dc.html', 'DailyHandoff.dc.html', 'DailyAgents.dc.html', 'DailyDay.dc.html', 'SlashStatus.dc.html', 'SlashPlan.dc.html', 'MissionChat.dc.html', 'Team.dc.html', 'Invite.dc.html', 'SlashSchedule.dc.html', 'SchedulePage.dc.html', 'NewChat.dc.html'];
 const exists = (f) => fs.existsSync(DIR + f);
 const linkErrs = [];
 (() => { const errs = []; try {
   D10_BOARDS.forEach((f) => {
     if (!exists(f)) { errs.push(f + ' missing'); return; }
     let seeds;
-    if (f === 'DailyAgents.dc.html') { const c = mount(f, ''); seeds = c.scenarioList.map((o) => o.key); }
+    if (f === 'DailyAgents.dc.html' || f === 'NewChat.dc.html') { const c = mount(f, ''); seeds = c.scenarioList.map((o) => o.key); }
     stateSets(f, { seeds }).forEach((s) => { if (s.err) errs.push(f + ' ' + s.name + ': ' + s.err); else checkLinks(f, s.c, s.name, errs); });
   });
   } catch (e) { errs.push('THROW ' + e.message); }
@@ -209,15 +210,16 @@ const checkResultCards = (c, tag, errs) => {
     const sess = all(card, (n) => n.tag === 'a' && text(n) === 'Open the session').length;
     const chat = all(card, (n) => n.tag === 'a' && text(n) === 'Open the chat').length;
     const agentPage = all(card, (n) => n.tag === 'a' && text(n) === 'Open the agent page').length;
-    if (/Not started · /.test(t)) {
+    if (/refused the configuration/.test(t)) {
       CARD_KINDS.add('notstarted');
+      if (!/\bRefused\b/.test(t) || /\bNot started\b/.test(t)) errs.push(tag + ': refused card lacks the word "Refused"');
       if (sess) errs.push(tag + ': Not started card holds a session link');
       if (!agentPage) errs.push(tag + ': Not started card lacks "Open the agent page"');
     } else if (chat) {
       CARD_KINDS.add('chat');
       if (chat !== 1 || sess) errs.push(tag + ': chat result card links');
     } else {
-      CARD_KINDS.add(/Stopped · /.test(t) ? 'stopped' : /Failed · /.test(t) ? 'failed' : 'result');
+      CARD_KINDS.add(/\bStopped\b/.test(t) ? 'stopped' : /\bFailed\b/.test(t) ? 'failed' : 'result');
       if (sess !== 1) errs.push(tag + ': session result card holds ' + sess + ' "Open the session" links: ' + t.slice(0, 80));
     }
   });
@@ -272,8 +274,9 @@ run('D14', (errs) => {
   click(c, 'Compaction failed');
   const pop = find(c, (n) => n.tag === 'section' && text(n).includes('Compaction failed at'))[0];
   if (!pop) { errs.push('no popover with "Compaction failed at"'); return; }
-  const t = text(pop);
-  if (!t.includes('compacts by itself near')) errs.push('popover lacks the automatic compaction line');
+  const row = all(pop, (n) => n.tag === 'div' && n.kids.length === 2 && n.kids[0].tag === 'span' && text(n.kids[0]) === 'Context')[0];
+  if (!row) errs.push('popover lacks the Context row');
+  else if (!/compacts at \d+%/.test(text(row.node || row))) errs.push('popover lacks the compaction point in the Context row');
   const a = all(pop, (n) => n.tag === 'a' && text(n) === 'Open the session')[0];
   if (!a) errs.push('popover lacks the link "Open the session"');
   else if (!/scenario=called/.test(a.node.attrs.href)) errs.push('popover link href ' + a.node.attrs.href);
@@ -379,14 +382,14 @@ run('D19', (errs) => {
   if (bubbles() !== n0 + 1) errs.push('no new bubble');
   if (!find(c, (n) => n.attrs['data-bubble'] !== undefined && text(n).includes('Check rows 12 to 40')).length) errs.push('bubble lacks the text');
   const chip = find(c, (n) => n.attrs.id === 'sessionchip')[0];
-  if (!chip || !text(chip).includes('works')) errs.push('chip text lacks "works": ' + (chip ? text(chip) : 'no chip'));
+  if (!chip || !/works/.test(text(chip))) errs.push('chip text lacks "works": ' + (chip ? text(chip) : 'no chip'));
   const stops = find(c, (n) => n.tag === 'button' && text(n) === 'Stop');
   if (stops.length !== 1) errs.push(stops.length + ' Stop controls');
   if (text(dom(c)).includes('■')) errs.push('page holds ■');
   if (!find(c, (n) => n.tag === 'form').some((f) => all(f, (n) => n.tag === 'button' && text(n) === 'Stop').length)) errs.push('Stop is not in the composer');
   if (chip && chip.on.Click) chip.on.Click({ currentTarget: null, target: {} });
   click(c, 'Answer arrives');
-  const idle = all(dom(c), (n) => n.kids.length > 0 && n.kids.every((k) => k.text !== undefined) && /^Idle · last answer /.test(text(n)));
+  const idle = all(dom(c), (n) => n.kids.length > 0 && /^Idle · last answer \d\d:\d\d$/.test(text(n)) && (n.kids.every((k) => k.text !== undefined) || all(n, (m) => m.attrs['data-status-icon'] === 'idle').length > 0));
   if (!idle.length) errs.push('no state line "Idle · last answer " after Answer arrives');
 });
 
@@ -397,6 +400,10 @@ run('D20', (errs) => {
   const b = all(row, (n) => n.tag === 'button' && n.attrs['aria-expanded'] !== undefined)[0];
   if (!b || b.node.attrs['aria-expanded'] !== 'true') errs.push('row button aria-expanded ' + (b ? b.node.attrs['aria-expanded'] : 'no button'));
 });
+
+const A_GATE_ON = true;
+const aGate = require('./a_gate.js').report({ gateOn: A_GATE_ON });
+if (aGate.probeFailures || aGate.floorFailures || aGate.aFailures) results.push({ id: 'A-gate', errs: ['A-gate: ' + aGate.probeFailures + ' probe, ' + aGate.floorFailures + ' floor, ' + aGate.aFailures + ' rule failures'] });
 
 const failed = results.filter((r) => r.errs.length);
 console.log(failed.length ? failed.length + ' of ' + results.length + ' checks fail' : 'all ' + results.length + ' checks pass');

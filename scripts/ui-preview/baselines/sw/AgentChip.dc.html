@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div data-popup="true" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;position:relative;display:inline-flex;align-items:center;gap:4px">
+<div style="{{ c.pillStyle }}">
+<button type="button" id="{{ c.triggerId }}" onClick="{{ c.onTrigger }}" aria-expanded="{{ c.expanded }}" aria-controls="{{ c.popId }}" style="{{ c.style }}"><sc-if value="{{ c.hasDot }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{ c.dotStyle }}"></span></sc-if><span>{{ c.text }}</span></button>
+<sc-if value="{{ c.hasStop }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.onStop }}" aria-label="{{ c.stopAria }}" title="Stop" style="{{ c.stopStyle }}">■</button></sc-if>
+</div>
+<sc-if value="{{ c.showPop }}" hint-placeholder-val="{{ false }}">
+<section id="{{ c.popId }}" aria-label="{{ c.popAria }}" style="{{ c.popStyle }}">
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-weight:600">{{ c.popTitle }}</span><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<sc-for list="{{ c.kv }}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:12px;font-size:13px"><span style="flex:none;width:64px;color:#5d6963">{{ r.k }}</span><span style="{{ r.vStyle }}">{{ r.v }}</span></div></sc-for>
+</div>
+<sc-if value="{{ c.hasFooter }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-direction:column;gap:8px">
+<sc-if value="{{ c.hasButtons }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-if value="{{ c.hasStopBtn }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.onStopBtn }}" aria-label="{{ c.stopAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#7a470c;font-weight:500">Stop</button></sc-if>
+<sc-if value="{{ c.hasGo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.onGo }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500">Go to the approval</button></sc-if>
+<sc-if value="{{ c.hasSessionLink }}" hint-placeholder-val="{{ false }}"><a href="{{ c.sessionHref }}" data-nav="session" aria-label="{{ c.sessionAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none">Open the session</a></sc-if>
+<sc-if value="{{ c.hasFresh }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ c.onFresh }}" aria-disabled="{{ c.freshOff }}" aria-describedby="{{ c.freshDesc }}" style="{{ c.freshStyle }}">Start a fresh context</button></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ c.freshReasonShow }}" hint-placeholder-val="{{ false }}"><div id="{{ c.reasonId }}" style="font-size:12.5px;color:#7a470c">{{ c.freshReason }}</div></sc-if>
+<sc-if value="{{ c.hasConfirm }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Confirm a fresh context" style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px">{{ c.confirmText }}</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ c.onYes }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Start fresh</button>
+<button type="button" onClick="{{ c.onNo }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421">Cancel</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"chip":{"editor":null},"sample":{"editor":"enum","options":["closed","open"],"default":"closed"},"uid":{"editor":"text"},"$preview":{"width":420,"height":308}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  sample(kind, uid) {
+    const open = this.state[kind] ?? kind === 'open';
+    const noop = () => {};
+    return {
+      onTrigger: () => this.setState({ [kind]: !open }), expanded: open ? 'true' : 'false', popId: uid + '-pop', reasonId: uid + '-startreason',
+      waits: false, hasDot: true, dotColor: '#1f6f5c', text: 'Reviewer · re@1 · works 1:40',
+      hasStop: true, onStop: noop, stopAria: 'Stop Reviewer · re@1',
+      showPop: open, popAria: 'Reviewer · re@1', popAlign: 'left',
+      popTitle: 'Reviewer · re@1', hasLine2: true, line2: 'Check the criterion of “Backfill credential ids”…', modelLine: 'Model gpt-5 · effort high', stateLine: 'Works 1:40 · started 16:08', contextLine: 'Context 9% of 400k tokens',
+      hasCompactLine: true, compactLine: 'Reviewer · re@1 compacts by itself near 96%.', hasFail: false, failLine: '', autoLine: 'Compaction is automatic.',
+      hasFooter: true, hasStopBtn: true, onStopBtn: noop, hasGo: false, onGo: noop, hasSessionLink: true, sessionHref: 'AgentSession.dc.html?scenario=called', sessionAria: 'Open the session of Reviewer · re@1',
+      hasFresh: false, onFresh: noop, freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '', hasConfirm: false, confirmText: '', onYes: noop, onNo: noop
+    };
+  }
+  renderVals() {
+    const raw = this.props.chip ?? this.sample(this.props.sample ?? 'closed', this.props.uid ?? 'sample-chip');
+    const off = raw.freshOff === 'true';
+    const c = {
+      ...raw,
+      triggerId: raw.triggerId ?? null,
+      pillStyle: 'display:inline-flex;align-items:center;border-radius:18px;' + (raw.waits ? 'border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c' : 'border:1px solid #d9ded9;background:#fff;color:#1d2421'),
+      style: 'min-height:34px;padding:0 ' + (raw.hasStop ? '6px' : '12px') + ' 0 12px;border:0;border-radius:18px;background:transparent;color:inherit;display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;font-weight:500;cursor:pointer',
+      stopStyle: 'width:28px;height:28px;margin-right:4px;border-radius:14px;border:0;border-left:1px solid ' + (raw.waits ? '#e3c9a4' : '#d9ded9') + ';border-top-left-radius:0;border-bottom-left-radius:0;background:transparent;color:#7a470c;font-size:11px;cursor:pointer',
+      freshDesc: raw.freshDesc || null,
+      hasModelState: !!(raw.modelLine || raw.stateLine),
+      kv: (() => {
+        const v = 'min-width:0;overflow-wrap:anywhere;color:#1d2421';
+        const ctx = (raw.contextLine || '').replace(/^Context\s*/i, '').replace(/ tokens$/, '');
+        const at = raw.hasCompactLine && /(\d+%)/.exec(raw.compactLine || '');
+        const rows = [
+          raw.hasLine2 && raw.line2 ? { k: 'Task', v: raw.line2, vStyle: v } : null,
+          raw.stateLine ? { k: 'State', v: raw.stateLine, vStyle: v + ';font-weight:500' } : null,
+          raw.modelLine ? { k: 'Model', v: raw.modelLine.replace(/^Model\s*/i, ''), vStyle: v } : null,
+          ctx ? { k: 'Context', v: ctx + (at ? ' · compacts at ' + at[1] : ''), vStyle: v } : null,
+          raw.hasFail && raw.failLine ? { k: 'Error', v: raw.failLine, vStyle: v + ';color:#7a470c' } : null
+        ];
+        return rows.filter(Boolean);
+      })(),
+      hasButtons: !!(raw.hasStopBtn || raw.hasGo || raw.hasSessionLink || raw.hasFresh),
+      dotStyle: 'width:8px;height:8px;border-radius:4px;background:' + raw.dotColor,
+      popStyle: 'position:absolute;' + (raw.popAlign === 'left' ? 'left:0;' : 'right:0;') + 'top:100%;margin-top:6px;width:360px;max-width:80vw;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);z-index:30;overflow:hidden;text-align:left;font-weight:400',
+      freshStyle: 'min-height:36px;padding:0 12px;border-radius:8px;' + (off ? 'border:1px solid #d9ded9;background:#eef1ee;color:#1d2421' : 'border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500')
+    };
+    return { c };
+  }
+}
+</script>
+</body>
+</html>

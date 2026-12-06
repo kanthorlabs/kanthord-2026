@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div role="group" aria-label="{{ strip.groupLabel }}" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<sc-for list="{{ strip.chips }}" as="c" hint-placeholder-count="3"><dc-import name="AgentChip" chip="{{ c }}" hint-size="100%,40px"></dc-import></sc-for>
+<sc-if value="{{ strip.hasMore }}" hint-placeholder-val="{{ false }}">
+<div data-popup="true" style="position:relative">
+<button type="button" onClick="{{ strip.onMore }}" aria-expanded="{{ strip.moreExpanded }}" aria-controls="{{ strip.moreId }}" aria-label="{{ strip.moreAria }}" style="min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:13px;font-weight:500">{{ strip.moreLabel }}</button>
+<sc-if value="{{ strip.moreOpen }}" hint-placeholder-val="{{ false }}">
+<section id="{{ strip.moreId }}" aria-label="More agents" style="position:absolute;right:0;top:100%;margin-top:6px;width:360px;max-width:80vw;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);z-index:30;overflow:hidden">
+<sc-for list="{{ strip.moreRows }}" as="m" hint-placeholder-count="2">
+<div style="padding:8px 16px;border-bottom:1px solid #eef1ee;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px">
+<span style="overflow-wrap:anywhere">{{ m.text }}</span>
+<span style="display:flex;gap:6px">
+<a href="{{ m.sessionHref }}" data-nav="session" aria-label="{{ m.sessionAria }}" style="min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:12.5px;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none">Open the session</a>
+<button type="button" onClick="{{ m.onStop }}" aria-label="{{ m.stopAria }}" style="min-height:36px;min-width:36px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#7a470c;font-size:13px">■</button>
+</span>
+</div>
+</sc-for>
+</section>
+</sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"strip":{"editor":null},"sample":{"editor":"enum","options":["yumi","multi"],"default":"yumi"},"uid":{"editor":"text"},"$preview":{"width":640,"height":36}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  sample(kind, uid) {
+    const moreOpen = !!this.state.moreOpen;
+    const noop = () => {};
+    const chip = (key, text, working, waits) => ({
+      onTrigger: noop, expanded: 'false', popId: uid + '-' + key + '-pop', reasonId: uid + '-' + key + '-startreason',
+      waits, hasDot: true, dotColor: '#1f6f5c', text,
+      hasStop: working, onStop: noop, stopAria: 'Stop ' + text,
+      showPop: false, popAria: text, popAlign: 'right', popTitle: text, hasLine2: false, line2: '', modelLine: '', stateLine: '', contextLine: '', hasCompactLine: false, compactLine: '', hasFail: false, failLine: '', autoLine: '',
+      hasFooter: false, hasStopBtn: false, onStopBtn: noop, hasGo: false, onGo: noop, hasSessionLink: false, sessionHref: '', sessionAria: '', hasFresh: false, onFresh: noop, freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '', hasConfirm: false, confirmText: '', onYes: noop, onNo: noop
+    });
+    const chips = kind === 'multi'
+      ? [chip('yumi', 'Yumi', false, false), chip('re', 'Reviewer · re@1 · works 1:40', true, false), chip('swe', 'Engineer · swe@1 · waits for you', true, true), chip('re2', 'Reviewer · re@1 · 2 · compacts', true, false)]
+      : [chip('yumi', 'Yumi', false, false)];
+    return {
+      chips, hasMore: kind === 'multi', moreLabel: '+2', moreAria: '2 more agents', moreExpanded: moreOpen ? 'true' : 'false', moreOpen, moreId: uid + '-more', onMore: () => this.setState({ moreOpen: !moreOpen }),
+      moreRows: [
+        { text: 'Reviewer · re@1 · works 0:40', sessionHref: 'AgentSession.dc.html?scenario=called', sessionAria: 'Open the session of Reviewer · re@1', stopAria: 'Stop Reviewer · re@1', onStop: noop },
+        { text: 'Engineer · swe@1 · works 0:20', sessionHref: 'AgentSession.dc.html?scenario=called', sessionAria: 'Open the session of Engineer · swe@1', stopAria: 'Stop Engineer · swe@1', onStop: noop }
+      ]
+    };
+  }
+  renderVals() {
+    const raw = this.props.strip ?? this.sample(this.props.sample ?? 'yumi', this.props.uid ?? 'sample-strip');
+    return { strip: { ...raw, groupLabel: raw.groupLabel ?? 'Agents' } };
+  }
+}
+</script>
+</body>
+</html>

@@ -17,9 +17,10 @@ st.onJump && 0;
 c.renderVals().onJump(); console.log(tail(c, 14));
 // snooze after 14:00 label
 c = mk('reminder'); c.renderVals().onJump(); const vv = c.renderVals();
-console.log('snooze labels before', JSON.stringify(vv.turns.slice(-1)[0].buttons.map(b=>b.label)));
-c.setState({ clock: c.state.clock + 6 * 3600000 }); console.log('snooze labels after 14:00', JSON.stringify(c.renderVals().turns.slice(-1)[0].buttons.map(b=>b.label)));
-clickBtn(c, 'Snooze to tomorrow 09:00'); console.log(tail(c, 6)); console.log('next jump', c.renderVals().jbJumpLabel);
+const rowLabels = () => c.renderVals().needRows.filter((x) => x.buttons && x.buttons.length).flatMap((x) => x.buttons.map((b) => b.label));
+console.log('snooze labels before', JSON.stringify(rowLabels()));
+c.setState({ clock: c.state.clock + 6 * 3600000 }); console.log('snooze labels after 14:00', JSON.stringify(rowLabels()));
+clickBtn(c, rowLabels().find((l) => l.startsWith('Snooze to '))); console.log(tail(c, 6)); console.log('next jump', c.renderVals().jbJumpLabel);
 c.renderVals().onJump(); console.log(tail(c, 8));
 // repeat missed 3 times: custom stop
 const comp = mk('reminder'); const s2 = comp.clone(comp.state); const item = Object.values(s2.items)[0]; item.repeat = { pattern: '0 8 * * *', raw: false }; item.at = comp.nextOccurrence(item.repeat, s2.clock);

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const H = require('./h_core.js');
-const dir = require('path').join(__dirname, '.') + '/kd-ui/project/';
+const dir = process.env.KD_DIR || require('path').join(__dirname, '.') + '/kd-ui/project/';
 global.setTimeout = (fn) => { try { fn(); } catch (e) {} return 0; };
 global.clearTimeout = () => {};
 
@@ -31,13 +31,14 @@ function render(board, inst) {
     let next = ctx;
     if (n.attrs) { const id = hole(n.attrs, 'id', scope); if (id) out.ids.push(String(id)); }
     if (n.tag === 'a') { const l = { href: hole(n.attrs, 'href', scope), fn: hole(n.attrs, 'onClick', scope), text: [] }; out.links.push(l); next = ctx.concat([l]); }
-    if (n.tag === 'button' || n.tag === 'section' || /^h[1-6]$/.test(n.tag) || attr(n.attrs, 'role') === 'img') {
+    if (n.tag === 'button' || n.tag === 'section' || /^h[1-6]$/.test(n.tag) || attr(n.attrs, 'role') === 'img' || attr(n.attrs, 'role') === 'group') {
       const rec = { tag: n.tag, label: hole(n.attrs, 'aria-label', scope), role: attr(n.attrs, 'role'), fn: hole(n.attrs, 'onClick', scope), expanded: hole(n.attrs, 'aria-expanded', scope), controls: hole(n.attrs, 'aria-controls', scope), text: [] };
       if (n.tag === 'button') { out.buttons.push(rec); ctx.filter((c) => /^h[1-6]$/.test(c.tag)).forEach((c) => c.btns.push(rec)); }
       if (/^h[1-6]$/.test(n.tag)) rec.btns = [];
       if (n.tag === 'section') out.sections.push(rec);
       if (/^h[1-6]$/.test(n.tag)) out.headings.push(rec);
       if (rec.role === 'img') out.imgs.push(rec);
+      if (rec.role === 'group') (out.groups = out.groups || []).push(rec);
       if (n.tag === 'section') rec.buttons = [];
       ctx.filter((c) => c.tag === 'section').forEach((c) => { if (n.tag === 'button') c.buttons.push(rec); });
       next = ctx.concat([rec]);
@@ -174,8 +175,8 @@ safe('S9', () => {
   const names = ['Needs you', 'Nodes'];
   const heads = names.every((n) => r.headings.some((h) => h.tag === 'h3' && h.text.startsWith(n)));
   const noLabel = !r.sections.some((s) => names.includes(s.label));
-  const grid = r.imgs.find((i) => (i.label || '').startsWith('28 nodes in plan order:'));
-  check('S9', heads && noLabel && !!grid, 'components lack h3 headings, carry a landmark label, or the cell grid lacks one image label');
+  const grid = (r.groups || []).find((g) => (g.label || '').startsWith('28 nodes in plan order:')) && r.buttons.filter((b) => /^\d+ .* · /.test(b.label || '')).length === 28;
+  check('S9', heads && noLabel && !!grid, 'components lack h3 headings, carry a landmark label, or the cell grid lacks one group label with 28 cell buttons');
 });
 safe('S10', () => {
   const c = new ss.C({}); c.pick('all'); c.setState({ input: '/status Instance busy ratio read' }); c.submit();
@@ -194,6 +195,15 @@ safe('D1', () => {
   check('D1b', r.headings.some((h) => h.tag === 'h3' && h.btns.length === 0 && h.text === '9 need you (all new) · 2 run now · 12 completed since Thu 17:45'), 'no Fri title with the counts');
   check('D1c', !button(r, 'Show components') && r.headings.some((h) => h.text === 'Needs you · 9') && r.headings.some((h) => h.text === 'Schedule · 5'), 'a past group has a Show components button, or its components do not show');
   check('D1e', !r.text.includes('All decided by 08:20.'), 'a past component does not start collapsed');
+});
+safe('D1f', () => {
+  const NAV = require('./lens/h_nav.js');
+  const c = NAV.mount('DailyDay.dc.html', '');
+  NAV.click(c, 'Needs you · 9');
+  const notes = NAV.times(NAV.dom(c)).filter((t) => t.node.text === 'All decided by 08:20.');
+  const only = notes.length === 1 && notes[0].node.segments.filter((x) => x.time).length === 1;
+  const time = notes[0] && notes[0].time;
+  check('D1f', only && time.attrs['data-ts'] === 'obj' && /^\d{4}-\d\d-\d\dT08:20/.test(time.attrs.datetime || '') && time.text === '08:20', 'the Needs you · 9 note is not "All decided by <time data-ts=obj datetime>08:20</time>." with one time element');
 });
 safe('D2', () => {
   const r = render(day, new day.C({}));
@@ -230,7 +240,7 @@ safe('M5', () => {
 });
 safe('K1', () => {
   const k = JSON.parse(fs.readFileSync(dir + 'canvas.json', 'utf8'));
-  const rules = k.notes.s1.text;
+  const rules = k.notes.s1.text + (k.notes.s3 ? k.notes.s3.text : '');
   check('K1', rules.includes('17. Status:') && rules.includes('The schedule and the daily status live in Daily.'), 'rule 17 or the rule 9 change is missing');
 });
 
@@ -309,8 +319,8 @@ safe('A1', () => {
 });
 safe('K2', () => {
   const k = JSON.parse(fs.readFileSync(dir + 'canvas.json', 'utf8'));
-  check('K2', k.notes.s1.text.includes('Each status group shows one title that holds the counts: need you, run now and completed, with the since time when from= or the daily status sets one.'), 'rule 17 lacks the title text');
-  check('K3', k.notes.s1.text.includes('Each component heading holds a button that expands or collapses that component'), 'rule 17 lacks the disclosure text');
+  check('K2', (k.notes.s1.text + (k.notes.s3 ? k.notes.s3.text : '')).includes('Each status group shows one title that holds the counts: need you, run now and completed, with the since time when from= or the daily status sets one.'), 'rule 17 lacks the title text');
+  check('K3', (k.notes.s1.text + (k.notes.s3 ? k.notes.s3.text : '')).includes('Each component heading holds a button that expands or collapses that component'), 'rule 17 lacks the disclosure text');
 });
 
 const headOf = (r, name) => r.headings.find((h) => h.tag === 'h3' && h.text.startsWith(name));
@@ -376,9 +386,9 @@ safe('F5', () => {
 });
 safe('F6', () => {
   const r = render(day, new day.C({}));
-  check('F6', r.text.includes('08:30 · Status · KanthorD › Worker V3 build · posted below') === false, 'a collapsed past component shows its rows');
-  const t = openAll(day, new day.C({})).text;
-  check('F6b', ['08:30 · Status · KanthorD › Worker V3 build · posted below', '08:45 · Reminder · “Check the LA7 run in Worker V3 build” · in Needs you · carried to Sat 5 Dec', '09:00 · Reminder · “Send the sprint notes to the team”', '09:00 · Resume Crash list screen · Not run', '10:00 · Reminder · “Ask Hoa about Android in 2.4”'].every((x) => t.includes(x)) && order(t, ['9 need you (all new)', 'Schedule · 5', 'Needs you · 9']), 'the Fri daily status has no title above Schedule with the four items');
+  check('F6', r.text.replace(/\s*\n\s*/g, ' ').includes('Status · KanthorD › Worker V3 build') === false, 'a collapsed past component shows its rows');
+  const t = openAll(day, new day.C({})).text.replace(/\s*\n\s*/g, ' ');
+  check('F6b', ['08:30 · Status · KanthorD › Worker V3 build', '08:45 · Reminder · “Check the LA7 run in Worker V3 build”', '09:00 · Reminder · “Send the sprint notes to the team”', '09:00 · Resume Crash list screen', '10:00 · Reminder · “Ask Hoa about Android in 2.4”'].every((x) => t.includes(x)) && order(t, ['9 need you (all new)', 'Schedule · 5', 'Needs you · 9']), 'the Fri daily status has no title above Schedule with the four items');
 });
 safe('N1', () => {
   const states = [];
@@ -421,7 +431,7 @@ safe('N3', () => {
   const rowOpen = (r, id) => r.buttons.some((b) => String(b.expanded) === 'true' && b.text.includes('Reply to the Bakery client'));
   const c1 = mountAt('#needs-sr1');
   const r1 = render(main, c1);
-  check('N3a', headOf(r1, 'Needs you').btns[0].expanded === 'true' && r1.ids.includes('needs-sr1') && rowOpen(r1) && r1.text.includes('Set Fri 4 Dec 17:30'), 'a load with #needs-<id> does not expand Needs you and the row');
+  check('N3a', headOf(r1, 'Needs you').btns[0].expanded === 'true' && r1.ids.includes('needs-sr1') && rowOpen(r1) && r1.text.includes('Set Fri 17:30'), 'a load with #needs-<id> does not expand Needs you and the row');
   const c2 = mountAt('#needs-you');
   const r2 = render(main, c2);
   check('N3b', headOf(r2, 'Needs you').btns[0].expanded === 'true' && !rowOpen(r2), 'a load with #needs-you does not expand Needs you only');

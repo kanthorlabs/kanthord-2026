@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Chat header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.crumbs li+li::before{content:"›";margin-right:8px;color:#1d2421;font-weight:400}
+</style>
+</helmet>
+<header style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<nav aria-label="Breadcrumb"><ol class="crumbs" style="list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-weight:600">
+<sc-for list="{{ h.crumbs }}" as="k" hint-placeholder-count="3">
+<sc-if value="{{ k.isLink }}" hint-placeholder-val="{{ false }}"><li><a href="{{ k.href }}" style="color:#1f6f5c;text-decoration:none;font-weight:400">{{ k.text }}</a></li></sc-if>
+<sc-if value="{{ k.isPlain }}" hint-placeholder-val="{{ true }}"><li style="font-weight:400">{{ k.text }}</li></sc-if>
+<sc-if value="{{ k.isCurrent }}" hint-placeholder-val="{{ false }}"><li aria-current="page">{{ k.text }}</li></sc-if>
+</sc-for>
+</ol></nav>
+<div style="{{ sideStyle }}"><sc-for list="{{ parts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.isText }}" hint-placeholder-val="{{ true }}">{{ p.text }}</sc-if><sc-if value="{{ p.isPlanned }}" hint-placeholder-val="{{ false }}"><span style="color:#9a5b12">(planned)</span></sc-if><sc-if value="{{ p.isNote }}" hint-placeholder-val="{{ false }}"><span>{{ p.text }} <sc-if value="{{ p.planned }}" hint-placeholder-val="{{ false }}"><span style="color:#9a5b12">(planned)</span></sc-if> {{ p.tail }}</span></sc-if><sc-if value="{{ p.isPill }}" hint-placeholder-val="{{ false }}"><span style="{{ p.style }}">{{ p.text }}</span></sc-if><sc-if value="{{ p.isAvatar }}" hint-placeholder-val="{{ false }}"><span style="{{ p.style }}">{{ p.text }}</span></sc-if><sc-if value="{{ p.isButton }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ p.fn }}" style="border:1px solid #d9ded9;background:#fff;border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;color:#1d2421">{{ p.text }}</button></sc-if><sc-if value="{{ p.isLink }}" hint-placeholder-val="{{ false }}"><a href="{{ p.href }}" style="font-size:13px;font-weight:500;text-decoration:none;color:#1f6f5c">{{ p.text }}</a></sc-if><sc-if value="{{ p.isStrip }}" hint-placeholder-val="{{ false }}"><dc-import name="AgentStrip" strip="{{ p.strip }}" uid="{{ stripUid }}" hint-size="100%,40px"></dc-import></sc-if></sc-for><sc-if value="{{ hasBack }}" hint-placeholder-val="{{ true }}"><a href="{{ href }}" style="font-size:13px;font-weight:500;text-decoration:none;margin-left:12px;color:#1f6f5c">{{ label }}</a></sc-if></div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"header":{"editor":null},"sample":{"editor":"enum","options":["chat","session"],"default":"chat"},"uid":{"editor":"text"},"href":{"editor":"text"},"label":{"editor":"text"},"$preview":{"width":760,"height":52}}'>
+class Component extends DCLogic {
+  sample(kind) {
+    if (kind === 'session') {
+      return {
+        crumbs: [{ text: 'Daily', href: 'Main.dc.html' }, { text: 'Engineer · swe@1' }, { text: 'Reviewer · re@1', current: true }],
+        side: 'row', parts: [{ type: 'pill', text: 'planned', tone: 'warn' }]
+      };
+    }
+    return {
+      crumbs: [{ text: 'Acme Platform' }, { text: 'Plan · Data export', current: true }],
+      side: 'plain', parts: [{ type: 'text', text: 'Jeremy · plan@1' }, { type: 'planned' }, { type: 'text', text: '· draft v1, not imported' }]
+    };
+  }
+  renderVals() {
+    const h = { side: 'plain', parts: [], ...(this.props.header ?? this.sample(this.props.sample || 'chat')) };
+    const tones = { good: 'background:#e2efe9;color:#164f42', warn: 'background:#f6ead9;color:#7a470c', neutral: 'background:#eef1ee;color:#1d2421' };
+    const avatars = { green: '#1f6f5c', blue: '#3c6e91', amber: '#7a470c' };
+    const sides = { plain: 'font-size:12.5px', row: 'display:flex;gap:8px;align-items:center;font-size:12.5px', wrap: 'display:flex;flex-wrap:wrap;gap:6px;font-size:12px', strip: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px' };
+    const label = this.props.label ?? (this.props.header ? '' : 'Back to Daily');
+    return {
+      h: { ...h, crumbs: h.crumbs.map((k) => ({ href: '', ...k, isLink: !!k.href && !k.current, isCurrent: !!k.current, isPlain: !k.href && !k.current })) },
+      parts: h.parts.map((p) => ({
+        text: '', tail: '', planned: false, tone: 'neutral', fn: null, href: '', strip: null, ...p,
+        isText: p.type === 'text', isPlanned: p.type === 'planned', isNote: p.type === 'note', isPill: p.type === 'pill', isAvatar: p.type === 'avatar', isButton: p.type === 'button', isLink: p.type === 'link', isStrip: p.type === 'strip',
+        style: p.type === 'avatar' ? 'width:26px;height:26px;border-radius:13px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:' + avatars[p.tone ?? 'green'] : 'padding:3px 10px;border-radius:12px;' + tones[p.tone ?? 'neutral']
+      })),
+      sideStyle: sides[h.side], stripUid: (this.props.uid ?? 'chatheader') + '-strip',
+      hasBack: !!label, href: this.props.href ?? 'Main.dc.html', label
+    };
+  }
+}
+</script>
+</body>
+</html>

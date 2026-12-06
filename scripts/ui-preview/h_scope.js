@@ -22,10 +22,10 @@ c=mk('list'); t=last(c); ok(t.groupsTitle==='Schedule · 4','daily title'); ok(t
 ok(t.groups[0].rows[0].buttons.some(b=>b.isChatLink && b.label==='Open the chat'),'row chat link for feature item');
 ok(!t.groups[0].rows[1].buttons.some(b=>b.label==='Open the chat'),'no chat link for Daily item');
 // set cards in daily carry page link
-c=mk('reminder'); t=last(c); ok(t.buttons.some(b=>b.isLink && b.label==='Open the Schedule page' && b.href==='SchedulePage.dc.html'),'set card page link');
-c=mk('quiet'); ok(last(c).buttons.some(b=>b.label==='Open the Schedule page'),'status card page link'); c=mk('nodeAct'); clickBtn(c,'Schedule'); ok(last(c).buttons.some(b=>b.label==='Open the Schedule page'),'act card page link');
+c=mk('reminder'); t=last(c); ok(t.links.some(b=>b.isLink && b.label==='Open the Schedule page' && b.href==='SchedulePage.dc.html'),'set card page link');
+c=mk('quiet'); ok(last(c).links.some(b=>b.label==='Open the Schedule page'),'status card page link'); c=mk('nodeAct'); clickBtn(c,'Schedule'); ok(last(c).links.some(b=>b.label==='Open the Schedule page'),'act card page link');
 // set card in chat has no page link
-c=mk('reminder','feature'); ok(!last(c).buttons.some(b=>b.label==='Open the Schedule page'),'chat set card no page link');
+c=mk('reminder','feature'); ok(!last(c).buttons.some(b=>b.label==='Open the Schedule page') && !last(c).links.some(b=>b.label==='Open the Schedule page'),'chat set card no page link');
 // feature-created item in Daily card gets chat link
 c=mk('list'); type(c,'/schedule'); // list in daily
 // today card page link and daily-only

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Daily · Fri 4 Dec</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:400;color:#5d6963">Daily › Diary ›</span><span style="font-weight:600;font-size:16px">Fri 4 Dec</span><span style="font-size:12.5px;color:#5d6963">closed at 23:59 · read only</span></div>
+<div style="display:flex;gap:14px;font-size:13px"><a href="DailyDay.dc.html" style="text-decoration:none">‹ Thu 3 Dec</a><a href="Main.dc.html" style="text-decoration:none;font-weight:500">Back to today</a></div>
+</header>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<dc-import name="DaySummary" summary="{{ daySummary }}" hint-size="100%,240px"></dc-import>
+
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#5d6963"><div style="flex:1;height:1px;background:#d9ded9"></div>Each message of the day<div style="flex:1;height:1px;background:#d9ded9"></div></div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 07:05</div>
+<dc-import name="StatusGroup" group="{{ dailyStatus }}" hint-size="100%,720px"></dc-import>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 08:30</div>
+<dc-import name="StatusGroup" group="{{ firedStatus }}" hint-size="100%,720px"></dc-import>
+</div>
+
+<div style="align-self:flex-end;max-width:70%;display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span style="font-size:12px;color:#5d6963">To Plan · Passkey sign-in</span><div style="background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">add hashing of recovery codes to the Passkey API node</div></div>
+<div id="card-0831" style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 08:31 · handoff</div>
+<div style="background:#fff;border:1px solid #d9ded9;border-radius:10px;padding:10px 14px;font-size:13.5px">To Acme Platform › Plan · Passkey sign-in · Sent · Picked up · Result at 08:39: “Passkey API revision 5 names argon2id.” <a href="Plan.dc.html?from=DailyDay.dc.html%23card-0831" data-nav="chat">Open the chat</a></div>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 08:31</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 09:00 · scheduled act <span style="color:#9a5b12">(planned)</span> · Acme Mobile › Crash triage</div>
+<div>Resume Crash list screen · Not run · 09:00 · Crash list screen is Executing, not Paused. Done · 09:05</div>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 09:00</div>
+</div>
+
+<div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Hoa agrees: Android leaves 2.4. Discard the Android node.</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 10:21 · action</div>
+<dc-import name="ApprovalCard" approval="{{ actCard }}" variant="node" hint-size="100%,200px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 10:21</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 10:22 · receipt</div>
+<div style="background:#fff;border:1px solid #d9ded9;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Discarded · 10:22</span><span style="font-size:13px;color:#5d6963">Passkey screen on Android. Decision recorded. The Slack thread #release-2-4 got the answer.</span></div>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 10:22</div>
+</div>
+
+<div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Where is Passkey sign-in now?</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 14:05 · feature status · Acme Platform › Passkey sign-in</div>
+<div>Passkey sign-in: 9 of 28 nodes completed. 4 run now. 0 blocked.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 16:40 · escalation · Acme Platform</div>
+<div style="background:#fff;border:1px solid #e3c9a4;border-radius:10px;padding:10px 14px;font-size:13.5px"><strong style="color:#7a470c">Blocked · Add recovery codes</strong> · round 3 of 3 failed in attempt 1. Carried to Needs you of Sat 5 Dec.</div>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 16:40</div>
+</div>
+
+<div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Leave it for tomorrow morning.</div>
+
+<div style="display:flex;align-items:center;gap:10px;font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:8px;padding:8px 12px">23:59 · Yumi wrote the summary of the day from KanthorD state at 23:59. The day closed.</div>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ noSubmit }}">
+<div style="max-width:880px;margin:0 auto;display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="askday" style="position:absolute;left:-9999px">Ask about Fri 4 Dec</label>
+<input id="askday" placeholder="Ask about Fri 4 Dec. The answer posts in today and links this day." style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Ask in today</button>
+</div>
+</form>
+</main>
+
+<div style="flex:1 1 260px;max-width:300px;display:flex"><dc-import name="Diary" active="fri4" hint-size="100%,900px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { fold: {} };
+  }
+  toggleFold(domId) {
+    const fold = this.state.fold;
+    this.setState({ fold: { ...fold, [domId]: fold[domId] === false } });
+  }
+  renderVals() {
+    const s = this.state;
+    const flags = { isSched: false, isNeeds: false, isPast: false, isStates: false, isNode: false, isFail: false };
+    const comp = (o) => ({ ...flags, ...o });
+    const lines = (list) => list.map((text) => ({ text }));
+    const queue = [
+      { title: 'Blocked · Passkey registration API', receipt: 'Attempt 2 opened with the change · 07:10' },
+      { title: 'Merge × 3 · infra, web-app', receipt: 'Merged on GitHub · 3 nodes completed · 07:58' },
+      { title: 'Blocked · merge conflict · Crash grouping', receipt: 'Attempt 2 opened from main · 08:05' },
+      { title: 'Blocked · Rate limit on reset request', receipt: 'Attempt 2 opened with the change · 08:10' },
+      { title: 'Follow-up × 2 · Reset token audit', receipt: '1 approved, 1 rejected · 08:15' },
+      { title: 'Mention · Issue 112', receipt: 'Done · 08:20' }
+    ];
+    const nameOf = (c) => c.heading.split(' · ')[0];
+    const slugOf = (name) => name.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-');
+    const chevron = (open) => 'flex:none;width:7px;height:7px;border-right:2px solid #1d2421;border-bottom:2px solid #1d2421;transform:rotate(' + (open ? '45deg' : '-45deg') + ');margin:0 4px 2px 2px';
+    const view = (key, c) => {
+      const domId = key + 'comps-' + slugOf(nameOf(c));
+      const open = s.fold[domId] === false;
+      return { ...c, domId, bodyId: domId + '-body', btnId: domId + '-btn', open, expanded: open ? 'true' : 'false', chevronStyle: chevron(open), toggle: () => this.toggleFold(domId), showFilter: !!c.hasFilter && open, showViews: !!c.hasViews && open, showClose: !!c.nHasClose && open };
+    };
+    const group = (key, aria, title, parts) => ({
+      title, aria, compsId: key + 'comps',
+      comps: parts.map((c) => view(key, c))
+    });
+    const names = ['Agent chain read', 'Cooldown clear route', 'Worker registration list', 'Instance list read', 'Queue list read', 'Queue peek read', 'Eligibility read', 'Project pause route', 'Project resume route', 'Footprint kind workbench', 'Tracking trace list', 'Session file reader', 'Credential holder column', 'Extension factory guards', 'Remove the agent.open flag', 'Instance busy ratio read', 'Cooldown list panel', 'Footprint alert row', 'LB5 worker pool metrics', 'Instance busy ratio panel', 'LB5 exit gate', 'Dashboard image rule'];
+    const stateOf = (i) => (i < 11 ? 'Completed' : names[i] === 'Instance busy ratio read' ? 'Executing' : 'Pending');
+    const colors = { Completed: '#1f6f5c', Executing: '#2d5878', Pending: '#d3d8d3' };
+    const stateBar = ['Completed', 'Executing', 'Pending'].map((label) => ({ label, count: names.filter((_, i) => stateOf(i) === label).length, style: '', dot: 'width:10px;height:10px;border-radius:2px;background:' + colors[label] })).map((b) => ({ ...b, style: 'flex:' + b.count + ' 1 0;background:' + colors[b.label] }));
+    const cells = names.map((n, i) => ({ label: (i + 1) + ' ' + n + ' · ' + stateOf(i), style: 'display:block;aspect-ratio:1;border-radius:3px;background:' + colors[stateOf(i)] }));
+    const daily = group('daily', 'Yumi · 07:05 · all projects', '9 need you (all new) · 2 run now · 12 completed since Thu 17:45', [
+      comp({
+        isSched: true, isPlanned: false, heading: 'Schedule · 5', isEmpty: false, emptyText: '',
+        sections: [{ title: 'Later today', rows: lines(['08:30 · Status · KanthorD › Worker V3 build · posted below', '08:45 · Reminder · “Check the LA7 run in Worker V3 build” · in Needs you · carried to Sat 5 Dec', '09:00 · Reminder · “Send the sprint notes to the team” · Done · 09:02', '09:00 · Resume Crash list screen · Not run · Done · 09:05', '10:00 · Reminder · “Ask Hoa about Android in 2.4” · Done · 10:20']) }]
+      }),
+      comp({ isPast: true, heading: 'Needs you · 9', note: 'All decided by 08:20.', rows: queue })
+    ]);
+    const fired = group('fired', 'Yumi · 08:30 · KanthorD › Worker V3 build', 'Worker V3 build · 0 need you · 1 runs now · 11 of 22 completed', [
+      comp({ isPast: true, heading: 'Needs you · 0', note: 'Nothing needs you.', rows: [] }),
+      comp({
+        isStates: true, heading: 'Nodes · ' + names.length, isEmpty: false, emptyText: '', hasEmptyLink: false, emptyHref: '', emptyBoard: '', emptyLinkLabel: '',
+        hasViews: false, hasNodes: true, stateBar, byState: true, gridLabel: names.length + ' nodes in plan order: ' + stateBar.map((b) => b.count + ' ' + b.label).join(', '), cells, byRepo: false, hasTable: false
+      })
+    ]);
+    const daySummary = {
+      title: 'Summary of Fri 4 Dec', byline: 'written by Yumi at 23:59 · from KanthorD state at 23:59 · the diary entry',
+      sections: [
+        { label: 'What happened', lines: lines(['9 nodes completed in 4 repositories. Needs you held 12 items. 10 were decided, and 2 carry to Sat 5 Dec.']) },
+        { label: 'Decisions', lines: lines(['Android leaves Release 2.4. Data export targets 2.5. Crash grouping restarted from main.']) },
+        { label: 'Carried to Sat 5 Dec', lines: lines(['Add recovery codes: blocked at 16:40, round 3 of 3 failed in attempt 1. It carries to Needs you of Sat 5 Dec.', 'Reminder “Check the LA7 run in Worker V3 build”, due 08:45, still open.']) }
+      ]
+    };
+    const actCard = {
+      domId: 'card-1021', label: 'Your act', title: 'Your act', hasMeta: false, meta: '', hasDiff: false, diff: [], hasActions: false, buttons: [], hasReceipt: false, receipt: '',
+      lines: lines(['Discard Passkey screen on Android', 'Acme Platform › Passkey sign-in · Pending, attempt 0', 'No node depends on it. Only you can discard a node. Discard is final.', 'Reason: “Hoa agrees that Android leaves 2.4.”'])
+    };
+    return { dailyStatus: daily, firedStatus: fired, daySummary, actCard, noSubmit: (e) => e.preventDefault() };
+  }
+}
+</script>
+</body>
+</html>

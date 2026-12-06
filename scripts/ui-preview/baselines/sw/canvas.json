@@ -1,0 +1,512 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Components.dc.html": {
+      "expand": "fill",
+      "h": 12166,
+      "title": "Shared components",
+      "w": 1497,
+      "x": -57,
+      "y": 6760
+    },
+    "Rail.dc.html": {
+      "h": 900,
+      "title": "Rail · Daily and blocks (shared)",
+      "w": 280,
+      "x": 1520,
+      "y": 6760
+    },
+    "ScheduleEditForm.dc.html": {
+      "h": 285,
+      "title": "Schedule edit form (shared)",
+      "w": 760,
+      "x": 2400,
+      "y": 7376
+    },
+    "StatusBlock.dc.html": {
+      "h": 89,
+      "title": "Status block (shared)",
+      "w": 760,
+      "x": 2400,
+      "y": 7004
+    },
+    "StatusGroup.dc.html": {
+      "h": 164,
+      "title": "Status group (shared)",
+      "w": 760,
+      "x": 2400,
+      "y": 6760
+    },
+    "NeedsRow.dc.html": {
+      "h": 123,
+      "title": "Needs you row (shared)",
+      "w": 760,
+      "x": 2400,
+      "y": 7173
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "is_interactive": true,
+      "title": "Daily · today, Needs you, diary",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Invite.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "is_interactive": true,
+      "title": "Chat · invite a guest (admin and guest views)",
+      "w": 1440,
+      "x": 1520,
+      "y": 4640
+    },
+    "Team.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Chat · team and contributed capacity",
+      "w": 1440,
+      "x": 0,
+      "y": 4640
+    },
+    "Plan.dc.html": {
+      "expand": "fill",
+      "h": 1560,
+      "is_interactive": true,
+      "title": "Chat · plan with Jeremy",
+      "w": 1440,
+      "x": 0,
+      "y": 2320
+    },
+    "PlanFresh.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Planning chat · fresh start, resources grow",
+      "w": 1440,
+      "x": 1520,
+      "y": 2320
+    },
+    "PlanResume.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Planning chat · resume after 4 days",
+      "w": 1440,
+      "x": 3040,
+      "y": 2320
+    },
+    "DailyDay.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "title": "Daily · one past day opened from the diary",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Diary.dc.html": {
+      "h": 900,
+      "title": "Diary sidebar (Daily part)",
+      "w": 300,
+      "x": 15200,
+      "y": 0
+    },
+    "MissionChat.dc.html": {
+      "expand": "fill",
+      "h": 1800,
+      "is_interactive": true,
+      "title": "Feature chat · after Apply, with Needs you of this feature",
+      "w": 1440,
+      "x": 4560,
+      "y": 2320
+    },
+    "SlashStatus.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Daily and chats · /status [target] [from=<when>]",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "SlashPlan.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Daily · /plan (planned)",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "SlashSchedule.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Daily and chats · /schedule (planned)",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "SchedulePage.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Pre-built page · Schedule (planned)",
+      "w": 1440,
+      "x": 12160,
+      "y": 0
+    },
+    "DailyAgents.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Daily · agents (planned)",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "DailyHandoff.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "Daily · handoff to a chat or an agent",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "AgentSession.dc.html": {
+      "expand": "fill",
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Agent session · transcript and session composer (planned)",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "Receipt.dc.html": {
+      "h": 21,
+      "title": "Receipt (shared)",
+      "w": 480,
+      "x": 3240,
+      "y": 6760
+    },
+    "StateFooter.dc.html": {
+      "h": 19,
+      "title": "State footer (shared)",
+      "w": 480,
+      "x": 3240,
+      "y": 6861
+    },
+    "SenderLine.dc.html": {
+      "h": 20,
+      "title": "Sender line (shared)",
+      "w": 480,
+      "x": 3240,
+      "y": 6960
+    },
+    "ProgressCard.dc.html": {
+      "h": 235,
+      "title": "Progress card (shared)",
+      "w": 560,
+      "x": 3240,
+      "y": 7060
+    },
+    "EvidenceCard.dc.html": {
+      "h": 127,
+      "title": "Evidence card (shared)",
+      "w": 640,
+      "x": 3240,
+      "y": 7375
+    },
+    "PageLink.dc.html": {
+      "h": 67,
+      "title": "Page link (shared)",
+      "w": 480,
+      "x": 4080,
+      "y": 8406
+    },
+    "StatTile.dc.html": {
+      "h": 101,
+      "title": "Stat tile (shared)",
+      "w": 240,
+      "x": 6600,
+      "y": 6760
+    },
+    "HandoffCard.dc.html": {
+      "h": 249,
+      "title": "Handoff card (shared)",
+      "w": 640,
+      "x": 4080,
+      "y": 6760
+    },
+    "ResultCard.dc.html": {
+      "h": 132,
+      "title": "Result card (shared)",
+      "w": 640,
+      "x": 4080,
+      "y": 7089
+    },
+    "ApprovalCard.dc.html": {
+      "h": 191,
+      "title": "Approval card (shared)",
+      "w": 640,
+      "x": 4080,
+      "y": 7301
+    },
+    "ScheduleCard.dc.html": {
+      "h": 475,
+      "title": "Schedule card (shared)",
+      "w": 640,
+      "x": 4080,
+      "y": 7572
+    },
+    "HandoffPicker.dc.html": {
+      "h": 199,
+      "title": "Handoff picker (shared)",
+      "w": 640,
+      "x": 4080,
+      "y": 8127
+    },
+    "AgentStrip.dc.html": {
+      "h": 36,
+      "title": "Agent strip (shared)",
+      "w": 640,
+      "x": 4920,
+      "y": 6760
+    },
+    "AgentChip.dc.html": {
+      "h": 308,
+      "title": "Agent chip (shared)",
+      "w": 420,
+      "x": 4920,
+      "y": 6876
+    },
+    "DaySummary.dc.html": {
+      "h": 220,
+      "title": "Day summary (shared)",
+      "w": 760,
+      "x": 4920,
+      "y": 7264
+    },
+    "DiaryEntry.dc.html": {
+      "h": 84,
+      "title": "Diary entry (shared)",
+      "w": 300,
+      "x": 4920,
+      "y": 7564
+    },
+    "ChatHeader.dc.html": {
+      "h": 52,
+      "title": "Chat header (shared)",
+      "w": 760,
+      "x": 3240,
+      "y": 7582
+    },
+    "ItemCard.dc.html": {
+      "h": 181,
+      "title": "Item card (shared)",
+      "w": 640,
+      "x": 3240,
+      "y": 7714
+    },
+    "QuestionCard.dc.html": {
+      "h": 23,
+      "title": "Question card (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 6760
+    },
+    "PlanDraft.dc.html": {
+      "h": 503,
+      "title": "Plan draft (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 6863
+    },
+    "ApplyCard.dc.html": {
+      "h": 449,
+      "title": "Apply card (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 7446
+    },
+    "ResourceRequest.dc.html": {
+      "h": 161,
+      "title": "Resource request (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 7975
+    },
+    "SessionSummary.dc.html": {
+      "h": 264,
+      "title": "Session summary (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 8216
+    },
+    "ResumeBrief.dc.html": {
+      "h": 287,
+      "title": "Resume brief (planning)",
+      "w": 640,
+      "x": 5760,
+      "y": 8560
+    },
+    "ResourcePanel.dc.html": {
+      "h": 534,
+      "title": "Resource panel (planning)",
+      "w": 340,
+      "x": 5760,
+      "y": 8927
+    },
+    "CapacityTable.dc.html": {
+      "h": 213,
+      "title": "Capacity table (team)",
+      "w": 760,
+      "x": 6600,
+      "y": 6981
+    },
+    "ExternalThread.dc.html": {
+      "h": 212,
+      "title": "External thread (team)",
+      "w": 640,
+      "x": 6600,
+      "y": 7274
+    },
+    "InviteCard.dc.html": {
+      "h": 236,
+      "title": "Invite card (team)",
+      "w": 640,
+      "x": 6600,
+      "y": 7566
+    },
+    "MemberList.dc.html": {
+      "h": 156,
+      "title": "Member list (team)",
+      "w": 640,
+      "x": 6600,
+      "y": 7882
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-05T02:04:38Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "s1",
+    "s2"
+  ],
+  "notes": {
+    "s1": {
+      "fill": "orange",
+      "text": "Rule of the preview\n\n1. Each answer starts in chat.\n2. An agent answers with components: stat, progress, action, escalation, plan, page link. Every message comes from an agent: Yumi in Daily, Jeremy in a project or feature chat, the called agent on its session page. A card built from KanthorD state carries the footer \"From KanthorD state at <time>\". A status group carries no footer: its sender line holds the time.\n3. Information that a human reads often becomes a pre-built page, for example the Schedule page. Chat posts a link to it.\n4. Each act button maps to one human act of the engine (unblock, override, discard, resume, finding decide, follow-up decide, inbox done) or of the schedule (planned). An agent with the schedule grant creates a schedule item at once, with no approval. The card posts in Daily, says \"Scheduled by <agent>\" and offers Edit and Cancel. Its sender is that agent: Yumi in Daily, Jeremy in a feature chat. Edit opens one form in the card or the row: the text or the status target, and When. The form shows the next run, or the next 3 runs and the UTC pattern of a repeat. Save shows \"Changed · <time>\". Esc closes the form with no change. An act has no Edit. A Reminder at its due time posts no message. Its row in Needs you offers Done, Snooze and Edit, and Edit opens the form in the row. The client sends each time to the server in UTC. A repeat item goes as one UTC pattern, and its local time moves one hour at a daylight saving change. A local pattern with no single UTC pattern is refused.\n5. Yumi (ops@1) is the main agent of Daily. Jeremy (plan@1) plans in feature chats. Both are in the agent catalog of the workbench branch. Escalation is planned. Worker and the workbench agents swe@1 and re@1 are built. Yumi and Jeremy hold the schedule grant. Engineer (swe@1) and Reviewer (re@1) hold no schedule tool.\n6. A project holds one node set. A feature is a feature chat plus the nodes with its plan file prefix <feature-slug>--. Its nodes touch many repositories and include work that is not code: research, regression checks, stakeholder sign-off.\n7. Teammates contribute capacity: their machines run worker instances for the team.\n8. Every authenticated human has the same authority today. Roles, guests and membership are planned: invite mode with guests scoped to a thread, then team mode with the project as scope.\n9. One Daily thread per human: Yumi plus the agents that the human invokes, each in its own session and context. The thread runs day by day. The header strip shows Yumi and each invoked session that works, waits for you or compacts. The popover of an invoked session links its agent session page. pi compacts the context of each session by itself near the limit of its context window; the session file keeps each message. A fresh context starts from the Yumi popover and applies to Yumi only. The schedule and the daily status live in Daily. The main view shows today. The diary on the right holds one summary per closed day; a day opens as its full chat.\n10. Blocks: one layer of named groups of chats that the human makes, for example Acme Platform. Search finds chats, nodes and people, so no nesting.\n11. Daily is a router, not a workspace. @ sends a handoff to a chat or an agent: a request plus the context that Daily picks. The chat or the agent works in its own context and returns a result. The handoff card, the result card and the chip popover link the page of that chat or agent session. Yumi keeps the result card of a chat. Yumi reads the result text of an agent only when the human asks. In any chat, the human or an agent can call another agent. A call by an agent waits for a human approval. A schedule item that an agent creates with the grant waits for no approval. /plan <project> <request> creates a feature chat and attaches nothing. Jeremy asks for each resource that the request names (rule 12).\n12. Daily orchestrates. A feature chat does one feature. The human and Jeremy plan in it. Apply sends the feature draft into the project node set. Workers execute the nodes. The human asks, changes nodes and acts in the same chat. A planning chat starts with the resources that the request names, nothing preselected. Jeremy asks for each new resource; the human adds it. A repository becomes a node binding, an external object a node link, anything else stays context only.\n13. Resume loads the session summary, the decisions, the draft and the resource changes since the last visit, not the transcript. Each change waits for a human decision before it changes the draft.\n14. Needs you: every item that waits for the human, read from the engine and the schedule. Each row shows its state and cause, the node, the project and what it holds by name. Sections Holds work and Holds nothing; quick items first, then oldest. One filter: project. Receipts show the result and the time, never an operation name. An item still open when a day closes carries to the next day, marked with its source day. To come back to a thread, use Snooze on its row. A Reminder at its due time posts no message. It is a row of Holds nothing with Done, Snooze and Edit. An act that did not run is a row of Holds nothing with Run now and Cancel. A Status waits for no human. A project of any size shows as state counts and one cell per node; the chat lists exceptions only.\n15. An item that needs the human lives on the project. It shows in its feature chat and in Daily. Daily decides each item that KanthorD can act on inline, with no navigation. A decision in Daily, in its feature chat, on the agent session page or on the Schedule page closes it everywhere and names where it was decided. A schedule item that waits for the human shows in Needs you, on the Schedule page and in the schedule list of its chat. A due Reminder shows in Schedule as one line “due · in Needs you”. A Daily Reminder has no project and shows under the filter All. An act shows under the project of its target.\n16. One page shows one chat and one composer. A chat page shows the breadcrumb <block> › <chat>. An agent session page shows its holder chain. One back link returns to the page that opened it.\n17. Status: /status answers with the status components of its scope. The scope is all projects in Daily, the project or feature of the chat, or one node. The components are Schedule, Needs you, Nodes and Node. The order is fixed: Schedule, Needs you, then Nodes. A node shows Node. Each title is short and holds the count: Schedule · n, Needs you · n, Nodes · t, Node · name. from=<when> adds “since <time>” to the title and adds no component. At the first open of each local day, Yumi posts the daily status for all projects from KanthorD state. It starts at your last Daily message, and no earlier than the start of your last Daily day. A fired Status item posts its status group at once. An agent can answer with status components; their numbers come from the same reads. A status card is a snapshot with its time; a new /status posts a new one. The Needs you of the latest group of the chat default scope is the live list. One fact shows in one component only. Each status group shows one title that holds the counts: need you, run now and completed, with the since time when from= or the daily status sets one. A node scope title is a sentence that names the node and its state. The components of an agent answer get no title. Each component heading holds a button that expands or collapses that component, and the heading and count stay visible. Every component starts collapsed, in every group and every agent answer. A page load with the hash #needs-<id> or #needs-you expands Needs you, and #needs-<id> also opens the row. The Needs you pill expands its target.",
+      "w": 440,
+      "x": 1880,
+      "y": 6760
+    },
+    "t1": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "Daily · the orchestrator and its pre-built pages",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Feature chats · plan, then execute",
+      "w": 240,
+      "x": 0,
+      "y": 2020
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Team and people",
+      "w": 240,
+      "x": 0,
+      "y": 4340
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 7360,
+      "text": "Shared parts and rules",
+      "w": 240,
+      "x": 0,
+      "y": 6460
+    },
+    "s2": {
+      "fill": "yellow",
+      "text": "Handover · shared components work · 2026-12-06\n\nRead this note first if Aelita stops in the middle of the work. To continue, read PR #494 (kanthorlabs/kanthord): it holds the checks, the proposals and the pick-up steps, in scripts/ui-preview/. Decisions: PR #492 and docs/brainstorm/HANDOFF.md, the item \"Build the chat parts of apps\".\n\nDone and live (version 1796543416-7a20)\n1. Each of the 40 catalog entries is a real component that the boards import. No text sample is left. The teammate merged \"Mirrored action item\" into \"Escalation\": one item shows in the feature chat and in Needs you, and one decision closes it in both.\n2. One catalog board: Shared components, with a scope filter. The Daily, Planning and Team catalog boards are deleted.\n3. Sender lines use SenderLine. \"From KanthorD state at <time>\" lines use StateFooter.\n4. Chat headers use ChatHeader with the agent strip as a part: MissionChat, AgentSession, Plan, PlanFresh, PlanResume, Team, Invite.\n5. Every chat strip uses AgentStrip and AgentChip: DailyHandoff, DailyAgents, SlashSchedule, SlashStatus, SlashPlan, MissionChat, AgentSession.\n6. Receipts use Receipt, choice cards use QuestionCard.\n7. Component board heights are measured in the real runtime.\n\nRules that the work follows\n- The board passes data objects. It never passes style strings. A component owns its styles.\n- A DOM id comes from the data object (for example receipt.domId). With no id, no id attribute renders.\n- No muted text: no #5d6963, #3c4641 or #b9c4bd on text. Use #1d2421, or a state color: amber #9a5b12 for planned, green for done.\n- A board that uses a component keeps no inline copy of it.\n\nNot started, waits for the teammate\n- Main, Rail and Diary: Aelita did not edit them. Main still draws its own strip and its own status parts. Diary still draws its entries, and DiaryEntry exists for it.\n\nNext step: muted text sweep on 14 boards (plan revision 2, reviewed by Opus)\nEach gray text line becomes primary text (#1d2421), or Aelita deletes it, or rewrites it into the primary text. Count: 161 primary, 14 delete, 6 rewrite.\nSteps, one publish each:\n1. Plan, Team, PlanResume, PlanFresh, AgentSession. Add the gray text gate for the 14 boards here.\n2. DailyDay, DailyHandoff, Invite, MissionChat.\n3. DailyAgents, SlashPlan.\n4. SlashStatus, SlashSchedule, SchedulePage.\n5. Placeholders only, after Ulrich answers. Aelita recommends deleting every placeholder and keeping the hidden labels.\nDelete: help text only. Examples: menu footers (\"Commands read KanthorD state\"), the SchedulePage intro, the walkthrough notes on DailyAgents and AgentSession, the MCP note on SlashSchedule, the from= note on SlashStatus, the DailyDay divider caption.\nKeep or write these facts as primary text:\n- Invite: \"Roles are planned. Today every authenticated human has the same authority.\" and \"You see only the threads that an admin invites you to. Access ends on 19 Dec.\"\n- PlanResume: \"34 more messages stay in this chat. Jeremy does not load them.\"\n- PlanFresh: \"This chat reports back to Daily.\"\n- SlashSchedule empty thread: \"Type /schedule in the composer.\"\n- DailyAgents: add \" (L4)\" to the scenario names three, approvals and refused.\n- AgentSession: the result line stays \"<Result> · <time>\". In the stopped and failed states, add a separate line: \"A reply starts a new run.\"\n- SchedulePage clock label gets \" · local zone\".\nStyles:\n- A disabled button gets aria-disabled=\"true\", fill #eef1ee, a #1d2421 label and cursor:not-allowed. This applies to the Schedule button on SlashSchedule.\n- \"(planned)\" is amber #9a5b12. A done chip is background #e2efe9, text #164f42.\n- The title of a completed SchedulePage row has weight 500. The SchedulePage state footer is 12px.\n- The chevron on SlashSchedule is #1d2421.\nRecords: add the rule as rule 18 to the sticky \"Rule of the preview\". Record the rule and the gate in docs/brainstorm/workbench-service.md.\n\nHow to publish safely\n- Before each publish, compare the live files with your last publish. Never overwrite a file that someone else changed.\n- Publish only the files that you changed.",
+      "w": 720,
+      "x": 0,
+      "y": -1700
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "DailyHandoff.dc.html",
+    "Plan.dc.html",
+    "PlanFresh.dc.html",
+    "PlanResume.dc.html",
+    "Team.dc.html",
+    "Invite.dc.html",
+    "Components.dc.html",
+    "Rail.dc.html",
+    "DailyDay.dc.html",
+    "Diary.dc.html",
+    "MissionChat.dc.html",
+    "SlashStatus.dc.html",
+    "SlashPlan.dc.html",
+    "SlashSchedule.dc.html",
+    "DailyAgents.dc.html",
+    "AgentSession.dc.html",
+    "SchedulePage.dc.html",
+    "ScheduleEditForm.dc.html",
+    "NeedsRow.dc.html",
+    "StatusGroup.dc.html",
+    "StatusBlock.dc.html",
+    "Receipt.dc.html",
+    "StateFooter.dc.html",
+    "SenderLine.dc.html",
+    "ProgressCard.dc.html",
+    "EvidenceCard.dc.html",
+    "PageLink.dc.html",
+    "StatTile.dc.html",
+    "HandoffCard.dc.html",
+    "ResultCard.dc.html",
+    "ApprovalCard.dc.html",
+    "ScheduleCard.dc.html",
+    "HandoffPicker.dc.html",
+    "AgentStrip.dc.html",
+    "AgentChip.dc.html",
+    "DaySummary.dc.html",
+    "DiaryEntry.dc.html",
+    "ChatHeader.dc.html",
+    "ItemCard.dc.html",
+    "QuestionCard.dc.html",
+    "PlanDraft.dc.html",
+    "ApplyCard.dc.html",
+    "ResourceRequest.dc.html",
+    "SessionSummary.dc.html",
+    "ResumeBrief.dc.html",
+    "ResourcePanel.dc.html",
+    "CapacityTable.dc.html",
+    "ExternalThread.dc.html",
+    "InviteCard.dc.html",
+    "MemberList.dc.html"
+  ],
+  "pages": [],
+  "title": "KanthorD chat-first UI preview"
+}

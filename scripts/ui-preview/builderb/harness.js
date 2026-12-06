@@ -1,6 +1,6 @@
 const fs = require('fs');
 const H = require('../h_core.js');
-const dir = require('path').join(__dirname, '..') + '/kd-ui/project/';
+const dir = process.env.KD_DIR || require('path').join(__dirname, '..') + '/kd-ui/project/';
 const files = process.argv.slice(2);
 if (!files.length) { console.error('usage: node harness.js <board.dc.html>...'); process.exit(1); }
 let timers = [];

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Invite card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Invite" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:13.5px">
+<sc-for list="{{ i.rows }}" as="r" hint-placeholder-count="6"><span style="font-weight:500">{{ r.label }}</span><sc-if value="{{ r.hasBold }}" hint-placeholder-val="{{ false }}"><span><strong>{{ r.bold }}</strong> {{ r.value }}</span></sc-if><sc-if value="{{ r.plain }}" hint-placeholder-val="{{ true }}"><span>{{ r.value }}</span></sc-if></sc-for>
+</div>
+<sc-if value="{{ i.open }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;gap:8px"><button type="button" onClick="{{ i.onCreate }}" style="min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;font:inherit">Create invite link</button></div>
+</sc-if>
+<sc-if value="{{ i.sent }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px">{{ i.sentText }}</div>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"invite":{"editor":null},"$preview":{"width":640,"height":236}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sent: false };
+  }
+  sample() {
+    const sent = this.state.sent;
+    return {
+      rows: [
+        { label: 'Person', value: 'Hoa · product' },
+        { label: 'Role', bold: 'guest', value: '(planned)' },
+        { label: 'Scope', value: 'this thread and the node "Release 2.4 regression and sign-off"' },
+        { label: 'Can', value: 'read the thread, reply, answer questions, sign off the checklist' },
+        { label: 'Cannot', value: 'unblock, override, edit a node, see other threads or credentials' },
+        { label: 'Ends', value: '19 Dec · the admin can end it at any time' }
+      ],
+      open: !sent, onCreate: () => this.setState({ sent: true }), sent, sentText: 'Link created 09:11. It works once and only for this membership.'
+    };
+  }
+  renderVals() {
+    const i = this.props.invite ?? this.sample();
+    return { i: { ...i, rows: i.rows.map((r) => ({ bold: '', ...r, hasBold: !!r.bold, plain: !r.bold })) } };
+  }
+}
+</script>
+</body>
+</html>

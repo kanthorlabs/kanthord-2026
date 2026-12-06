@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · External thread</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="External thread" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<div style="padding:10px 16px;border-bottom:1px solid #d9ded9;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">{{ t.title }}</span><span>{{ t.meta }}</span></div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;font-size:13.5px">
+<div><strong>{{ t.person }}</strong> <span>{{ t.role }}</span>: {{ t.message }}</div>
+<div style="background:#f6f7f5;border-radius:8px;padding:10px 12px">{{ t.note }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ links }}" as="l" hint-placeholder-count="2"><sc-if value="{{ l.isNav }}" hint-placeholder-val="{{ true }}"><a href="{{ l.href }}" data-nav="{{ l.nav }}" style="min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;text-decoration:none">{{ l.text }}</a></sc-if><sc-if value="{{ l.isPlain }}" hint-placeholder-val="{{ false }}"><a href="{{ l.href }}" style="min-height:40px;display:inline-flex;align-items:center;padding:0 6px;font-size:13px;color:#1f6f5c">{{ l.text }}</a></sc-if></sc-for></div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"thread":{"editor":null},"$preview":{"width":640,"height":212}}'>
+class Component extends DCLogic {
+  sample() {
+    return {
+      title: 'Slack · #release-2-4', meta: 'linked to node Passkey screen on web', person: 'Hoa', role: '(product)',
+      message: 'Show a passkey banner on the web sign-in page too.',
+      note: 'KanthorD reads this as a link update of a running node. Attempt 1 keeps revision 4. A change applies at the next attempt.',
+      links: [{ href: 'MissionChat.dc.html', nav: 'chat', text: 'Open the update in Passkey sign-in' }, { href: '#', nav: '', text: 'Open in Slack' }]
+    };
+  }
+  renderVals() {
+    const t = this.props.thread ?? this.sample();
+    return { t, links: t.links.map((l) => ({ nav: '', ...l, isNav: !!l.nav, isPlain: !l.nav })) };
+  }
+}
+</script>
+</body>
+</html>

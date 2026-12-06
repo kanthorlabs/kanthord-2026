@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Approval card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section id="{{ a.domId }}" aria-label="{{ a.label }}" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-if value="{{ isAgent }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600">{{ a.asker }}</div>
+<div>{{ a.question }}</div>
+<sc-for list="{{ a.lines }}" as="l" hint-placeholder-count="2"><div style="font-size:13.5px;overflow-wrap:anywhere">{{ l.text }}</div></sc-for>
+<sc-if value="{{ a.hasReceipt }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#1f6f5c;font-weight:500">{{ a.receipt }}</div></sc-if>
+<sc-for list="{{ a.notes }}" as="n" hint-placeholder-count="2"><div style="font-size:13px">{{ n.text }}</div></sc-for>
+</div>
+<sc-if value="{{ a.hasButtons }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ buttons }}" as="b" hint-placeholder-count="3"><button type="button" id="{{ b.id }}" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ isNode }}" hint-placeholder-val="{{ false }}">
+<div style="padding:10px 16px;border-bottom:1px solid #d9ded9;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">{{ a.title }}</span><sc-if value="{{ a.hasMeta }}" hint-placeholder-val="{{ true }}"><span>{{ a.meta }}</span></sc-if></div>
+<sc-for list="{{ a.lines }}" as="l" hint-placeholder-count="2"><div style="padding:10px 16px 0;font-size:13.5px;overflow-wrap:anywhere">{{ l.text }}</div></sc-for>
+<sc-if value="{{ a.hasDiff }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6"><sc-for list="{{ diff }}" as="d" hint-placeholder-count="2"><div style="{{ d.style }}">{{ d.text }}</div></sc-for></div></sc-if>
+<sc-if value="{{ a.hasActions }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;border-top:1px solid #eef1ee;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<sc-for list="{{ buttons }}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{ b.fn }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+<sc-if value="{{ a.hasReceipt }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#1f6f5c;font-weight:500">{{ a.receipt }}</span></sc-if>
+</div></sc-if>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"approval":{"editor":null},"variant":{"editor":"enum","options":["agent","node"],"default":"agent"},"uid":{"editor":"text"},"$preview":{"width":640,"height":191}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {};
+  }
+  demo(kind) {
+    return this.state[kind] ?? { receipt: '' };
+  }
+  sample(kind, uid) {
+    const st = this.demo(kind);
+    const decide = (receipt) => () => this.setState({ [kind]: { receipt } });
+    if (kind === 'node') {
+      return {
+        domId: uid + '-card', label: 'Approval', title: 'Approve this act?', hasMeta: true, meta: 'ios-app · Pending',
+        lines: [{ text: 'Update Recovery codes screen on iOS to revision 3 · Acme Platform › Passkey sign-in · Pending, attempt 0' }, { text: 'Reason: “10 codes, Ulrich in chat”. The change applies at its first attempt.' }],
+        hasDiff: true, diff: [{ text: '- The screen lists the 8 recovery codes with a copy button.', add: false }, { text: '+ The screen lists the 10 recovery codes with a copy button.', add: true }],
+        hasActions: true, hasReceipt: !!st.receipt, receipt: st.receipt,
+        buttons: st.receipt ? [] : [{ label: 'Approve', fn: decide('Approved · 16:12'), primary: true }, { label: 'Reject', fn: decide('Rejected · 16:12'), primary: false }]
+      };
+    }
+    return {
+      domId: uid + '-card', label: 'Approval', asker: 'Engineer · swe@1 asks', question: 'Approve this act?',
+      lines: [{ text: 'Snooze Issue 117 to Mon 7 Dec 09:00' }], hasReceipt: !!st.receipt, receipt: st.receipt,
+      notes: [{ text: 'A reject reaches the agent as a blocked call.' }],
+      hasButtons: !st.receipt, buttons: [{ id: uid + '-approve', label: 'Approve', aria: 'Approve', fn: decide('Approved · 16:10'), primary: true }, { id: uid + '-reject', label: 'Reject', aria: 'Reject', fn: decide('Rejected · 16:10'), primary: false }]
+    };
+  }
+  renderVals() {
+    const variant = this.props.variant ?? 'agent';
+    const none = { domId: '', label: 'Approval', asker: '', question: '', lines: [], hasReceipt: false, receipt: '', notes: [], hasButtons: false, buttons: [], title: '', hasMeta: false, meta: '', hasDiff: false, diff: [], hasActions: false };
+    const a = { ...none, ...(this.props.approval ?? this.sample(variant, this.props.uid ?? 'sample-approval')) };
+    const agentStyle = (primary) => 'min-height:36px;padding:0 14px;border-radius:8px;' + (primary ? 'border:0;background:#1f6f5c;color:#fff;font-weight:500' : 'border:1px solid #d9ded9;background:#fff;color:#1d2421');
+    const nodeStyle = (primary) => 'min-height:36px;padding:0 12px;border-radius:8px;' + (primary ? 'border:1px solid #1f6f5c;background:#1f6f5c;color:#fff' : 'border:1px solid #d9ded9;background:#fff');
+    return {
+      a, isAgent: variant === 'agent', isNode: variant === 'node',
+      buttons: a.buttons.map((b) => ({ id: '', aria: '', ...b, style: (variant === 'node' ? nodeStyle : agentStyle)(b.primary) })),
+      diff: a.diff.map((d) => ({ ...d, style: d.add ? 'background:#e6f3ec;color:#164f42' : 'background:#fbecea;color:#8a2d1f' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

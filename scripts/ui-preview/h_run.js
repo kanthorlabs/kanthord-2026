@@ -2,9 +2,9 @@ const fs = require('fs');
 const H = require('./h_core.js');
 class DCLogic { constructor(p){ this.props=p||{}; this.state={}; } setState(o){ this.state = Object.assign({}, this.state, o); } }
 global.DCLogic = DCLogic;
-const src = (()=>{const h=fs.readFileSync(require('path').join(__dirname, '.') + '/kd-ui/project/SlashSchedule.dc.html','utf8');return h.match(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/)[1];})();
+const src = (()=>{const h=fs.readFileSync((process.env.KD_DIR || require('path').join(__dirname, '.') + '/kd-ui/project/') + 'SlashSchedule.dc.html','utf8');return h.match(/<script type="text\/x-dc" data-dc-script[^>]*>([\s\S]*?)<\/script>/)[1];})();
 const Component = new Function('DCLogic', src + '; return Component;')(DCLogic);
-const tpl = fs.readFileSync(require('path').join(__dirname, '.') + '/kd-ui/project/SlashSchedule.dc.html','utf8').match(/<x-dc>([\s\S]*)<\/x-dc>/)[1];
+const tpl = fs.readFileSync((process.env.KD_DIR || require('path').join(__dirname, '.') + '/kd-ui/project/') + 'SlashSchedule.dc.html','utf8').match(/<x-dc>([\s\S]*)<\/x-dc>/)[1];
 
 function parseTpl(text){
   const re = /<(\/?)(sc-for|sc-if)\b([^>]*)>/g;

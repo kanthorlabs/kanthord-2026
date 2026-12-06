@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Schedule edit form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<form aria-label="{{ form.aria }}" data-form="schedule-edit" onSubmit="{{ form.onSubmit }}" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:0;width:100%;box-sizing:border-box">
+<div style="font-size:13px;font-weight:600;color:#1d2421;overflow-wrap:anywhere">{{ heading }}</div>
+<sc-if value="{{ form.hasText }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:3px"><label for="{{ form.textId }}" style="font-size:12.5px;color:#1d2421;font-weight:500">What</label><input id="{{ form.textId }}" value="{{ form.text }}" onChange="{{ form.onText }}" onBlur="{{ form.onBlur }}" aria-invalid="{{ form.textInvalid }}" aria-describedby="{{ form.textDescribe }}" autocomplete="off" style="{{ textStyle }}"></div></sc-if>
+<sc-if value="{{ form.hasTarget }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:3px"><label for="{{ form.targetId }}" style="font-size:12.5px;color:#1d2421;font-weight:500">Status of</label><input id="{{ form.targetId }}" value="{{ form.target }}" onChange="{{ form.onTarget }}" onBlur="{{ form.onBlur }}" aria-invalid="{{ form.targetInvalid }}" aria-describedby="{{ form.targetDescribe }}" autocomplete="off" style="{{ targetStyle }}"></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="{{ form.whenId }}" style="font-size:12.5px;color:#1d2421;font-weight:500">When</label><input id="{{ form.whenId }}" value="{{ form.when }}" onChange="{{ form.onWhen }}" onBlur="{{ form.onBlur }}" aria-invalid="{{ form.whenInvalid }}" aria-describedby="{{ form.whenDescribe }}" autocomplete="off" style="{{ whenStyle }}"></div>
+<div id="{{ form.hintId }}" style="font-size:12.5px;color:#1d2421">{{ form.whenHint }}</div>
+<div id="{{ form.previewId }}" aria-live="polite" style="display:flex;flex-direction:column;gap:2px"><sc-for list="{{ form.preview }}" as="pv" hint-placeholder-count="3"><div style="font-size:13px;color:#1d2421;overflow-wrap:anywhere">{{ pv.text }}</div></sc-for></div>
+<sc-if value="{{ form.hasError }}" hint-placeholder-val="{{ false }}"><div id="{{ form.errorId }}" style="font-size:13px;color:#7a470c;font-weight:500">{{ form.error }}</div></sc-if>
+<sc-if value="{{ form.hasFire }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ form.onFire }}" style="align-self:flex-start;border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;color:#2d5878;cursor:pointer">{{ form.fireLabel }}</button></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="submit" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;font:inherit;cursor:pointer">Save</button><button type="button" onClick="{{ form.onStop }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font:inherit;cursor:pointer">Stop editing</button></div>
+</form>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"form":{"editor":null},"uid":{"editor":"text"},"$preview":{"width":760,"height":285}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { text: 'Check the crash list', when: 'mon 09:00', error: '' };
+  }
+  sample(uid) {
+    const s = this.state;
+    const noop = () => {};
+    return {
+      aria: 'Edit the reminder for Mon 7 Dec 09:00',
+      hasText: true, text: s.text, onText: (e) => this.setState({ text: e.target.value }), textId: uid + '-what', textInvalid: 'false', textDescribe: '',
+      hasTarget: false, target: '', onTarget: noop, targetId: uid + '-target', targetInvalid: 'false', targetDescribe: '',
+      when: s.when, onWhen: (e) => this.setState({ when: e.target.value, error: '' }), whenId: uid + '-when', whenInvalid: s.error ? 'true' : 'false',
+      whenDescribe: [uid + '-hint', uid + '-preview'].concat(s.error ? [uid + '-error'] : []).join(' '),
+      whenHint: 'Examples: 14:00, tomorrow 10:00, mon 09:00, every weekday 08:30, cron "30 8 * * 1-5"', hintId: uid + '-hint', previewId: uid + '-preview',
+      facts: [{ text: 'Chat Acme Platform › Plan · Passkey sign-in' }],
+      preview: [{ text: 'Runs at ' + s.when }],
+      hasError: !!s.error, error: s.error, errorId: uid + '-error',
+      onSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ error: s.when.trim() ? '' : 'Enter a time.' }); },
+      onStop: noop, onBlur: noop, hasFire: false, onFire: noop, fireLabel: ''
+    };
+  }
+  renderVals() {
+    const form = { hasFire: false, onFire: () => {}, fireLabel: '', ...(this.props.form ?? this.sample(this.props.uid ?? 'sample-edit')) };
+    const field = (invalid) => 'border:1px solid ' + (invalid === 'true' ? '#b7700f' : '#d9ded9') + ';border-radius:8px;padding:6px 10px;font:inherit;font-size:13.5px;min-width:0';
+    return {
+      form,
+      heading: form.facts.map((f) => f.text).join(' · '),
+      textStyle: field(form.textInvalid),
+      targetStyle: field(form.targetInvalid),
+      whenStyle: field(form.whenInvalid)
+    };
+  }
+}
+</script>
+</body>
+</html>

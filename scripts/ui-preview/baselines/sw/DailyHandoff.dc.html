@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily · handoff to a chat or an agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:290px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 480px;min-width:0;display:flex;flex-direction:column">
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:600;font-size:16px">Daily</span><span style="font-size:12.5px;color:#5d6963">Today · Sat 5 Dec</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><dc-import name="AgentStrip" strip="{{ agentStrip }}" hint-size="100%,40px"></dc-import><button type="button" id="needspill" onClick="{{ onPill }}" aria-expanded="{{ pillExpanded }}" style="min-height:30px;padding:0 12px;border-radius:15px;border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c;font-weight:500;font-size:13px">Needs you · 17</button></div>
+</header>
+<sc-if value="{{ needsOpen }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Needs you" style="background:#fff;border-bottom:1px solid #d9ded9">
+<div style="padding:10px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eef1ee">
+<span id="needshead" tabindex="-1" style="font-weight:600;font-size:15px;outline:none">Needs you · 17</span>
+<button type="button" id="needsclose" onClick="{{ onNeedsClose }}" aria-label="Close Needs you" style="min-height:30px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:12.5px">Close</button>
+</div>
+<div style="padding:10px 28px;font-size:13px;color:#5d6963">The 17 items are in Needs you on the Main board. <a href="Main.dc.html">Open Main</a></div>
+</section>
+</sc-if>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:16px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="font-size:13px;color:#5d6963;background:#eef1ee;border-radius:8px;padding:8px 12px">Earlier today: standup, 1 escalation, 1 schedule item. <a href="Main.dc.html">Show</a></div>
+
+<section aria-label="Try" style="display:flex;flex-direction:column;gap:8px;background:#fff;border:1px dashed #c9d0ca;border-radius:12px;padding:12px 14px">
+<div style="font-size:13px;color:#5d6963">Type <code>@</code> to hand off to a chat or an agent. Yumi keeps only the result. Or try one:</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{ tries }}" as="t" hint-placeholder-count="3">
+<button type="button" onClick="{{ t.fill }}" style="min-height:34px;padding:0 12px;border-radius:17px;border:1px solid #d9ded9;background:#f6f7f5;font-size:13px;text-align:left">{{ t.text }}</button>
+</sc-for>
+</div>
+</section>
+
+<sc-for list="{{ msgs }}" as="m" hint-placeholder-count="0">
+<sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:78%;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+<sc-if value="{{ m.hasChipLabel }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#5d6963">{{ m.chipLabel }}</span></sc-if>
+<div style="background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;white-space:pre-wrap">{{ m.text }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ m.isDaily }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · {{ m.time }}</div><div>{{ m.text }}</div></div>
+</sc-if>
+<sc-if value="{{ m.isHandoff }}" hint-placeholder-val="{{ false }}">
+<div id="{{ m.domId }}" style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#5d6963"><span><strong style="color:#1d2421">Yumi</strong> · {{ m.time }} · handoff</span><sc-if value="{{ m.isAgent }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></sc-if></div>
+<dc-import name="HandoffCard" handoff="{{ m.handoffCard }}" target="chat" hint-size="100%,300px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at {{ m.time }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ m.isResult }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#5d6963"><span><strong style="color:#1d2421">{{ m.sender }}</strong> · {{ m.time }} · {{ m.rest }}</span><sc-if value="{{ m.isAgent }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></sc-if></div>
+<dc-import name="ResultCard" result="{{ m.resultCard }}" hint-size="100%,200px"></dc-import>
+<sc-if value="{{ m.noModel }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#5d6963">From KanthorD state at {{ m.time }}</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ m.isNotice }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · {{ m.time }} · refusal</div><div>{{ m.text }}</div><div style="font-size:12px;color:#5d6963">From KanthorD state at {{ m.time }}</div></div>
+</sc-if>
+<sc-if value="{{ m.isFresh }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div><span style="text-align:center">Fresh context at {{ m.time }}. Yumi no longer reads the messages above. They stay here.</span><div style="flex:1;height:1px;background:#1f6f5c"></div></div><div style="font-size:12px;color:#5d6963;text-align:center">From KanthorD state at {{ m.time }}</div></div>
+</sc-if>
+</sc-for>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ sendDaily }}">
+<div style="max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:6px">
+<sc-if value="{{ showPicker }}" hint-placeholder-val="{{ false }}">
+<dc-import name="HandoffPicker" picker="{{ picker }}" hint-size="100%,200px"></dc-import>
+</sc-if>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}"><span role="group" aria-label="Hand off to" style="display:inline-flex;align-items:center;gap:2px;background:#e4edf5;color:#2d5878;border-radius:8px;padding:0 2px 0 10px;min-height:36px;font-size:13px;white-space:nowrap">{{ chipLabel }}<button type="button" onClick="{{ onChipRemove }}" aria-label="{{ chipRemoveAria }}" style="min-height:36px;min-width:36px;border:0;background:none;color:#2d5878;font-size:15px">×</button></span></sc-if>
+<label for="askd" style="position:absolute;left:-9999px">Message Daily</label>
+<input id="askd" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" autocomplete="off" placeholder="{{ placeholder }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.timers = [];
+    this.chats = {
+      plan: { name: 'Plan · Data export', block: 'Acme Platform',
+        attached: 'the answer of LEGAL-88 · the criterion of node 3 of draft v4',
+        draftState: 'Draft v4, not applied.', requests: 0, questions: 1 },
+      release: { name: 'Release 2.4 sign-off', block: 'Acme Platform',
+        attached: 'the checklist "Release 2.4 checklist" · the membership of Hoa (guest, planned)',
+        draftState: 'No draft.', requests: 0, questions: 0 },
+      team: { name: 'Team · capacity', block: 'Acme Platform',
+        attached: 'the instance records and work pulls of Acme Platform',
+        draftState: 'No draft.', requests: 0, questions: 0 },
+      worker: { name: 'Worker V3 build', block: 'KanthorD',
+        attached: 'the LB page and the last CI run of engine main',
+        draftState: 'No draft.', requests: 0, questions: 1 },
+      site: { name: 'Site refresh', block: 'Bakery client',
+        attached: 'nothing: the block has no open node',
+        draftState: 'Draft v1, 1 node, not applied.', requests: 1, questions: 1 }
+    };
+    this.chats.re = { name: 'Reviewer · re@1', block: 'new session', agent: true, window: 400000,
+      attached: 'nothing', draftState: '', requests: 0, questions: 0,
+      answer: 'The criterion asks for one account per email. 212 rows share an email, so the node cannot pass until the backfill merges them.' };
+    this.chatBoards = { plan: 'PlanResume.dc.html', release: 'Invite.dc.html', team: 'Team.dc.html' };
+    this.reserve = 16384;
+    const req0 = 'drop the field ip_address from the archive';
+    const seed = [
+      { id: 'u0', type: 'user', text: req0, chipLabel: 'Plan · Data export' },
+      { id: 'h0', type: 'handoff', time: '10:02', key: 'plan', request: req0, status: 'result', endTime: '10:09' },
+      { id: 'r0', type: 'result', time: '10:09', key: 'plan', request: req0 }
+    ];
+    this.state = { needsOpen: false, draft: '', msgs: seed, n: 0, clock: 602, chip: null, stripOpen: false, stripConfirm: false, fresh: false, dsize: 38, re: null, rePop: false };
+    this.runs = 0;
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  escape() {
+    const s = this.state;
+    if (!s.stripOpen && !s.rePop) return;
+    const trigger = s.stripOpen ? this.stripTrigger : this.reTrigger;
+    this.setState({ stripOpen: false, stripConfirm: false, rePop: false });
+    this.focusLater(trigger);
+  }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup], #askd') : null;
+    const s = this.state;
+    if (hit || (!s.stripOpen && !s.rePop)) return;
+    this.setState({ stripOpen: false, stripConfirm: false, rePop: false });
+  }
+  onStrip(e) {
+    if (!this.state.stripOpen) this.stripTrigger = e && e.currentTarget ? e.currentTarget : null;
+    this.setState({ stripOpen: !this.state.stripOpen, stripConfirm: false, rePop: false });
+  }
+  onReChip(e) {
+    if (!this.state.rePop) this.reTrigger = e && e.currentTarget ? e.currentTarget : null;
+    this.setState({ rePop: !this.state.rePop, stripOpen: false, stripConfirm: false });
+  }
+  stopRe() {
+    const s = this.state;
+    if (!s.re || !s.re.works) return;
+    this.runs += 1;
+    const t = this.tick();
+    const id = s.re.handoffId;
+    if (!s.msgs.some((m) => m.id === id)) this.push({ id, type: 'handoff', time: s.re.started, key: 're', request: s.re.request, status: 'stopped', endTime: t });
+    else this.patch(id, { status: 'stopped', endTime: t });
+    this.push({ id: 'x' + Date.now(), type: 'result', time: t, key: 're', request: s.re.request, end: 'stopped' });
+    this.setState({ rePop: false, re: Object.assign({}, s.re, { works: false }) });
+  }
+  focusLater(el) {
+    if (typeof document === 'undefined') return;
+    this.later(0, () => { if (el && el.isConnected && el.focus) el.focus(); });
+  }
+  freshContext() {
+    const t = this.tick();
+    this.setState({ fresh: true, dsize: null, stripOpen: false, stripConfirm: false });
+    this.push({ id: 'f' + Date.now(), type: 'fresh', time: t });
+  }
+  pickChip(chip) {
+    this.setState({ chip, draft: '' });
+    if (typeof document !== 'undefined') this.later(0, () => { const el = document.getElementById('askd'); if (el && el.focus) el.focus(); });
+  }
+  onKey(e) {
+    if (!e || e.key !== 'Backspace' || !this.state.chip) return;
+    const el = e.target;
+    const atStart = !el || el.selectionStart === undefined || (el.selectionStart === 0 && el.selectionEnd === 0);
+    if (!atStart) return;
+    if (e.preventDefault) e.preventDefault();
+    this.setState({ chip: null });
+  }
+  threshold(c) { const w = c.window || 200000; return Math.round((w - this.reserve) / w * 100); }
+  pickGroups() {
+    const frag = this.state.draft.slice(1).trim().toLowerCase();
+    const match = (text) => !frag || text.toLowerCase().includes(frag);
+    const row = (label, desc, note, disabled, pick) => ({ label, desc, hasNote: !!note, note, disabled: disabled ? 'true' : 'false', pick });
+    const agents = [];
+    if (match(this.chats.re.name)) agents.push(row(this.chats.re.name, 'new session · reads and judges, changes no file', '', false, () => this.pickChip({ key: 're', label: this.chats.re.name })));
+    if (match('Engineer · swe@1')) agents.push(row('Engineer · swe@1', 'new session · works in its own directory', 'Engineer joins after the tool sandbox of the Workbench.', true, () => {}));
+    const chats = Object.keys(this.chats).filter((k) => !this.chats[k].agent && (match(this.chats[k].name) || match(this.chats[k].block))).map((k) => row(this.chats[k].name, this.chats[k].block, '', false, () => this.pickChip({ key: k, label: this.chats[k].name })));
+    const groups = [];
+    if (agents.length) groups.push({ title: 'Agents', rows: agents });
+    if (chats.length) groups.push({ title: 'Chats', rows: chats.slice(0, 8 - agents.length) });
+    return groups;
+  }
+  openNeeds() {
+    if (typeof document !== 'undefined') this.needsTrigger = document.activeElement;
+    this.setState({ needsOpen: true });
+    if (typeof document !== 'undefined') setTimeout(() => { const h = document.getElementById('needshead'); if (h) { h.scrollIntoView({ block: 'nearest' }); h.focus(); } }, 0);
+  }
+  closeNeeds() {
+    this.setState({ needsOpen: false });
+    if (typeof document !== 'undefined') setTimeout(() => { const b = this.needsTrigger; if (b && b.isConnected && b.focus) b.focus(); }, 0);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    this.timers.forEach(clearTimeout);
+  }
+  later(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+  time(c) { const h = Math.floor(c / 60), m = c % 60; return h + ':' + (m < 10 ? '0' : '') + m; }
+  tick() { const c = this.state.clock + 1; this.setState({ clock: c }); return this.time(c); }
+  stateLine(c) { return c.agent ? '' : c.draftState + ' ' + (c.requests ? c.requests + (c.requests === 1 ? ' resource request waits.' : ' resource requests wait.') : 'No resource request waits.'); }
+  push(item) { this.setState((s) => ({ msgs: s.msgs.concat([item]), n: s.n + 1 })); }
+  patch(id, fields) { this.setState((s) => ({ msgs: s.msgs.map((m) => (m.id === id ? Object.assign({}, m, fields) : m)) })); }
+  sendDaily(e) {
+    e.preventDefault();
+    const text = this.state.draft.trim();
+    const chip = this.state.chip;
+    if (!text && !chip) return;
+    const t = this.tick();
+    this.push({ id: 'u' + Date.now(), type: 'user', text: text || 'give me the current state', chipLabel: chip ? chip.label : '' });
+    this.setState({ draft: '', chip: null });
+    if (!chip) {
+      const refusal = text.startsWith('@');
+      const reply = refusal ? 'No agent or chat has that name. Type @ and pick one from the list.' : 'Yumi answers from KanthorD state. To hand off to a chat or an agent, start with @.';
+      this.later(500, () => {
+        this.push({ id: 'd' + Date.now(), type: refusal ? 'notice' : 'daily', time: t, text: reply });
+        if (!refusal && this.state.dsize === null) this.setState({ dsize: 3 });
+      });
+      return;
+    }
+    const key = chip.key;
+    const request = text || 'give me the current state';
+    const id = 'h' + Date.now();
+    const run = this.runs + 1;
+    this.runs = run;
+    if (key === 're') this.setState({ re: { works: true, started: t, request, handoffId: id } });
+    this.later(300, () => { if (this.runs === run) this.push({ id, type: 'handoff', time: t, key, request, status: 'sent' }); });
+    this.later(1200, () => { if (this.runs === run) this.patch(id, { status: 'picked' }); });
+    this.later(2600, () => {
+      if (this.runs !== run) return;
+      const rt = this.time(this.state.clock + 4);
+      this.patch(id, { status: 'result', endTime: rt });
+      this.push({ id: 'r' + Date.now(), type: 'result', time: rt, key, request });
+      if (key === 're') this.setState({ re: Object.assign({}, this.state.re, { works: false }) });
+    });
+  }
+  firstWords(text) {
+    const w = (text || '').split(' ');
+    return w.length > 7 ? w.slice(0, 7).join(' ') + '…' : text || '';
+  }
+  anchorOf(m) { return m.id === 'h0' || m.id === 'r0' ? 'DailyHandoff.dc.html%23card-h0' : 'DailyHandoff.dc.html'; }
+  sessionHref(scenario, from) { return 'AgentSession.dc.html?scenario=' + scenario + '&from=' + (from || 'DailyHandoff.dc.html'); }
+  linkOf(m, c) {
+    if (c.agent) {
+      const stopped = m.end === 'stopped' || m.status === 'stopped';
+      return { linkAria: 'Open the session of ' + c.name, linkText: 'Open the session', linkNav: 'session', linkBoard: 'AgentSession.dc.html', linkHref: this.sessionHref(stopped ? 'stopped' : 'called', this.anchorOf(m)) };
+    }
+    const board = this.chatBoards[m.key];
+    return { linkAria: 'Open the chat ' + c.name, linkText: 'Open the chat', linkNav: 'chat', linkBoard: board || 'none', linkHref: board ? board + '?from=' + this.anchorOf(m) : '#' };
+  }
+  reChip() {
+    const s = this.state;
+    return {
+      triggerId: 'rechip', onTrigger: (e) => this.onReChip(e), expanded: s.rePop ? 'true' : 'false', popId: 'repop', reasonId: 'rechip-startreason',
+      waits: false, hasDot: true, dotColor: '#1f6f5c', text: 'Reviewer · re@1 · works 0:01',
+      hasStop: true, onStop: () => this.stopRe(), stopAria: 'Stop Reviewer · re@1',
+      showPop: s.rePop, popAria: 'Reviewer · re@1', popAlign: 'right',
+      popTitle: 'Reviewer · re@1', hasLine2: true, line2: s.re ? this.firstWords(s.re.request) : '', modelLine: 'Model gpt-5 · effort high', stateLine: s.re ? 'Works 0:01 · started ' + s.re.started : '', contextLine: 'Size known after the next answer.',
+      hasCompactLine: false, compactLine: '', hasFail: false, failLine: '', autoLine: 'Reviewer · re@1 compacts by itself near ' + this.threshold(this.chats.re) + '%.',
+      hasFooter: true, hasStopBtn: true, onStopBtn: () => this.stopRe(), hasGo: false, onGo: () => {}, hasSessionLink: !!s.re, sessionHref: this.sessionHref('called'), sessionAria: 'Open the session of Reviewer · re@1',
+      hasFresh: false, onFresh: () => {}, freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '', hasConfirm: false, confirmText: '', onYes: () => {}, onNo: () => {}
+    };
+  }
+  yumiChip() {
+    const s = this.state;
+    const title = 'Yumi · ops@1 · main agent of Daily';
+    return {
+      triggerId: 'stripchip', onTrigger: (e) => this.onStrip(e), expanded: s.stripOpen ? 'true' : 'false', popId: 'strippop', reasonId: 'startreason',
+      waits: false, hasDot: false, dotColor: '', text: 'Yumi',
+      hasStop: false, onStop: () => {}, stopAria: '',
+      showPop: s.stripOpen, popAria: title, popAlign: 'right',
+      popTitle: title, hasLine2: false, line2: '', modelLine: 'Model claude-opus-4-5 · effort medium', stateLine: 'Idle',
+      contextLine: s.dsize === null ? 'Size known after the next answer.' : 'Context ' + s.dsize + '% of 200k tokens',
+      hasCompactLine: !s.fresh, compactLine: 'Compacted 3 times · last at 08:52. Each message stays in this chat.', hasFail: false, failLine: '',
+      autoLine: 'Yumi compacts by itself near ' + Math.round((200000 - this.reserve) / 200000 * 100) + '%.',
+      hasFooter: true, hasStopBtn: false, onStopBtn: () => {}, hasGo: false, onGo: () => {}, hasSessionLink: false, sessionHref: '', sessionAria: '',
+      hasFresh: !s.stripConfirm, onFresh: () => this.setState({ stripConfirm: true }), freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '',
+      hasConfirm: s.stripConfirm, confirmText: 'Yumi starts a new session and no longer reads the messages above. They stay here. Your schedule and Needs you stay.' + (s.re && s.re.works ? ' Agents that work keep working. Their results post here.' : ''),
+      onYes: () => this.freshContext(), onNo: () => this.setState({ stripConfirm: false })
+    };
+  }
+  agentStrip() {
+    const works = !!(this.state.re && this.state.re.works);
+    return { chips: works ? [this.yumiChip(), this.reChip()] : [this.yumiChip()], hasMore: false, moreLabel: '', moreAria: '', moreExpanded: 'false', moreOpen: false, moreId: '', onMore: () => {}, moreRows: [] };
+  }
+  renderVals() {
+    const s = this.state;
+    const msgs = s.msgs.map((m) => {
+      const c = m.key ? this.chats[m.key] : null;
+      const link = c && (m.type === 'handoff' || m.type === 'result') ? this.linkOf(m, c) : { linkAria: '', linkText: '', linkNav: '', linkBoard: '', linkHref: '' };
+      const tone = (on) => (on ? 'on' : 'off');
+      const text = c && m.type === 'result' ? (m.end === 'stopped' ? 'Stopped · ' + m.time + '. Reviewer · re@1 gave no result. Open the session to send a new message.' : c.agent ? c.answer : c.name + ' picked up the request. ' + this.stateLine(c)) : m.text;
+      return Object.assign({}, m, {
+        domId: 'card-' + m.id, chipLabel: m.chipLabel ? 'To ' + m.chipLabel : '', hasChipLabel: !!m.chipLabel, isNotice: m.type === 'notice', isFresh: m.type === 'fresh', isAgent: !!(c && c.agent),
+        isUser: m.type === 'user', isDaily: m.type === 'daily', isHandoff: m.type === 'handoff', isResult: m.type === 'result',
+        sender: c ? 'Yumi' : '', rest: c && !c.agent ? 'result of ' + c.name : c ? 'result from ' + c.name : 'result', noModel: !!c && (!c.agent || m.end === 'stopped'),
+        text: m.type === 'result' ? '' : text,
+        handoffCard: {
+          lead: 'To', path: c ? (c.agent ? c.name + ' · new session' : c.block + ' › ' + c.name) : '', request: m.request, attached: c ? c.attached : '', notAttached: c && c.agent ? 'the Daily transcript, other sessions' : 'the Daily transcript, other blocks',
+          tone2: tone(c && c.agent ? true : !!(m.status && m.status !== 'sent')), step2Label: c && c.agent ? (m.status === 'result' || m.status === 'stopped' ? 'Worked' : 'Works 0:01') : (m.status && m.status !== 'sent' ? 'Picked up' : 'Waiting for the chat'),
+          tone3: tone(m.status === 'result' || m.status === 'stopped'), step3Label: m.status === 'result' ? 'Result · ' + m.endTime : m.status === 'stopped' ? 'Stopped · ' + m.endTime : 'No result yet',
+          hasLink: !!c && (m.type === 'result' || c.agent || (!!m.status && m.status !== 'sent')), linkHref: link.linkHref, linkNav: link.linkNav, linkBoard: link.linkBoard, linkAria: link.linkAria, linkText: link.linkText
+        },
+        resultCard: {
+          hasTitle: false, title: '', text,
+          notes: c && c.agent && m.end !== 'stopped' ? [{ text: 'Yumi reads this text only when you ask about it.' }] : [],
+          hasQ: !!(c && m.type === 'result' && c.questions), question: c && c.questions ? c.questions + (c.questions === 1 ? ' open question waits in the chat.' : ' open questions wait in the chat.') : '',
+          links: [{ isChat: true, isSession: false, isPlain: false, href: link.linkHref, nav: link.linkNav, board: link.linkBoard, aria: link.linkAria, text: link.linkText, primary: true }]
+        }
+      });
+    });
+    const hasChip = !!s.chip;
+    const groups = !hasChip && s.draft.startsWith('@') ? this.pickGroups() : null;
+    const tries = [
+      { chip: { key: 'plan', label: 'Plan · Data export' }, text: 'drop the field ip_address from the archive' },
+      { chip: { key: 'worker', label: 'Worker V3 build' }, text: 'what blocks LB2?' },
+      { chip: { key: 'site', label: 'Site refresh' }, text: 'plan the menu page' }
+    ];
+    return {
+      needsOpen: s.needsOpen, pillExpanded: s.needsOpen ? 'true' : 'false',
+      onPill: () => (s.needsOpen ? this.closeNeeds() : this.openNeeds()), onNeedsClose: () => this.closeNeeds(),
+      tries: tries.map((t) => ({ text: '@' + t.chip.label + ' ' + t.text, fill: () => this.setState({ chip: t.chip, draft: t.text }) })),
+      msgs,
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }),
+      showPicker: !!groups, picker: { groups: groups || [], empty: !!groups && groups.length === 0 },
+      hasChip, chipLabel: hasChip ? s.chip.label : '', chipRemoveAria: hasChip ? 'Remove ' + s.chip.label : '', onChipRemove: () => this.setState({ chip: null }), onKey: (e) => this.onKey(e),
+      placeholder: hasChip ? 'Write the request for ' + s.chip.label : 'Message Daily · / for commands · @ to hand off to a chat or an agent',
+      onOutside: (e) => this.onOutside(e),
+      agentStrip: this.agentStrip(),
+      sendDaily: (e) => this.sendDaily(e)
+    };
+  }
+}
+</script>
+</body>
+</html>

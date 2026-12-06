@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Evidence card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="{{ ev.aria }}" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><span style="font-weight:600">{{ ev.title }}</span><span style="font-size:12.5px">{{ ev.runner }}</span></div>
+<div style="font-size:13.5px">{{ ev.text }}</div>
+<div style="font-size:13px"><a href="{{ ev.href }}" style="color:#1f6f5c">{{ ev.linkLabel }}</a> · {{ ev.state }}</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"evidence":{"editor":null},"$preview":{"width":640,"height":127}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ev = this.props.evidence ?? {
+      aria: 'Research evidence', title: 'Passkey provider research · examine', runner: 'claude-code@1 on lan-mbp',
+      text: 'The auth provider supports passkeys on its v3 SDK only. Two repositories pin v2: api-repo and ios-app.',
+      href: '#', linkLabel: 'Read the findings', state: 'Completed'
+    };
+    return { ev };
+  }
+}
+</script>
+</body>
+</html>

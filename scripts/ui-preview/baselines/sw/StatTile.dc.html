@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Stat tile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;line-height:1.55;font-size:14.5px">
+<div style="display:inline-flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #d9ded9;border-radius:10px;padding:12px 16px;min-width:140px">
+<span style="font-size:13px;font-weight:500">{{ stat.label }}</span>
+<span style="font-size:28px;font-weight:600;line-height:1.1">{{ stat.value }}</span>
+<span style="font-size:12.5px">{{ stat.context }}</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stat":{"editor":null},"$preview":{"width":240,"height":101}}'>
+class Component extends DCLogic {
+  sample() {
+    return { label: 'Blocked', value: '1', context: 'needs a human' };
+  }
+  renderVals() {
+    return { stat: this.props.stat ?? this.sample() };
+  }
+}
+</script>
+</body>
+</html>
