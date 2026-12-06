@@ -108,6 +108,12 @@ Ruled 2026-12-05 by Ulrich: Daily, a project chat and a feature chat each hold s
 - A project with no project chat shows the Rail row "Finish setup", which opens the setup again. The setup cards live only on the page; no store holds them.
 - A feature chat starts only with `/plan` in Daily. The first setup card links to it.
 - Decided 2026-12-06 by Aelita, from the K1 to K4 passes of the preview: an act that removes its button moves the focus to its receipt. A closed form returns the focus to its Edit button, unless the focus is already elsewhere. The Edit button hides while its form is open. A schedule card says "Cancel the reminder", and its receipt reads "Canceled · `<time>`".
+- Decided 2026-12-07 by Aelita, from the earlier rulings of Ulrich: the Design System of the preview records the look of today. Its tokens live in the preview files `kd/tokens.json`, a `kd/tokens.css` generated from it, and `kd/base.css`. A component reads a token as `var(--kd-*)`.
+- Two values merge into one token only when they differ by 1px or less, or by less than 3 RGB units, and neither has 10 uses. Every other value in use becomes its own token or a named component constant. Scale tokens carry their px value in the name; color tokens carry their role.
+- The StatusIcon palette stays as ruled. The minimum text size is 12px. Uppercase labels and the NeedsRow ink bar stay.
+- No control removes its focus outline. The browser focus ring stays, and no token sets a ring color. A border on the dark harness bar reaches 3:1.
+- An input has no placeholder text; its hidden label names it.
+- The token gate refuses a color, size or space outside the tokens. It runs in report mode until the adoption steps finish, then it fails the run.
 
 ## Agent calls
 
