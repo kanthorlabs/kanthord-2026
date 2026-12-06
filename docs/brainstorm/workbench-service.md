@@ -114,6 +114,8 @@ Ruled 2026-12-05 by Ulrich: Daily, a project chat and a feature chat each hold s
 - No control removes its focus outline. The browser focus ring stays, and no token sets a ring color. A border on the dark harness bar reaches 3:1.
 - An input has no placeholder text; its hidden label names it.
 - The token gate refuses a color, size or space outside the tokens. It runs in report mode until the adoption steps finish, then it fails the run.
+- Decided 2026-12-07 by Aelita, from the Design System step 3: the atoms Button, Link, Chip and Field draw the act, link, chip and field frames of today with exact values. An atom takes one object prop. A board replaces an inline element with an atom only when an atom draws its frame exactly; bars, dots, avatars, the composer input, hidden labels, search inputs, clickable cards, rows and grid cells stay inline with token values.
+- A board that links `kd/base.css` gives each button the font of its container. The Components catalog takes this rule, so its sample buttons use the catalog font.
 
 ## Agent calls
 
