@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Capacity table</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Team capacity" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;overflow-x:auto;background:#fff;border:1px solid #d9ded9;border-radius:12px">
+<table style="border-collapse:collapse;width:100%;font-size:13px;min-width:700px">
+<thead><tr><sc-for list="{{ heads }}" as="h" hint-placeholder-count="6"><th scope="col" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;text-align:left;font-weight:500;padding:8px 12px;border-bottom:1px solid #d9ded9;background:#f6f7f5">{{ h.text }}</th></sc-for></tr></thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+<tr><td style="{{ r.cell }}"><code style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px">{{ r.instance }}</code></td><td style="{{ r.cell }}">{{ r.worker }}</td><td style="{{ r.cell }}">{{ r.by }}</td><td style="{{ r.cell }}">{{ r.where }}</td><td style="{{ r.cell }}">{{ r.tags }}</td><td style="{{ r.cell }}">{{ r.now }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"capacity":{"editor":null},"$preview":{"width":760,"height":213}}'>
+class Component extends DCLogic {
+  sample() {
+    return {
+      rows: [
+        { instance: 'coder-1', worker: 'coder@1', by: 'team server', where: 'server', tags: 'linux', now: 'Idle' },
+        { instance: 'coder-2', worker: 'coder@1', by: 'team server', where: 'server', tags: 'linux', now: 'Executing · Passkey screen on web' },
+        { instance: 'box-mac', worker: 'coder@1', by: 'Minh · guest (planned)', where: 'minh-mbp', tags: 'platform.macos, toolchain.xcode', now: 'Executing · Passkey screen on iOS' }
+      ]
+    };
+  }
+  renderVals() {
+    const c = this.props.capacity ?? this.sample();
+    const last = c.rows.length - 1;
+    return {
+      heads: ['Instance', 'Worker', 'Contributed by', 'Where', 'Tags', 'Now'].map((text) => ({ text })),
+      rows: c.rows.map((r, i) => ({ ...r, cell: 'padding:9px 12px;vertical-align:top;border-bottom:' + (i === last ? '0' : '1px solid #eef1ee') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

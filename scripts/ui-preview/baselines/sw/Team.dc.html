@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD chat · team and capacity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:290px;display:flex"><dc-import name="Rail" active="team" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<dc-import name="ChatHeader" header="{{ chatHeader }}" href="{{ backHref }}" label="{{ backLabel }}" hint-size="100%,64px"></dc-import>
+
+<div style="flex:1;padding:28px;display:flex;flex-direction:column;gap:22px;max-width:900px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;justify-content:center"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:12px;padding:4px 12px">Minh joined machine <code>minh-mbp</code> · instance <code>box-mac</code> of coder@1 under binding <code>macos-coder</code></div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · Wed 13:30 · evidence</div>
+<dc-import name="EvidenceCard" evidence="{{ evidence }}" hint-size="100%,220px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at Wed 13:30</div>
+</div>
+
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · Sat 08:05 · link update</div>
+<dc-import name="ExternalThread" thread="{{ thread }}" hint-size="100%,300px"></dc-import>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at Sat 08:05</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Ulrich</strong> · 16:04</div>
+<div>Who can take the next iOS node of Passkey sign-in?</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Jeremy</strong> · 16:04 · capacity</div>
+<div><code>box-mac</code> is the only instance with <code>platform.macos</code>. It runs "Passkey screen on iOS" now. "Passkey list on iOS" is <code>Available</code> at queue place 2 of 3. KanthorD cannot tell yet which instance picks it up. A binding of the project lists the instance.</div>
+<dc-import name="CapacityTable" capacity="{{ capacity }}" hint-size="100%,240px"></dc-import>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button type="button" onClick="{{ toggleJoin }}" style="min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff">Contribute my machine</button>
+<a href="#" style="min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #d9ded9;text-decoration:none;color:#1d2421">Pin as page</a>
+</div>
+<sc-if value="{{ showJoin }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Contribute capacity" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13.5px">
+<div style="font-weight:600">Contribute capacity in three steps</div>
+<div>1. A human adds your machine. KanthorD shows its machine configuration once. Roles are planned, so every authenticated human has the same authority today.</div>
+<div>2. On your computer, run <code>kanthord worker machine join</code>, then <code>kanthord worker join</code> for each instance.</div>
+<div>3. Run <code>kanthord serve worker</code>. Your instance pulls work only for the bindings that list it.</div>
+<div style="color:#5d6963;font-size:12.5px">The instance key and the machine key stay on your computer. Your model sign-in stays on your machine too.</div>
+</section>
+</sc-if>
+<div style="font-size:12px;color:#5d6963">From KanthorD state at 16:04</div>
+</div>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:12px 28px 20px" onSubmit="{{ noSubmit }}">
+<div style="max-width:900px;margin:0 auto;display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="ask3" style="position:absolute;left:-9999px">Message the team and KanthorD</label>
+<input id="ask3" placeholder="Message the team, or type @kanthord" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</form>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const rawFrom = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
+    const from = rawFrom && /^[A-Za-z]+\.dc\.html(#[a-z0-9-]+)?$/.test(rawFrom) ? rawFrom : 'Main.dc.html';
+    const labels = { 'SchedulePage.dc.html': 'Back to Schedule', 'DailyDay.dc.html': 'Back to Fri 4 Dec', 'MissionChat.dc.html': 'Back to Plan · Passkey sign-in', 'Plan.dc.html': 'Back to Plan · Passkey sign-in', 'PlanFresh.dc.html': 'Back to Plan · Data export', 'PlanResume.dc.html': 'Back to Plan · Data export', 'Team.dc.html': 'Back to Team · capacity', 'Invite.dc.html': 'Back to Release 2.4 sign-off' };
+    this.back = { href: from, label: labels[from.split('#')[0]] || 'Back to Daily' };
+    this.state = { join: false };
+  }
+  renderVals() {
+    return {
+      chatHeader: { crumbs: [{ text: 'Acme Platform' }, { text: 'Team · capacity', current: true }], side: 'row', parts: [{ type: 'avatar', text: 'UL', tone: 'green' }, { type: 'avatar', text: 'MI', tone: 'blue' }, { type: 'avatar', text: 'LA', tone: 'amber' }, { type: 'note', text: 'Ulrich (admin), Minh and Lan (guests)', planned: true }] },
+      backHref: this.back.href, backLabel: this.back.label,      showJoin: this.state.join,
+      evidence: {
+        aria: 'Research evidence', title: 'Passkey provider research · examine', runner: 'claude-code@1 on lan-mbp',
+        text: 'The auth provider supports passkeys on its v3 SDK only. Two repositories pin v2: api-repo and ios-app.',
+        href: '#', linkLabel: 'Read the findings', state: 'Completed'
+      },
+      thread: {
+        title: 'Slack · #release-2-4', meta: 'linked to node Passkey screen on web', person: 'Hoa', role: '(product)',
+        message: 'Show a passkey banner on the web sign-in page too.',
+        note: 'KanthorD reads this as a link update of a running node. Attempt 1 keeps revision 4. A change applies at the next attempt.',
+        links: [{ href: 'MissionChat.dc.html?from=Team.dc.html', nav: 'chat', text: 'Open the update in Passkey sign-in' }, { href: '#', nav: '', text: 'Open in Slack' }]
+      },
+      capacity: {
+        rows: [
+          { instance: 'coder-1', worker: 'coder@1', by: 'team server', where: 'server', tags: 'linux', now: 'Idle' },
+          { instance: 'coder-2', worker: 'coder@1', by: 'team server', where: 'server', tags: 'linux', now: 'Executing · Passkey screen on web' },
+          { instance: 'box-mac', worker: 'coder@1', by: 'Minh · guest (planned)', where: 'minh-mbp', tags: 'platform.macos, toolchain.xcode', now: 'Executing · Passkey screen on iOS' },
+          { instance: 'box-coder', worker: 'coder@1', by: 'Ulrich · admin (planned)', where: 'homelab', tags: 'linux, db', now: 'Not connected' },
+          { instance: 'claude-lan', worker: 'claude-code@1', by: 'Lan · guest (planned)', where: 'lan-mbp · external harness', tags: 'research', now: 'Idle' },
+          { instance: 'reviewer-1', worker: 'reviewer@1', by: 'team server', where: 'server', tags: 'none', now: 'Idle' }
+        ]
+      },
+      toggleJoin: () => this.setState({ join: !this.state.join }),
+      noSubmit: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

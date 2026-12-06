@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Schedule item" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-if value="{{ s.showBody }}" hint-placeholder-val="{{ true }}"><div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600">{{ s.title }}</div>
+<sc-for list="{{ s.lines }}" as="l" hint-placeholder-count="3"><div style="font-size:13.5px;overflow-wrap:anywhere">{{ l.text }}</div></sc-for>
+<sc-if value="{{ s.hasReceipt }}" hint-placeholder-val="{{ false }}"><div id="{{ s.receiptId }}" tabindex="-1" role="status" style="font-size:13px;color:#1f6f5c;font-weight:500;outline:none">{{ s.receipt }}</div></sc-if>
+</div></sc-if>
+<sc-if value="{{ s.hasForm }}" hint-placeholder-val="{{ false }}"><div id="{{ s.formId }}" style="width:100%;min-width:0"><dc-import name="ScheduleEditForm" form="{{ s.form }}" uid="{{ formUid }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ s.hasButtons }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ buttons }}" as="b" hint-placeholder-count="2">
+<sc-if value="{{ b.isPlain }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" style="{{ b.style }}">{{ b.label }}</button></sc-if>
+<sc-if value="{{ b.isToggle }}" hint-placeholder-val="{{ false }}"><button type="button" id="{{ b.id }}" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" aria-controls="{{ s.formId }}" aria-expanded="{{ b.expanded }}" style="{{ b.style }}">{{ b.label }}</button></sc-if>
+</sc-for>
+</div>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"card":{"editor":null},"uid":{"editor":"text"},"$preview":{"width":640,"height":475}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { editing: false, cancelled: false };
+  }
+  sample(uid) {
+    const st = this.state;
+    return {
+      showBody: true, title: 'Scheduled by Yumi', lines: [{ text: 'Reminder · Mon 7 Dec 09:00' }, { text: '“Check the empty-list fix of Issue 117”' }, { text: 'Chat Daily' }],
+      hasReceipt: st.cancelled, receiptId: uid + '-receipt', receipt: 'Cancelled · 16:09',
+      hasForm: st.editing, form: null, formId: uid + '-form-panel',
+      hasButtons: !st.cancelled,
+      buttons: [
+        { isPlain: false, isToggle: true, id: uid + '-edit', aria: 'Edit', expanded: st.editing ? 'true' : 'false', fn: () => this.setState({ editing: !st.editing }), label: 'Edit' },
+        { isPlain: true, isToggle: false, id: '', aria: 'Cancel', expanded: 'false', fn: () => this.setState({ cancelled: true, editing: false }), label: 'Cancel' }
+      ]
+    };
+  }
+  renderVals() {
+    const uid = this.props.uid ?? 'sample-schedule';
+    const none = { showBody: true, title: '', lines: [], hasReceipt: false, receiptId: '', receipt: '', hasForm: false, form: null, formId: '', hasButtons: false, buttons: [] };
+    const s = { ...none, ...(this.props.card ?? this.sample(uid)) };
+    const style = 'min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none';
+    return { s, formUid: uid + '-form', buttons: s.buttons.map((b) => ({ ...b, style })) };
+  }
+}
+</script>
+</body>
+</html>

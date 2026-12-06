@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent components catalog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height:100vh;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14px;line-height:1.5">
+<div style="max-width:1440px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#1d2421">{{ eyebrow }}</div>
+<h1 style="margin:0;font-size:30px;font-weight:600">{{ heading }}</h1>
+<p style="margin:0;max-width:78ch">{{ intro }}</p>
+</div>
+
+<sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+<section style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-size:24px;font-weight:600">{{ s.heading }}</h1>
+<p style="margin:0;max-width:78ch">{{ s.intro }}</p>
+</div>
+<sc-for list="{{ s.items }}" as="c" hint-placeholder-count="9">
+<article style="display:grid;grid-template-columns:minmax(0,760px) minmax(0,1fr);gap:24px;align-items:start;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:16px">
+<div style="min-width:0;display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{ c.is.ScheduleEditForm }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ScheduleEditForm" uid="{{ c.uid }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.StatusGroup }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="StatusGroup" sample="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,720px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.StatusBlock }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="StatusBlock" sample="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,480px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.NeedsRow }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="NeedsRow" sample="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,360px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ProgressCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ProgressCard" hint-size="100%,300px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.Receipt }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="Receipt" hint-size="100%,120px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.SenderLine }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="SenderLine" sample="{{ c.senderSample }}" hint-size="100%,80px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.StateFooter }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="StateFooter" hint-size="100%,80px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.StatTile }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="StatTile" hint-size="100%,120px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.PageLink }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="PageLink" hint-size="100%,100px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.EvidenceCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="EvidenceCard" hint-size="100%,220px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.HandoffCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="HandoffCard" target="{{ c.variant }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ResultCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ResultCard" sample="{{ c.variant }}" hint-size="100%,260px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ApprovalCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ApprovalCard" variant="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,340px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ScheduleCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ScheduleCard" uid="{{ c.uid }}" hint-size="100%,360px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.HandoffPicker }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="HandoffPicker" sample="{{ c.variant }}" hint-size="100%,300px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.AgentStrip }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="AgentStrip" sample="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,120px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.AgentChip }}" hint-placeholder-val="{{ false }}"><div style="min-width:0;min-height:400px"><dc-import name="AgentChip" sample="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.DaySummary }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="DaySummary" hint-size="100%,240px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.DiaryEntry }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="DiaryEntry" hint-size="100%,140px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ItemCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ItemCard" kind="{{ c.variant }}" sample="{{ c.itemSample }}" hint-size="100%,300px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ChatHeader }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ChatHeader" hint-size="100%,80px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.QuestionCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="QuestionCard" mode="{{ c.variant }}" hint-size="100%,120px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.PlanDraft }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="PlanDraft" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ApplyCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ApplyCard" stage="{{ c.variant }}" uid="{{ c.uid }}" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ResourceRequest }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ResourceRequest" hint-size="100%,220px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.SessionSummary }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="SessionSummary" hint-size="100%,300px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ResumeBrief }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ResumeBrief" hint-size="100%,420px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ResourcePanel }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ResourcePanel" hint-size="100%,640px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.CapacityTable }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="CapacityTable" hint-size="100%,240px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.ExternalThread }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="ExternalThread" hint-size="100%,300px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.InviteCard }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="InviteCard" hint-size="100%,320px"></dc-import></div></sc-if>
+<sc-if value="{{ c.is.MemberList }}" hint-placeholder-val="{{ false }}"><div style="min-width:0"><dc-import name="MemberList" hint-size="100%,280px"></dc-import></div></sc-if>
+</div>
+<div style="min-width:0;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<h2 style="margin:0;font-size:16px;font-weight:600">{{ c.name }}</h2>
+<span style="{{ c.badgeStyle }}">{{ c.status }}</span>
+</div>
+<div style="font-size:13.5px">{{ c.purpose }}</div>
+<div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;font-size:12.5px">
+<span style="font-weight:600">Reads</span><span>{{ c.reads }}</span>
+<span style="font-weight:600">Acts</span><span>{{ c.acts }}</span>
+<span style="font-weight:600">Posted by</span><span>{{ c.by }}</span>
+<span style="font-weight:600">Used in</span><span>{{ c.used }}</span>
+</div>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{ s.hasPages }}" hint-placeholder-val="{{ false }}">
+<section style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:16px;font-weight:600">When an answer becomes a page</h2>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:13.5px">
+<div><strong>Query.</strong> Each chat answer reads the live project. Nothing is stored except the chat.</div>
+<div><strong>Pin.</strong> A human asks to pin, or the same question repeats on a schedule. KanthorD saves the component set as a page.</div>
+<div><strong>Rebuild.</strong> A page rebuilds on its schedule and at each node end. The page states its build time and its source chat.</div>
+</div>
+</section>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"enum","options":["all","shared","daily","planning","team"],"default":"all"},"$preview":{"width":1497,"height":12166}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const built = 'font-family:IBM Plex Mono,monospace;font-size:11px;padding:2px 8px;border-radius:10px;background:#e2efe9;color:#164f42';
+    const planned = 'font-family:IBM Plex Mono,monospace;font-size:11px;padding:2px 8px;border-radius:10px;background:#f6ead9;color:#7a470c';
+    const list = [
+      ['Stat', 'built data', 'One number with a label and a short context line. Groups of 2 to 4 form a row.', 'node states of a project, execution counts, model cost', 'none', 'Worker brief, any answer'],
+      ['Progress', 'built data', 'The phase of one execution and its budget use.', 'execution record, trace spans agent.session and agent.turn', 'open the trace', 'Worker'],
+      ['Action', 'built data', 'One external step that a human does outside KanthorD.', 'request evidence of External.Requested', 'link to the platform', 'Worker'],
+      ['Escalation', 'planned', 'A blocked node with its findings, a recommendation and the human acts that end the block. It shows in the feature chat and in Needs you at once. A decision in either place closes it in both, with the same receipt.', 'block condition, assessment, findings', 'unblock, override, discard, pause, finding decide', 'Escalation'],
+      ['Question', 'planned', 'One question with free text or 2 to 4 choices. The answer goes back to the agent.', 'the chat of the plan', 'reply in chat', 'Jeremy'],
+      ['Plan draft', 'planned', 'Nodes and tasks as plan files. A row opens its plan file.', 'plan files of a draft import set', 'ask for changes, export', 'Jeremy'],
+      ['Apply card', 'built data', 'The counts of an apply, each retirement by name, the reason and the problems. Apply is off when a change names a node outside the feature.', 'the project export, the feature draft, the preview of the apply', 'apply, preview again', 'Jeremy'],
+      ['Receipt', 'built data', 'The result of one human act and its time.', 'the answer of the human act', 'none', 'any agent after a human act'],
+      ['Page link', 'built data', 'A link to a pre-built page with its build time.', 'the page index', 'open the page', 'any agent'],
+      ['Agent chip', 'planned', 'One chip per session of the Daily thread in the header strip. The Yumi chip comes first. Then each invoked session that works, waits for you or compacts, oldest first. At most 3 invoked chips, then +n. Each invoked chip with an active run carries a stop button: works, waits for you or compacts.', 'the sessions of the Daily thread, the run of each session', 'open the popover, stop one session', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Agent popover', 'planned', 'One popover per chip. It names the agent, the model, the state, the context size and the point of the automatic compaction. The Yumi popover adds a fresh context. Until its first answer ends, it shows “Size known after the next answer.”', 'the session, its model, its context size', 'stop, open the session, go to the approval, start a fresh context (Yumi only)', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Handoff to an agent', 'planned', 'Daily sends one request to a new session of an agent. The card shows the request and what Daily attached. What was sent expands to the exact message and each attachment. A handoff that Yumi asks for shows From Yumi and Yumi attached. Three steps follow: sent, works, result.', 'the new session, the handoff envelope', 'stop, go to the approval, open the session', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Agent result card', 'planned', 'The end of one invoked session. A completed card holds the answer text. A stopped, failed or not started card names the cause. Yumi reads the answer text only when the human asks about it.', 'the last answer of the session, its end state', 'open the session, open the agent page', 'the invoked agent'],
+      ['Agent approval card', 'planned', 'An act of an agent outside the schedule grant waits for a human. The first line names the asker. The sender is the agent of the chat. The card names the exact act. A decision joins the thread with its receipt at the time of the decision.', 'the pending approval of one session', 'approve, reject; a reject reaches the agent as a blocked call', 'the agent of the chat'],
+      ['Agent schedule card', 'planned', 'An agent with the schedule grant creates one schedule item. The card posts at once. No approval waits. The first line names the agent. Only Yumi and Jeremy hold the schedule grant. Engineer · swe@1 and Reviewer · re@1 hold no schedule tool.', 'the schedule item and its chat', 'edit, cancel', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Schedule item form', 'planned', 'Edit opens this form in place of the card or the row. The fields are What or Status of, and When. The preview shows the next run, or the next 3 runs and the UTC pattern of a repeat. Save shows Changed and the time. Esc closes it with no change.', 'the schedule item', 'save, stop editing', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Fired schedule item', 'planned', 'A Reminder at its due time, or an act that did not run. It posts no message. It becomes a row in Needs you with its acts. Schedule lists it as one line “due · in Needs you”. A decision closes it in each place.', 'the open schedule item', 'done, snooze, edit; run now and cancel for a missed act', 'none, no message'],
+      ['Needs you approval row', 'planned', 'The pending approval of a session of the Daily thread, in the section Holds work. A decision on the row or on the card closes both with the same receipt.', 'the pending approval of one session', 'approve, reject', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Sender rule', 'planned', 'Every message comes from an agent: Yumi in Daily, Jeremy in a project or feature chat, the called agent on its session page. A card built from KanthorD state carries the footer "From KanthorD state at <time>". A status group carries no footer: its sender line holds the time. An approval card names the asking agent in its first line, and its sender is the agent of the chat.', 'the author of each message', 'none', 'Yumi, Jeremy, the called agent'],
+      ['Empty agent picker row', 'planned', 'The row of the Agents group when no agent is enabled.', 'the enabled agents of the catalog', 'open the agents page', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Capacity', 'built data', 'The worker instances that teammates contribute, with the owner, the machine, the tags and the current work.', 'instance records, registrations, connection, work pulls', 'contribute a machine, pin as page', 'any agent'],
+      ['External thread', 'built data', 'A Slack, Jira or GitHub thread that a node links. Stakeholders talk there, and KanthorD reads it as link updates.', 'external link, link update, linked human identity', 'reply on the platform, open the update', 'Worker, Escalation'],
+      ['Evidence', 'built data', 'The result of an examine node: research findings, a regression run or a sign-off.', 'evidence of an execution, assessment', 'read the findings', 'Worker'],
+      ['Invite', 'planned', 'The admin invites a person with a role and a scope. The link works once. Roles are planned.', 'membership: human identity, role, scope', 'create invite, end membership', 'any agent, on an admin request'],
+      ['Members', 'planned', 'Each person of the project with role and scope. Team mode changes a role here. Roles are planned.', 'memberships of the project', 'change role, end membership', 'any agent, admin only'],
+      ['Handoff', 'planned', 'Daily sends work to one chat: the request, the context that Daily picks, and the state sent, picked up, result.', 'chat sessions, handoff envelope', 'send, cancel, open the chat', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Chat breadcrumb', 'planned', 'The header of each chat page and each agent session page. A chat page shows <block> › <chat>. An agent session page shows its holder chain; a chat agent is no crumb. One back link returns to the page that opened it.', 'the chat record, the call chain, the origin of the link', 'go back to the origin', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Resource panel', 'planned', 'The resources of one chat, grouped by where they go: node bindings, node links, or context only. It shows how much the agent read and its context use.', 'project bindings, external objects, chat session', 'add, remove', 'Jeremy'],
+      ['Resource request', 'planned', 'The agent asks for a resource that the chat does not hold yet. It names the reason and the kind. A new binding is added on the project page.', 'the draft, project bindings', 'add resource', 'Jeremy'],
+      ['Session summary', 'planned', 'Goal, decisions and open waits of a chat. After a compact it replaces the transcript in the agent context. The UI keeps each message.', 'chat session', 'none', 'Jeremy'],
+      ['Resume brief', 'planned', 'On return, each resource change since the last visit with its effect on the draft. The human decides each one.', 'resource deltas, the draft', 'apply to draft, keep', 'Jeremy'],
+      ['Needs you', 'planned', 'Every item that waits for the human, read from the engine and the schedule at render time. Two sections: Holds work, then Holds nothing. Quick items first, then oldest. One item opens at a time. One filter: project. In the latest status group of the default scope of the chat, Needs you is the live list: rows and count follow the store. Each other Needs you component shows its card-time rows with the live state of each row. Each row acts while its item is open. An item that also shows in a feature chat closes in both places on one decision. A due Reminder is a row with Done, Snooze and Edit, and Edit opens the form in the row. At most 10 rows, then Show all.', 'blocked and paused nodes, External.Requested with landing human, proposals, findings, inbox mentions, chat questions (planned), open schedule items', 'unblock, override, discard, resume, follow-up decide, proposal decide, finding decide, inbox item done, answer, schedule done, schedule snooze, schedule edit', 'Yumi, feature chat'],
+      ['Status group', 'planned', 'One card per status: a title with counts, then one block per component. Each block heading holds a button that expands or collapses it.', 'the reads of its components', 'a new /status posts a new group', 'Yumi in Daily, Jeremy in a project or feature chat'],
+      ['Schedule', 'planned', 'The first component of the daily status. It is the Today card. The title holds the count of the items that it lists. An open item shows as one line “in Needs you”, a due Reminder as “due · in Needs you”, and a fired Status as “posted below”.', 'the schedule items of the human', 'open the Schedule page', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Nodes', 'planned', 'The state of a feature or a project of any size: one bar of state counts and one cell per node. The title holds the node count. The chat lists exceptions only. The cell grid is one image with one label.', 'node list of a project, executions', 'open the feature chat', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Node', 'planned', 'One node: state, attempt, queue place, instance, what waits on it, why it waits, and its Needs you row. The title holds the node name.', 'node, edges, queue, executions', 'the acts of its Needs you row', 'Yumi in Daily, Jeremy in a project or feature chat; footer From KanthorD state at <time>'],
+      ['Diary entry', 'planned', 'The summary of one closed day of Daily. A click opens the full chat of that day.', 'chat session of Daily, day summary', 'open the day, search', 'Daily'],
+      ['Day summary', 'planned', 'What happened, the decisions, and what carries to the next day. Yumi writes it at 23:59 from KanthorD state.', 'chat session of Daily', 'none', 'Daily'],
+      ['Approval card', 'planned', 'A plain-text act in a chat waits for a human. It names the act in words, the node, the feature, the state, the reason and the consequence. A node change shows its diff.', 'node content, attempt', 'approve, reject; a reject reaches the agent as a blocked call', 'Yumi, Jeremy'],
+      ['Inbox item', 'built data', 'A thread that waits for the human: a mention or a follow-up proposal.', 'inbox item, link update, follow-up proposal', 'inbox done, follow-up decide', 'Worker brief']
+    ];
+    const scope = this.props.scope ?? 'all';
+    const home = {
+      'Stat': ['team', 'No view uses it yet'], 'Action': ['shared', 'Daily, job chats'], 'Escalation': ['shared', 'Feature chat, Daily, Invite'], 'Receipt': ['shared', 'Daily, Plan, Invite'], 'Evidence': ['shared', 'Team, job chats'],
+      'Progress': ['shared', 'No view uses it yet'], 'Schedule item form': ['daily', 'Daily, Slash schedule, Schedule page, Daily agents'], 'Fired schedule item': ['daily', 'Daily, Daily day, Slash schedule, Schedule page'], 'Needs you': ['daily', 'Daily, Daily day, Feature chat'], 'Status group': ['daily', 'Daily, Daily day, Slash status, Feature chat'], 'Schedule': ['daily', 'Daily, Slash status'], 'Nodes': ['daily', 'Daily, Daily day, Slash status, Feature chat'], 'Node': ['daily', 'Slash status'], 'Diary entry': ['daily', 'Daily, Daily day'], 'Day summary': ['daily', 'Daily day'], 'Page link': ['daily', 'No view uses it yet'], 'Handoff': ['daily', 'Daily handoff, Planning fresh'], 'Agent chip': ['daily', 'Daily, Daily handoff, Slash status, Slash plan, Slash schedule'], 'Agent popover': ['daily', 'Daily, Daily handoff, Slash status, Slash plan, Slash schedule, Agent session'], 'Handoff to an agent': ['daily', 'Daily, Daily handoff'], 'Agent result card': ['daily', 'Daily, Daily handoff, Agent session'], 'Agent approval card': ['daily', 'Daily'], 'Agent schedule card': ['daily', 'Daily, Slash schedule'], 'Needs you approval row': ['daily', 'Daily'], 'Sender rule': ['daily', 'Daily, Daily handoff, Daily day'], 'Empty agent picker row': ['daily', 'Daily, Daily handoff'], 'Chat breadcrumb': ['shared', 'Feature chat, Plan, Planning fresh, Planning resume, Team, Invite, Agent session'], 'Inbox item': ['daily', 'Daily'],
+      'Approval card': ['planning', 'Feature chat, Daily'], 'Question': ['planning', 'Plan, Planning fresh'], 'Plan draft': ['planning', 'Plan, Planning fresh, Planning resume'], 'Apply card': ['planning', 'Plan, Planning fresh, Planning resume'], 'Resource panel': ['planning', 'Planning fresh, Planning resume'], 'Resource request': ['planning', 'Planning fresh'], 'Session summary': ['planning', 'Planning resume'], 'Resume brief': ['planning', 'Planning resume'],
+      'Capacity': ['team', 'Team'], 'External thread': ['team', 'Team'], 'Invite': ['team', 'Invite'], 'Members': ['team', 'Invite']
+    };
+    const groups = {
+      shared: ['Shared building blocks', 'Components that more than one group uses. An agent answers in text plus zero or more components. Each component reads one engine record. Each button sends one human act.'],
+      daily: ['Daily group', 'Components that only Daily and its pre-built pages use. A pre-built page is a fixed set of components.'],
+      planning: ['Feature chats group', 'Components that only feature chats use, in the plan phase and the execute phase.'],
+      team: ['Team and people group', 'Components that only the team and invite chats use.']
+    };
+    const header = {
+      all: ['All groups', 'Shared components', 'Each entry shows the live component, its purpose, what it reads, what it acts on, who posts it and where it is used.'],
+      shared: ['Shared', 'Shared components', 'Components that more than one group uses.'],
+      daily: ['Daily', 'Shared components', 'Components that only Daily and its pre-built pages use.'],
+      planning: ['Feature chats', 'Shared components', 'Components that only feature chats use.'],
+      team: ['Team and people', 'Shared components', 'Components that only the team and invite chats use.']
+    }[scope];
+    const slots = ['ScheduleEditForm', 'StatusGroup', 'StatusBlock', 'NeedsRow', 'ProgressCard', 'Receipt', 'SenderLine', 'StateFooter', 'StatTile', 'PageLink', 'EvidenceCard', 'HandoffCard', 'ResultCard', 'ApprovalCard', 'ScheduleCard', 'HandoffPicker', 'AgentStrip', 'AgentChip', 'DaySummary', 'DiaryEntry', 'ItemCard', 'ChatHeader', 'QuestionCard', 'PlanDraft', 'ApplyCard', 'ResourceRequest', 'SessionSummary', 'ResumeBrief', 'ResourcePanel', 'CapacityTable', 'ExternalThread', 'InviteCard', 'MemberList'];
+    const wired = {
+      'Status group': { components: ['StatusGroup'], variant: 'daily' },
+      'Schedule': { components: ['StatusBlock'], variant: 'sched' },
+      'Needs you': { components: ['StatusBlock'], variant: 'needs' },
+      'Nodes': { components: ['StatusBlock'], variant: 'states' },
+      'Node': { components: ['StatusBlock'], variant: 'node' },
+      'Schedule item form': { components: ['ScheduleEditForm'] },
+      'Fired schedule item': { components: ['NeedsRow'], variant: 'reminder' },
+      'Needs you approval row': { components: ['NeedsRow'], variant: 'approval' },
+      'Inbox item': { components: ['NeedsRow'], variant: 'inbox' },
+      'Progress': { components: ['ProgressCard'] },
+      'Receipt': { components: ['Receipt'] },
+      'Sender rule': { components: ['SenderLine', 'StateFooter'], senderSample: 'default' },
+      'Stat': { components: ['StatTile'] },
+      'Page link': { components: ['PageLink'] },
+      'Evidence': { components: ['EvidenceCard'] },
+      'Handoff': { components: ['HandoffCard'], variant: 'chat' },
+      'Handoff to an agent': { components: ['HandoffCard'], variant: 'agent' },
+      'Agent result card': { components: ['ResultCard'], variant: 'completed' },
+      'Agent approval card': { components: ['ApprovalCard'], variant: 'agent' },
+      'Approval card': { components: ['ApprovalCard'], variant: 'node' },
+      'Agent schedule card': { components: ['ScheduleCard'] },
+      'Empty agent picker row': { components: ['HandoffPicker'], variant: 'empty' },
+      'Agent chip': { components: ['AgentStrip'], variant: 'multi' },
+      'Agent popover': { components: ['AgentChip'], variant: 'open' },
+      'Day summary': { components: ['DaySummary'] },
+      'Diary entry': { components: ['DiaryEntry'] },
+      'Action': { components: ['ItemCard'], variant: 'merge' },
+      'Escalation': { components: ['ItemCard'], variant: 'blocked' },
+      'Chat breadcrumb': { components: ['ChatHeader'] },
+      'Question': { components: ['QuestionCard'], variant: 'choices' },
+      'Plan draft': { components: ['PlanDraft'] },
+      'Apply card': { components: ['ApplyCard'], variant: 'preview' },
+      'Resource request': { components: ['ResourceRequest'] },
+      'Session summary': { components: ['SessionSummary'] },
+      'Resume brief': { components: ['ResumeBrief'] },
+      'Resource panel': { components: ['ResourcePanel'] },
+      'Capacity': { components: ['CapacityTable'] },
+      'External thread': { components: ['ExternalThread'] },
+      'Invite': { components: ['InviteCard'] },
+      'Members': { components: ['MemberList'] }
+    };
+    const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const make = (r) => {
+      const w = wired[r[0]];
+      return {
+        name: r[0], status: r[1], badgeStyle: r[1] === 'planned' ? planned : built, purpose: r[2], reads: r[3], acts: r[4], by: r[5], used: home[r[0]][1],
+        is: Object.fromEntries(slots.map((k) => [k, !!w && w.components.includes(k)])),
+        variant: w && w.variant ? w.variant : '', senderSample: w && w.senderSample ? w.senderSample : '', itemSample: w && w.itemSample ? w.itemSample : '', uid: slug(r[0]), live: !!w
+      };
+    };
+    const scopes = scope === 'all' ? ['shared', 'daily', 'planning', 'team'] : [scope];
+    const sections = scopes.map((g) => ({ heading: groups[g][0], intro: groups[g][1], items: list.filter((r) => home[r[0]][0] === g).map(make), hasPages: g === 'daily' }));
+    const items = sections.flatMap((x) => x.items);
+    return { items, sections, eyebrow: header[0], heading: header[1], intro: header[2] };
+  }
+}
+</script>
+</body>
+</html>

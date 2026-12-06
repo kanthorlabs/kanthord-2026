@@ -1,0 +1,42 @@
+# Live shared contracts (Aelita, 2026-12-06) — pass these when a board uses the component
+
+- SenderLine {agent,time,dt,rest,tag}; StateFooter {at,dt}.
+- Receipt {head,time,dt,domId}; a time inside the head: headTime/headDt/headTail (renders only with time).
+- ApprovalCard, ItemCard: receipt object plus receiptId; ItemCard `status` not `kind`, `metaStatus`; act order Reject then Approve; Cancel then the confirm label.
+- ScheduleCard: "Cancel the reminder"; receipt object plus receiptId; "Canceled · <time>".
+- NeedsRow: `status` (StatusIcon data) not `badge`; `planned: true`; `sinceTime`/`sinceDt`; `titleTime`/`titleDt`; `expanded` (no rowStyle); acts with `primary` (no style/linkStyle strings); `editReason` optional (the reason Edit renders only when it is passed); `waitRest` line renders only with a wait; `waitText`/`waitTime`/`waitDt`/`waitTail` (waitTs default 'obj'); facts {text,time,dt,tail,ts}; receipt object plus receiptId.
+- StatusBlock: schedule rows {leadTime, leadDt, text, status, time, dt}; `grid` (NodeGrid data, one object per node with every key: name, state, intent, attempt, feature, deps, repos, open) instead of `cells`/`gridLabel`; legend and bar from the palette; no style strings.
+- StatusGroup {title, time, dt}: a node scope title has no time.
+- AgentChip: `text` (name only), `status`, `time`, `dt`, `aria`; popover `stateStatus` plus `stateParts: [{text,time,dt,ts}]`; compaction `compactText`/`compactTime`/`compactDt`. Durations PT1M40S; clocks 2026-12-05T16:08+07:00.
+- HandoffCard: `step2Status`/`step3Status` + `stepNTime`/`stepNDt`/`stepNSep`; received header `stepsLead` + `stepsStatus`; line with no time.
+- StatusIcon words now include "Worked" (Completed) and "Waiting for the chat" (Pending).
+- Every StatusIcon import inside a text span sits in `<span style="display:inline-flex;vertical-align:middle">` (the runtime renders the import host as a block). lens/icon_inline.js lists the hits.
+- Focus: an act that removes its button moves focus to its receipt; a closed form returns focus to its Edit button; after Stop, Start fresh or Cancel in a chip popover, focus the chip trigger; after "Start a fresh context", focus Cancel.
+- ChatHeader: note part `{text,time,dt,ts,tail}` (pass ts:'since' for a since time); part `{type:'status',status}`.
+- ResumeBrief: `titleParts`, `kindParts`, `whatParts`, each `[{text,time,dt,ts,tail}]` (ts default 'obj'; a title time passes ts:'since').
+- ResourcePanel: `footer:{at,dt}` renders a StateFooter; a text footer moves into `notes` when a board passes the state footer.
+- ApplyCard: `applied[].receipt:{head,time,dt,domId}`; pass the receipt last.
+- EvidenceCard: `recorded` plus `recordedDt` render `<time data-ts="obj">`.
+- CapacityTable: `nowStatus` (StatusIcon data); `now` is legacy.
+- StatusBlock (SB2, not live yet): isPast comp note takes `noteTime`/`noteDt`/`noteTail` (optional `noteTs`, default 'obj'); `chevronStyle` optional, derived from `open` (boards drop it in their next pass).
+- Chip trigger status (C11a, C11b): works -> `{ state:'works', word:'works', labeled:true, size:12 }` lower case with duration; waits -> `{ state:'waits', word:'waits for you', size:12 }` no label. Capitalized labeled words only in `stateStatus`.
+- ItemCard metaStatus is a NOT place: no `labeled`; detail without a leading "· ".
+- ItemCard (C6, live): `waitReceipt {head,time,dt,domId}` (with `waiting`; `waitText` stays the plain line); `acts[].id` becomes the button DOM id.
+- ApplyCard (C6, live): `withdraw.doneReceipt {head,time,dt,domId}` wins over `doneText`.
+- ChatHeader (C6, live): button part `harness: true` renders `data-harness` and the dashed harness style.
+- ScheduleCard (C8, live): a line takes `times: [{time,dt}]` (PLAN) plus `tail`.
+- ScheduleEditForm (C8, live): `facts[]` and `preview[]` parts `{text,time,dt,ts,tail,times:[{time,dt,ts}]}` (ts default 'plan').
+- DiaryEntry (C8, live): `href`, `current` ('page'|'false'), `dateHead`, `date`, `dt`, `tag`, `summary`, `status` (StatusIcon data), `metaHead`/`metaTime`/`metaDt`/`metaTs` (default 'plan')/`metaTail`; styles inside the component.
+- NeedsRow (K9, live): deleted `badge`, `rowStyle`, string `since`, act `style`/`linkStyle`, string `receipt`; `status` and `receipt` object (or '') required; optional `waitRest` line; reason Edit renders only with `editReason`.
+- StatusBlock (K9, live): deleted `chevronStyle`, view `style`, repo part `style`, string past-row `receipt` (now `{head,time?,dt?}`); `cells`/`gridLabel` and `noGrid` go in the K9 fix pass; node card reason Edit deleted (S3). DailyDay passes `noteTime`/`noteDt`/`noteTail`.
+- ResultCard (C7, live): `status` (StatusIcon data, labeled, size 12) row before the text; title word only; no time field (the post time is on the SenderLine). Mapping: Stopped -> stopped, Failed -> failed, Result -> Completed word Result, Refused -> notstarted word Refused, Not started -> notstarted.
+- AgentChip (C7, live; also `failTail`): `failText`/`failTime`/`failDt` (OBJ); `cancelId` on the confirm Cancel.
+- AgentStrip (C7, live; "·" before the icon): `moreRows[]` `{text,status,time,dt}`.
+- StatusIcon (C7, live): an unknown state throws 'Unknown StatusIcon state "<x>"'.
+- NeedsRow (M2, not live yet): reason Edit button and `editReason` deleted (no reader); act `labelHead`/`labelTime`/`labelDt`/`labelTs` (default plan) render a `<time>` inside the button, with `aria-label` the full label text. StatusBlock `nEditReason` deleted too (S3).
+- T1 cleanup (Aelita ruling 2026-12-07, plan S/review/t1-plan.md): delete each DEAD legacy path in t1-plan.md 1.1 and 1.3 (Receipt noTime/receipt.text/hasTime option; SenderLine sender.kind/hasTime; string receipt in ApprovalCard, ItemCard, ScheduleCard; CapacityTable now; AgentChip failLine; DaySummary string form; DiaryEntry meta/style/tagStyle; ResourcePanel string notes; ResultCard title; HandoffCard plain labels; ApplyCard doneText). AgentChip stateLine and compactLine go: SlashSchedule and SlashStatus pass stateStatus and compactText/compactTime/compactDt. `badge` stays (ResourcePanel OUT badges). ResumeBrief strings and the ResourcePanel text footer stay. Past-row receipt is an object `{head,time,dt}` only.
+- Color (Aelita ruling): #2d5878 is never a text or glyph color; text is #1d2421. #2d5878 stays as a StatusIcon state color and as a non-text fill (meter, identity dot). The dashed #9fb3c4 harness border stays.
+- Gate A0-A5 rulings: A1 skips the auto-exempt groups of 6.1. A `role="group"` where each button has `aria-expanded` is auto-exempt (disclosure grid). A0 counts a group as harness when the group or each act carries `data-harness`. The A4 external marker is `target="_blank"` or an `http` href. An inline text sibling is an element sibling with non-empty text and no act.
+- Gate A4 ruling (Aelita, W7): a link whose text names one entity (a member, a node) inside a table cell or a list row is a reference link, not a stand-alone act; A4 treats it as inline. The gate turns on (exit 1 on an A-failure) after the live A-failures are fixed.
+- Receipt {head,time,dt,domId} (W1 review S1, Aelita ruling 2026-12-07): time and dt are required. Past-row receipt is `{head,time,dt}`. A null receipt is out of contract.
+- Action-align gate (Aelita, W7): the gate is on in lens/checks.js (a failure of A0 to A5, a probe or a floor fails the run) and the floors in lens/a_gate.js are at 100% of the first clean run on S/pub-frozen/.

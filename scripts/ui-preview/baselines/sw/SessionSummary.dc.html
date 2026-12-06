@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Session summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Session summary" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<div style="padding:10px 16px;border-bottom:1px solid #d9ded9;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px"><span style="font-weight:600">{{ s.title }}</span><span>{{ s.tag }}</span></div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px;font-size:13.5px">
+<div><strong>Goal.</strong> {{ s.goal }}</div>
+<div><strong>Decisions.</strong></div>
+<sc-for list="{{ s.decisions }}" as="d" hint-placeholder-count="4">
+<div style="display:flex;gap:8px"><code style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px">{{ d.id }}</code><span>{{ d.text }}</span></div>
+</sc-for>
+<div><strong>Waits on.</strong> {{ s.waits }}</div>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"summary":{"editor":null},"$preview":{"width":640,"height":264}}'>
+class Component extends DCLogic {
+  sample() {
+    return {
+      title: 'Where we stopped · Tue 1 Dec', tag: 'session summary · pinned',
+      goal: 'A user exports personal data from Settings on web and iOS, as ACME-431 states.',
+      decisions: [
+        { id: 'D1', text: 'Export jobs run in data-jobs, not in api-repo.' },
+        { id: 'D2', text: 'The archive holds JSON and CSV.' },
+        { id: 'D3', text: 'Download screens on web and on iOS. Android is out.' },
+        { id: 'D4', text: 'Data map v2 is the field list until legal answers.' }
+      ],
+      waits: 'LEGAL-88: which fields leave the archive.'
+    };
+  }
+  renderVals() {
+    return { s: this.props.summary ?? this.sample() };
+  }
+}
+</script>
+</body>
+</html>

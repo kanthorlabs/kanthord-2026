@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Resource request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Resource request" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #e3c9a4;border-radius:12px;overflow:hidden">
+<div style="padding:8px 16px;border-bottom:1px solid #eadbc4;background:#fbf6ee;font-size:12.5px;color:#7a470c;font-weight:500">{{ q.head }}</div>
+<sc-for list="{{ q.rows }}" as="r" hint-placeholder-count="2">
+<div style="padding:10px 16px;border-bottom:1px solid #f1ebe2;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13.5px">
+<span style="display:flex;flex-direction:column"><span style="font-weight:500">{{ r.name }}</span><span style="font-size:12.5px">{{ r.why }}</span></span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px">{{ r.kind }}</span>
+</div>
+</sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"request":{"editor":null},"$preview":{"width":640,"height":161}}'>
+class Component extends DCLogic {
+  sample() {
+    return {
+      head: 'Resource request · Jeremy reads nothing new until you add it',
+      rows: [
+        { name: 'api-repo', kind: 'repository binding', why: 'binding exists in project Acme Platform · named in the request' },
+        { name: 'ACME-431 · Self-service data export', kind: 'jira_issue', why: 'named in the request' }
+      ]
+    };
+  }
+  renderVals() {
+    return { q: this.props.request ?? this.sample() };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Resource panel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<aside aria-label="Resources of this chat" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;flex:1;min-width:0;background:#fff;border-left:1px solid #d9ded9;padding:18px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600">{{ p.title }}</span><sc-if value="{{ p.hasAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ p.onAdd }}" aria-expanded="{{ p.addExpanded }}" aria-controls="{{ p.addControls }}" style="border:0;background:none;color:#1f6f5c;font:inherit;font-size:13px">+ Add</button></sc-if><sc-if value="{{ p.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px">{{ p.note }}</span></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;justify-content:space-between;font-size:12.5px"><span>{{ p.ctxLabel }}</span><span>{{ p.ctxPct }}%</span></div>
+<div style="height:8px;border-radius:4px;background:#eef1ee"><div style="{{ ctxBar }}"></div></div>
+<sc-for list="{{ p.notes }}" as="n" hint-placeholder-count="2"><div style="font-size:12px">{{ n.text }}</div></sc-for>
+</div>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase">{{ g.title }}</div>
+<sc-for list="{{ g.items }}" as="i" hint-placeholder-count="2">
+<div style="{{ i.style }}">
+<div style="display:flex;justify-content:space-between;gap:6px"><span style="font-weight:500;font-size:13.5px">{{ i.name }}</span><sc-if value="{{ i.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="{{ i.badgeStyle }}">{{ i.badge }}</span></sc-if></div>
+<sc-for list="{{ i.lines }}" as="l" hint-placeholder-count="2"><div style="font-size:12px">{{ l.text }}</div></sc-for>
+</div>
+</sc-for>
+<sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px">None yet.</div></sc-if>
+</div>
+</sc-for>
+<div style="margin-top:auto;font-size:12px;border-top:1px solid #eef1ee;padding-top:10px">{{ p.footer }}</div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"panel":{"editor":null},"$preview":{"width":340,"height":534}}'>
+class Component extends DCLogic {
+  sample() {
+    return {
+      title: 'Resources · 2', hasAdd: true, onAdd: () => {}, addExpanded: 'false', addControls: 'resources-menu', hasNote: false, note: '',
+      ctxLabel: 'Jeremy context', ctxPct: 17, notes: [{ text: 'A resource loads as a summary. Jeremy reads files on demand, and only the files that a node needs.' }],
+      groups: [
+        { title: 'Repositories → node bindings', empty: false, items: [{ name: 'api-repo', badge: 'new', tone: 'good', fresh: true, out: false, lines: ['repository binding', 'index + 9 files read', 'added by Ulrich in this chat'] }] },
+        { title: 'External objects → node links', empty: false, items: [{ name: 'ACME-431 · Self-service data export', badge: 'new', tone: 'good', fresh: true, out: false, lines: ['jira_issue', 'issue + 6 comments read', 'added by Ulrich in this chat'] }] },
+        { title: 'Context only → no plan file', empty: true, items: [] }
+      ],
+      footer: 'Yumi sees the title, the draft version and the open questions of this chat. Yumi never loads these resources.'
+    };
+  }
+  renderVals() {
+    const p = { hasAdd: false, hasNote: false, note: '', onAdd: () => {}, addExpanded: 'false', addControls: '', notes: [], ...(this.props.panel ?? this.sample()) };
+    const tones = { good: 'background:#e2efe9;color:#164f42', warn: 'background:#f6ead9;color:#7a470c', neutral: 'background:#eef1ee;color:#1d2421' };
+    const groups = p.groups.map((g) => ({
+      ...g,
+      items: g.items.map((i) => ({
+        ...i, hasBadge: !!i.badge, lines: i.lines.map((text) => ({ text })),
+        badgeStyle: 'font-size:11px;border-radius:8px;padding:0 6px;white-space:nowrap;' + tones[i.tone ?? 'neutral'],
+        style: 'border:1px ' + (i.out ? 'dashed' : 'solid') + ' ' + (i.fresh ? '#b9d6ca' : '#eef1ee') + ';border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:1px;background:' + (i.fresh ? '#f4faf7' : '#fff')
+      }))
+    }));
+    return { p: { ...p, notes: p.notes.map((n) => (typeof n === 'string' ? { text: n } : n)) }, groups, ctxBar: 'height:8px;border-radius:4px;background:' + (p.ctxPct > 60 ? '#9a5b12' : '#1f6f5c') + ';width:' + p.ctxPct + '%' };
+  }
+}
+</script>
+</body>
+</html>

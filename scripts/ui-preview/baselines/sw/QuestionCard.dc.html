@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Question card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+<sc-if value="{{ isText }}" hint-placeholder-val="{{ true }}">{{ q.text }}</sc-if>
+<sc-if value="{{ isChoices }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Choice" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<div style="padding:12px 16px;border-bottom:1px solid #eef1ee">{{ q.text }}</div>
+<sc-for list="{{ q.options }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.pick }}" style="width:100%;border:0;border-bottom:1px solid #eef1ee;background:none;text-align:left;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font:inherit;color:#1d2421">
+<span style="font-weight:500">{{ o.label }}</span>
+<span style="flex:1;min-width:0;font-size:12.5px">{{ o.desc }}</span>
+<span style="font-size:12px;color:#1f6f5c">{{ o.mark }}</span>
+</button>
+</sc-for>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"question":{"editor":null},"mode":{"editor":"enum","options":["text","choices"],"default":"text"},"$preview":{"width":640,"height":23}}'>
+class Component extends DCLogic {
+  sample(mode) {
+    if (mode === 'choices') {
+      return { text: 'Two projects match “acme”. Pick one.', options: [{ label: 'Acme Platform', desc: '28 nodes · 3 Blocked', mark: 'open', pick: () => {} }, { label: 'Acme Web', desc: '9 nodes · 0 Blocked', mark: 'open', pick: () => {} }] };
+    }
+    return { text: 'One fact first: does a passkey replace the second factor, or does it only replace the password?' };
+  }
+  renderVals() {
+    const mode = this.props.mode ?? 'text';
+    return { q: { options: [], ...(this.props.question ?? this.sample(mode)) }, isText: mode === 'text', isChoices: mode === 'choices' };
+  }
+}
+</script>
+</body>
+</html>

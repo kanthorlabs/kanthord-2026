@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="Result" style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{ r.hasTitle }}" hint-placeholder-val="{{ false }}"><div style="font-weight:600">{{ r.title }}</div></sc-if>
+<div style="overflow-wrap:anywhere">{{ r.text }}</div>
+<sc-for list="{{ r.notes }}" as="n" hint-placeholder-count="2"><div style="font-size:12.5px">{{ n.text }}</div></sc-for>
+<sc-if value="{{ r.hasQ }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;padding:6px 10px;border-radius:8px;background:#f6ead9;color:#7a470c">{{ r.question }}</div>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ links }}" as="l" hint-placeholder-count="2"><sc-if value="{{ l.isChat }}" hint-placeholder-val="{{ false }}"><a href="{{ l.href }}" data-nav="{{ l.nav }}" data-board="{{ l.board }}" aria-label="{{ l.aria }}" style="{{ l.style }}">{{ l.text }}</a></sc-if><sc-if value="{{ l.isSession }}" hint-placeholder-val="{{ true }}"><a href="{{ l.href }}" data-nav="session" aria-label="{{ l.aria }}" style="{{ l.style }}">{{ l.text }}</a></sc-if><sc-if value="{{ l.isPlain }}" hint-placeholder-val="{{ false }}"><a href="{{ l.href }}" aria-label="{{ l.aria }}" style="{{ l.style }}">{{ l.text }}</a></sc-if></sc-for></div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"result":{"editor":null},"sample":{"editor":"enum","options":["completed","stopped","failed","notstarted"],"default":"completed"},"$preview":{"width":640,"height":132}}'>
+class Component extends DCLogic {
+  sample(kind) {
+    const session = { isChat: false, isSession: true, isPlain: false, href: 'AgentSession.dc.html?scenario=called', nav: '', board: '', aria: 'Open the session of Reviewer · re@1', text: 'Open the session', primary: true };
+    const cases = {
+      completed: { hasTitle: false, title: '', text: 'The criterion asks for one account per email.', notes: [{ text: 'Yumi reads this text only when you ask about it.' }], links: [session] },
+      stopped: { hasTitle: true, title: 'Stopped · 16:10', text: 'Reviewer · re@1 gave no result. Open the session to send a new message.', notes: [], links: [session] },
+      failed: { hasTitle: true, title: 'Failed · 16:11', text: 'Reviewer · re@1 ended with an error. The session page shows the error.', notes: [], links: [session] },
+      notstarted: { hasTitle: true, title: 'Not started · 16:10', text: 'The model runtime refused the configuration of re@1. Open the agent page.', notes: [], links: [{ isChat: false, isSession: false, isPlain: true, href: '#', nav: '', board: '', aria: 'Open the agent page', text: 'Open the agent page', primary: true }] }
+    };
+    return { hasQ: false, question: '', ...cases[kind] };
+  }
+  renderVals() {
+    const r = { hasTitle: false, title: '', notes: [], hasQ: false, question: '', links: [], ...(this.props.result ?? this.sample(this.props.sample ?? 'completed')) };
+    const primary = 'min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none';
+    const second = 'min-height:40px;padding:0 14px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none';
+    return { r, links: r.links.map((l) => ({ nav: '', board: '', ...l, style: l.primary ? primary : second })) };
+  }
+}
+</script>
+</body>
+</html>

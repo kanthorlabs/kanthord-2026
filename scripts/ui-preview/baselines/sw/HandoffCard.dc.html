@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Handoff card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="{{ h.label }}" style="{{ rootStyle }}">
+<sc-if value="{{ isReceived }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:12.5px"><span><strong>{{ h.title }}</strong> · {{ h.line }}</span><span>{{ h.steps }}</span></div>
+<div>“{{ h.request }}”</div>
+<sc-if value="{{ hasAttached }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px">{{ h.attached }}</div></sc-if>
+</sc-if>
+<sc-if value="{{ isSent }}" hint-placeholder-val="{{ true }}">
+<div style="padding:10px 16px;border-bottom:1px solid #d9ded9;font-size:13px">{{ h.lead }} <strong>{{ h.path }}</strong></div>
+</sc-if>
+<sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
+<div style="padding:12px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:13.5px">
+<span>Request</span><span>{{ h.request }}</span>
+<sc-if value="{{ hasAttached }}" hint-placeholder-val="{{ true }}"><span>{{ h.attachedLabel }}</span><span>{{ h.attached }}</span></sc-if>
+</div>
+<div style="padding:0 16px 12px"><button type="button" onClick="{{ toggle }}" aria-expanded="{{ openStr }}" aria-controls="{{ detId }}" style="{{ toggleStyle }}"><span aria-hidden="true" style="{{ chevron }}"></span>{{ toggleText }}</button>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div id="{{ detId }}" style="margin-top:8px;border:1px solid #eef1ee;border-radius:8px;background:#fbfcfb;padding:10px 12px;display:flex;flex-direction:column;gap:10px;font-size:13px"><sc-for list="{{ sent }}" as="s" hint-placeholder-count="3"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#5d6963">{{ s.k }}</span><span style="white-space:pre-wrap;overflow-wrap:anywhere">{{ s.v }}</span></div></sc-for></div></sc-if>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #eef1ee;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:3px;background:#1f6f5c"></div>Sent</div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="{{ bar2 }}"></div>{{ h.step2Label }}</div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="{{ bar3 }}"></div>{{ h.step3Label }}</div>
+</div>
+<sc-if value="{{ h.hasLink }}" hint-placeholder-val="{{ true }}"><div style="padding:10px 16px;border-top:1px solid #eef1ee"><a href="{{ h.linkHref }}" data-nav="{{ h.linkNav }}" data-board="{{ h.linkBoard }}" aria-label="{{ h.linkAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none">{{ h.linkText }}</a></div></sc-if>
+</sc-if>
+<sc-if value="{{ isAgent }}" hint-placeholder-val="{{ false }}">
+<div style="padding:12px 16px;display:grid;grid-template-columns:minmax(110px,max-content) minmax(0,1fr);gap:6px 12px;font-size:13.5px">
+<span>Request</span><span style="overflow-wrap:anywhere">{{ h.request }}</span>
+<sc-if value="{{ hasAttached }}" hint-placeholder-val="{{ true }}"><span>{{ h.attachedLabel }}</span><span style="overflow-wrap:anywhere">{{ h.attached }}</span></sc-if>
+</div>
+<div style="padding:0 16px 12px"><button type="button" onClick="{{ toggle }}" aria-expanded="{{ openStr }}" aria-controls="{{ detId }}" style="{{ toggleStyle }}"><span aria-hidden="true" style="{{ chevron }}"></span>{{ toggleText }}</button>
+<sc-if value="{{ open }}" hint-placeholder-val="{{ false }}"><div id="{{ detId }}" style="margin-top:8px;border:1px solid #eef1ee;border-radius:8px;background:#fbfcfb;padding:10px 12px;display:flex;flex-direction:column;gap:10px;font-size:13px"><sc-for list="{{ sent }}" as="s" hint-placeholder-count="2"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;font-weight:600;color:#5d6963">{{ s.k }}</span><span style="white-space:pre-wrap;overflow-wrap:anywhere">{{ s.v }}</span></div></sc-for></div></sc-if>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #eef1ee;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:3px;background:#1f6f5c"></div>Sent</div>
+<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="{{ bar2 }}"></div>{{ h.step2Label }}<sc-if value="{{ h.hasGo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ h.onGo }}" aria-label="{{ h.goAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-size:12.5px;font-weight:500">Go to the approval</button></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="{{ bar3 }}"></div>{{ h.step3Label }}</div>
+</div>
+<sc-if value="{{ h.hasSession }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;border-top:1px solid #eef1ee"><a href="{{ h.sessionHref }}" data-nav="session" aria-label="{{ h.linkAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none">Open the session</a></div></sc-if>
+<sc-if value="{{ h.hasChat }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;border-top:1px solid #eef1ee"><a href="{{ h.chatHref }}" data-nav="chat" data-board="{{ h.chatBoard }}" aria-label="{{ h.linkAria }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500;display:inline-flex;align-items:center;box-sizing:border-box;text-decoration:none">Open the chat</a></div></sc-if>
+</sc-if>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"handoff":{"editor":null},"target":{"editor":"enum","options":["chat","agent","received"],"default":"chat"},"$preview":{"width":640,"height":249}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: false }; }
+  sample(target) {
+    if (target === 'received') {
+      return { label: 'Handoff from Daily', title: 'Handoff from Daily', line: '09:40 · Daily created this chat', steps: 'Sent · Picked up', request: 'Plan the self-service data export of ACME-431. Start with api-repo, the rest comes later.', attached: '' };
+    }
+    if (target === 'agent') {
+      return {
+        lead: 'To', path: 'Reviewer · re@1 · new session', request: 'Check the criterion of “Backfill credential ids” against the duplicate email rule.', attachedLabel: 'Daily attached', attached: '',
+        sent: [{ k: 'Message', v: 'Check the criterion of “Backfill credential ids” against the duplicate email rule. Reply with pass or fail and the reason.' }, { k: 'Context', v: 'This message only. The session starts empty.' }],
+        tone2: 'on', step2Label: 'Works 0:01', hasGo: false, onGo: () => {}, goAria: 'Go to the approval', tone3: 'off', step3Label: 'No result yet',
+        hasLink: false, linkHref: '', linkNav: '', linkBoard: '',
+        hasSession: true, sessionHref: 'AgentSession.dc.html?scenario=called', linkAria: 'Open the session of Reviewer · re@1', hasChat: false, chatHref: '', chatBoard: '', linkText: ''
+      };
+    }
+    return {
+      lead: 'To', path: 'Acme Platform › Plan · Data export', request: 'drop the field ip_address from the archive', attachedLabel: 'Daily attached', attached: 'LEGAL-88, node 3 of draft v4',
+      sent: [{ k: 'Message', v: 'Drop the field ip_address from the archive of the Data export plan.' }, { k: 'LEGAL-88', v: 'Jira issue · “Exports must not hold IP addresses” · Open' }, { k: 'Node 3 of draft v4', v: '“Build the archive” · fields: user_id, email, created_at, ip_address' }],
+      tone2: 'on', step2Label: 'Picked up', tone3: 'off', step3Label: 'No result yet',
+      hasLink: true, linkHref: 'Plan.dc.html', linkNav: 'chat', linkBoard: 'Plan.dc.html', linkAria: 'Open the chat Plan · Data export', linkText: 'Open the chat',
+      hasGo: false, onGo: () => {}, goAria: '', hasSession: false, sessionHref: '', hasChat: false, chatHref: '', chatBoard: ''
+    };
+  }
+  renderVals() {
+    const target = this.props.target ?? 'chat';
+    const bar = (tone) => 'height:5px;border-radius:3px;background:' + (tone === 'on' ? '#1f6f5c' : tone === 'warn' ? '#9a5b12' : '#d9ded9');
+    const none = { label: 'Handoff', hasAttached: true, title: '', line: '', steps: '', lead: 'To', path: '', request: '', attachedLabel: 'Daily attached', attached: '', notAttached: '', tone2: 'off', step2Label: '', tone3: 'off', step3Label: '', hasLink: false, linkHref: '', linkNav: '', linkBoard: '', linkAria: '', linkText: '', hasGo: false, onGo: () => {}, goAria: '', hasSession: false, sessionHref: '', hasChat: false, chatHref: '', chatBoard: '' };
+    const h = { ...none, ...(this.props.handoff ?? this.sample(target)) };
+    const rootStyle = "font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border-radius:12px;" + (target === 'received' ? 'border:1px solid #b9d6ca;padding:12px 16px;display:flex;flex-direction:column;gap:8px' : 'border:1px solid #d9ded9;overflow:hidden');
+    const hasAttached = !!h.attached && !/(^|\s)nothing\.?$/i.test(h.attached.trim());
+    const sent = h.sent && h.sent.length ? h.sent : [{ k: 'Message', v: h.request }].concat(hasAttached ? h.attached.split(/,\s*/).map((x) => ({ k: 'Attached', v: x })) : []);
+    const open = !!this.state.open;
+    const detId = 'handoff-sent-' + (h.path || h.label || 'x').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const toggleStyle = 'min-height:32px;padding:0;border:0;background:none;color:#1f6f5c;font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px;cursor:pointer';
+    const chevron = 'width:6px;height:6px;border-right:2px solid #1f6f5c;border-bottom:2px solid #1f6f5c;transform:rotate(' + (open ? '45deg' : '-45deg') + ');margin:0 2px 2px 2px';
+    return { hasAttached, sent, open, openStr: open ? 'true' : 'false', detId, toggleStyle, chevron, toggleText: open ? 'Hide what was sent' : 'What was sent', toggle: () => this.setState({ open: !open }), h, rootStyle, isChat: target === 'chat', isAgent: target === 'agent', isReceived: target === 'received', isSent: target !== 'received', bar2: bar(h.tone2), bar3: bar(h.tone3) };
+  }
+}
+</script>
+</body>
+</html>

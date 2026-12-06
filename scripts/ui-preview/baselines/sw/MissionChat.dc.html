@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD chat · plan, then execute</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<dc-import name="ChatHeader" header="{{ chatHeader }}" href="{{ backHref }}" label="{{ backLabel }}" hint-size="100%,64px"></dc-import>
+<nav aria-label="Phase of this chat" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 28px;background:#fff;border-bottom:1px solid #eef1ee;font-size:12.5px">
+<span style="padding:2px 10px;border-radius:10px;background:#eef1ee;color:#3c4641">Plan · Tue 1 Dec</span><span style="color:#5d6963">→</span>
+<span style="padding:2px 10px;border-radius:10px;background:#eef1ee;color:#3c4641">Applied · Wed 2 Dec · 28 nodes</span><span style="color:#5d6963">→</span>
+<span style="padding:2px 10px;border-radius:10px;background:#1f6f5c;color:#fff">Executing · 11 of 28 completed · Needs you · {{ openCount }} in Passkey sign-in</span>
+</nav>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:18px;max-width:820px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<button type="button" onClick="{{ togglePlan }}" style="align-self:center;font-size:12.5px;color:#1f6f5c;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:4px 12px">{{ planLabel }}</button>
+<sc-if value="{{ planOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5d6963;border-left:3px solid #d9ded9;padding-left:12px">
+<div><strong style="color:#1d2421">Ulrich</strong> · Tue 09:12 · Plan passkey sign-in for release 2.4: database, API, web, iOS and infra.</div>
+<div><strong style="color:#1d2421">Jeremy</strong> · Tue 09:20 · Draft v1: 6 nodes. Grew to 28 nodes in draft v7.</div>
+<div><strong style="color:#1d2421">Ulrich</strong> · Wed 11:04 · Apply and start.</div>
+</div>
+</sc-if>
+<div style="display:flex;justify-content:center"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:12px;padding:4px 12px;text-align:center">28 nodes added to Acme Platform · Wed 11:05</div></div>
+
+<sc-for list="{{ cards }}" as="c" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ c.sender }}" hint-size="100%,24px"></dc-import>
+<dc-import name="ItemCard" item="{{ c }}" kind="{{ c.kindKey }}" hint-size="100%,300px"></dc-import>
+<dc-import name="StateFooter" footer="{{ c.footer }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-for>
+
+<div style="align-self:flex-end;max-width:72%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Which nodes wait on Add recovery codes?</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ sn.answer }}" hint-size="100%,24px"></dc-import>
+<div>3 nodes depend on it. All 3 are <code>Pending</code>.</div>
+<section aria-label="Dependent nodes" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden;font-size:13.5px">
+<sc-for list="{{ deps }}" as="d" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:8px;padding:7px 16px;border-bottom:1px solid #f1f3f1"><span>{{ d.name }}</span><span style="color:#5d6963">{{ d.repo }}</span></div></sc-for>
+</section>
+<dc-import name="StateFooter" footer="{{ ft.answer }}" hint-size="100%,24px"></dc-import>
+</div>
+
+<div style="align-self:flex-end;max-width:72%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Recovery codes screen on iOS: show 10 codes, not 8.</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ sn.words }}" hint-size="100%,24px"></dc-import>
+<div>The node is <code>Pending</code> with no attempt, so the change applies to its first attempt.</div>
+<dc-import name="ApprovalCard" approval="{{ editCard }}" variant="node" hint-size="100%,300px"></dc-import>
+<dc-import name="StateFooter" footer="{{ ft.words }}" hint-size="100%,24px"></dc-import>
+</div>
+
+<div style="align-self:flex-end;max-width:72%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Drop the web end-to-end tests. The iOS tests cover sign-in.</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ sn.apply }}" hint-size="100%,24px"></dc-import>
+<dc-import name="ApplyCard" apply="{{ retireCard }}" stage="retire" uid="retire-apply" hint-size="100%,420px"></dc-import>
+<dc-import name="StateFooter" footer="{{ ft.apply }}" hint-size="100%,24px"></dc-import>
+</div>
+
+<sc-if value="{{ agUser }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:72%;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+<sc-if value="{{ agUserChip }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#5d6963">Reviewer · re@1</span></sc-if>
+<div style="background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;overflow-wrap:anywhere">{{ agUserText }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ agJeremyLine }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ sn.advisor }}" hint-size="100%,24px"></dc-import>
+<div>Reviewer · re@1 can judge it. Approve the handoff below.</div>
+</div>
+</sc-if>
+<sc-if value="{{ agApproval }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><dc-import name="SenderLine" sender="{{ sn.approval }}" hint-size="100%,24px"></dc-import><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<dc-import name="ApprovalCard" approval="{{ agApprovalCard }}" variant="agent" hint-size="100%,300px"></dc-import>
+<dc-import name="StateFooter" footer="{{ ft.approval }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ agHandoff }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><dc-import name="SenderLine" sender="{{ sn.handoff }}" hint-size="100%,24px"></dc-import><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<dc-import name="HandoffCard" handoff="{{ agHandoffCard }}" target="agent" hint-size="100%,300px"></dc-import>
+<sc-if value="{{ agWorking }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ agArrive }}" style="align-self:flex-start;border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">Preview: the result arrives</button></sc-if>
+<dc-import name="StateFooter" footer="{{ ft.handoff }}" hint-size="100%,24px"></dc-import>
+</div>
+</sc-if>
+<sc-if value="{{ agStopped }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:8px;padding:8px 12px;align-self:flex-start">{{ agStoppedText }}</div></sc-if>
+<sc-if value="{{ agResult }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<dc-import name="SenderLine" sender="{{ sn.result }}" hint-size="100%,24px"></dc-import>
+<dc-import name="ResultCard" result="{{ agResultCard }}" hint-size="100%,200px"></dc-import>
+</div>
+</sc-if>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:12px 28px 20px" onSubmit="{{ onSend }}">
+<div style="max-width:820px;margin:0 auto;position:relative">
+<sc-if value="{{ showPicker }}" hint-placeholder-val="{{ false }}">
+<div data-popup="true" role="group" aria-label="Call an agent" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<div style="padding:8px 14px;background:#f6f7f5;border-bottom:1px solid #eef1ee;font-size:12.5px;font-weight:600;color:#3c4641">Agents</div>
+<sc-for list="{{ pickRows }}" as="r" hint-placeholder-count="2">
+<button type="button" onClick="{{ r.pick }}" aria-disabled="{{ r.disabled }}" style="{{ r.style }}">
+<span style="font-weight:500">{{ r.label }}</span>
+<span style="font-size:12.5px;color:#5d6963">{{ r.desc }}</span>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#7a470c">{{ r.note }}</span></sc-if>
+</button>
+</sc-for>
+<sc-if value="{{ pickEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px;font-size:13px;color:#5d6963">No agent has that name.</div></sc-if>
+</div>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;color:#5d6963"><span>Preview</span><button type="button" onClick="{{ fillTry }}" style="border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">Jeremy calls an agent (planned)</button></div>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}"><span role="group" aria-label="Hand off to" style="display:inline-flex;align-items:center;gap:2px;background:#e4edf5;color:#2d5878;border-radius:8px;padding:0 2px 0 10px;min-height:36px;font-size:13px;white-space:nowrap">Reviewer · re@1<button type="button" onClick="{{ onChipRemove }}" aria-label="Remove Reviewer · re@1" style="min-height:36px;min-width:36px;border:0;background:none;color:#2d5878;font-size:15px">×</button></span></sc-if>
+<label for="askm" style="position:absolute;left:-9999px">Message this chat</label>
+<input id="askm" value="{{ agInput }}" onChange="{{ onInput }}" onKeyDown="{{ onKey }}" autocomplete="off" placeholder="Ask about a node, change a node, or plan more work · @ to call an agent" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+<aside aria-label="Needs you in this feature" style="flex:1 1 340px;max-width:420px;background:#fff;border-left:1px solid #d9ded9;display:flex;flex-direction:column">
+<div style="padding:14px 18px;border-bottom:1px solid #d9ded9;display:flex;flex-direction:column;gap:2px">
+<div style="font-weight:600">Needs you · {{ openCount }} in Passkey sign-in</div>
+<div style="font-size:12.5px;color:#5d6963">The same items as in Needs you on Main. Decide in either place; both update. Items of other features are hidden here. The Link update card is no item.</div>
+</div>
+<sc-for list="{{ daily }}" as="d" hint-placeholder-count="3">
+<div style="padding:12px 18px;border-bottom:1px solid #eef1ee;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;gap:8px;align-items:center"><span style="{{ d.kindStyle }}">{{ d.kind }}</span><span style="{{ d.titleStyle }}">{{ d.title }}</span></div>
+<div style="font-size:12.5px;color:#5d6963">{{ d.time }} · {{ d.meta }}</div>
+<sc-if value="{{ d.open }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ d.acts }}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{ a.fn }}" style="{{ a.style }}">{{ a.label }}</button></sc-for></div>
+<sc-if value="{{ d.confirming }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;background:#fbfcfb;border:1px solid #eef1ee;border-radius:8px;padding:8px 10px">{{ d.confirmText }} <button type="button" onClick="{{ d.doConfirm }}" style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff">{{ d.confirmLabel }}</button><button type="button" onClick="{{ d.cancelConfirm }}" style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff">Cancel</button></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ d.waiting }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#2d5878">{{ d.waitText }}<button type="button" onClick="{{ d.simulate }}" style="align-self:flex-start;border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">Preview: the merge arrives</button></div></sc-if>
+<sc-if value="{{ d.resolved }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#1f6f5c">{{ d.receipt }}</div></sc-if>
+</div>
+</sc-for>
+<div style="margin-top:auto;padding:12px 18px;font-size:12px;color:#5d6963;border-top:1px solid #eef1ee">One item, two places. The item lives on its node. Needs you and this chat each show it, and a decision in one closes it in both.</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.items = [
+      { id: 'b1', kind: 'Blocked', title: 'Add recovery codes', time: 'Fri 16:40', meta: 'round 3 of 3 failed in attempt 1', why: 'Round 3 of 3 failed in attempt 1. Blocker B1: the codes are stored as plain text, because the requirement names no hash.', rec: 'change the requirement to “Store each code as an argon2id hash.” Suggested by the Escalation agent (planned).',
+        acts: [['Unblock with this change', 'Attempt 2 opened'], ['Override as success', 'Overridden as success', 'KanthorD marks the node Completed. The change does not land on main.', 'Confirm override'], ['Discard', 'Discarded', 'Recovery codes screen on web and 2 more nodes stay Pending until you remove the dependency.', 'Confirm discard']], chat: true, list: true },
+      { id: 'm42', kind: 'Merge', title: 'Pull request #42 · Add password reset', time: 'Sat 06:50', meta: 'External.Requested', why: 'The assessment passed. The node completes when the pull request merges. KanthorD does not merge.', rec: 'review and merge on GitHub.',
+        acts: [['Open on GitHub', 'wait']], external: true, chat: true, list: true },
+      { id: 'cdn', kind: 'Merge', title: 'Pull request #47 · CDN header for well-known', time: 'Sat 01:10', meta: 'External.Requested', why: 'The assessment passed. The node completes when the pull request merges. KanthorD does not merge.', rec: 'review and merge on GitHub.',
+        acts: [['Open on GitHub', 'wait']], external: true, list: true },
+      { id: 'bf', kind: 'Blocked', title: 'Backfill credential ids', time: 'Sat 03:15', meta: 'round 3 of 3 failed in attempt 1', why: 'pnpm migrate:check failed: “212 duplicate emails”.', rec: 'override only after the duplicates are handled outside KanthorD.',
+        acts: [['Override as success', 'Overridden as success', 'KanthorD marks the node Completed. The change does not land on main.', 'Confirm override'], ['Discard', 'Discarded', 'Drop legacy TOTP columns stays Pending until you remove the dependency.', 'Confirm discard']], list: true },
+      { id: 'ps', kind: 'Merge', title: 'Pull request #48 · Passkey sign-in API', time: 'Sat 15:10', meta: 'External.Requested', why: 'The assessment passed. The node completes when the pull request merges. KanthorD does not merge.', rec: 'review and merge on GitHub.',
+        acts: [['Open on GitHub', 'wait']], external: true, list: true },
+      { id: 'fu1', kind: 'Follow-up', title: 'Recovery email template', time: 'Sat 06:55', meta: 'Completed · comment on the node', why: 'A comment on this ended node proposes more work. Approve creates a new node that copies the plan and reads the comment.', rec: 'read the comment in its thread, then decide.',
+        acts: [['Approve', 'New node created'], ['Reject', 'Rejected']], list: true },
+      { id: 'fu2', kind: 'Follow-up', title: 'Rate limit on reset request', time: 'Sat 06:55', meta: 'Completed · comment on the node', why: 'A comment on this ended node proposes more work. Approve creates a new node that copies the plan and reads the comment.', rec: 'read the comment in its thread, then decide.',
+        acts: [['Approve', 'New node created'], ['Reject', 'Rejected']], list: true },
+      { id: 'lu', kind: 'Link update', title: 'Hoa in #release-2-4', time: 'Sat 08:05', meta: 'Passkey screen on web · Executing, attempt 1', why: 'Hoa: “Show a passkey banner on the web sign-in page too.” The thread links the node Passkey screen on web, which runs now.', rec: 'update the node now. Attempt 1 keeps revision 4; the change applies at the next attempt.',
+        acts: [['Update node for the next attempt', 'Revision 5 saved · attempt 1 keeps revision 4'], ['Update, then restart (pause, block, unblock with change)', 'Revision 5 saved · attempt 1 paused · blocked · unblocked with change · attempt 2 opened'], ['Reply in the thread (planned)', 'Reply planned for #release-2-4 · node unchanged']], chat: true }
+    ];
+    const rawFrom = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
+    const from = rawFrom && /^[A-Za-z]+\.dc\.html(#[a-z0-9-]+)?$/.test(rawFrom) ? rawFrom : 'Main.dc.html';
+    const labels = { 'SchedulePage.dc.html': 'Back to Schedule', 'DailyDay.dc.html': 'Back to Fri 4 Dec', 'MissionChat.dc.html': 'Back to Plan · Passkey sign-in', 'Plan.dc.html': 'Back to Plan · Passkey sign-in', 'PlanFresh.dc.html': 'Back to Plan · Data export', 'PlanResume.dc.html': 'Back to Plan · Data export', 'Team.dc.html': 'Back to Team · capacity', 'Invite.dc.html': 'Back to Release 2.4 sign-off' };
+    this.back = { href: from, label: labels[from.split('#')[0]] || 'Back to Daily' };
+    this.state = this.initial();
+  }
+  initial() { return { ag: { input: '', chip: false, phase: 'none', human: false, pop: null, pickClosed: false, text: '' }, st: {}, clock: 970, plan: false, edit: null, editT: '', confirm: null, a8: null, a8t: '', outside: false, reasonEdit: false, reason8: 'Apply draft v8 of Passkey sign-in' }; }
+  stamp() { const c = this.state.clock + 1; return [c, String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0')]; }
+  act(id, where, a) {
+    const [clock, t] = this.stamp();
+    const val = a[1] === 'wait' ? { wait: true, where, t } : { done: true, where, t, text: a[1] };
+    this.setState({ clock, confirm: null, st: { ...this.state.st, [id]: val } });
+  }
+  setAg(patch) { this.setState({ ag: { ...this.state.ag, ...patch } }); }
+  agSend(e) {
+    e.preventDefault();
+    const a = this.state.ag;
+    const text = a.input.trim();
+    if (!text) return;
+    if (a.chip) this.setAg({ input: '', chip: false, phase: 'approved', human: true, text, userChip: true });
+    else if (/reviewer/i.test(text)) this.setAg({ input: '', phase: 'asked', human: false, moved: false, userChip: false, text, receipt: '', note: '' });
+    else this.setAg({ input: '' });
+  }
+  agDecide(kind) {
+    if (kind === 'approve') this.setAg({ phase: 'approved', receipt: 'Approved · 16:12', note: '' });
+    else if (kind === 'reject') this.setAg({ phase: 'rejected', receipt: 'Rejected · 16:12', note: 'Jeremy gets a blocked call.' });
+    else this.setAg({ phase: 'moved', moved: true, chip: true, input: 'Judge whether Backfill credential ids can pass its criterion after the 212 duplicate emails merge.', pickClosed: true, receipt: 'Moved to the composer · 16:12', note: 'Jeremy gets a blocked call. A request that you send is your own call. Its result posts to the chat.' });
+  }
+  decide8(a8) {
+    const [clock, t] = this.stamp();
+    this.setState({ clock, a8, a8t: t });
+  }
+  merge(id) {
+    const [clock, t] = this.stamp();
+    this.setState({ clock, st: { ...this.state.st, [id]: { done: true, where: 'GitHub', t, text: 'Merged' } } });
+  }
+  decideEdit(edit) {
+    const [clock, t] = this.stamp();
+    this.setState({ clock, edit, editT: t });
+  }
+  renderVals() {
+    const s = this.state;
+    const primary = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff';
+    const second = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421';
+    const kindColor = { Blocked: 'background:#f6ead9;color:#7a470c', Merge: 'background:#e4edf5;color:#2d5878', 'Link update': 'background:#efe8f5;color:#5b3f78', 'Follow-up': 'background:#eef1ee;color:#3c4641' };
+    const view = (x, where) => {
+      const v = s.st[x.id] || {};
+      const open = !v.done && !v.wait;
+      return {
+        kind: x.kind, title: x.title, time: x.time, meta: x.meta, why: x.why, rec: x.rec, open, waiting: !!v.wait, resolved: !!v.done,
+        sender: { agent: 'Jeremy', time: x.time, kind: x.kind === 'Link update' ? 'link update' : 'needs you', tag: x.list ? 'also in Needs you' : '' }, footer: { at: x.time },
+        waitText: v.wait ? 'Opened on GitHub at ' + v.t + '. Waits for the merge.' : '',
+        receipt: v.done ? v.text + ' · ' + v.t : '',
+        acts: x.acts.map((a, k) => ({ label: a[0], primary: k === 0, style: k === 0 ? primary : second, fn: () => (a[2] ? this.setState({ confirm: { id: x.id, k } }) : this.act(x.id, where, a)) })),
+        confirming: !!s.confirm && s.confirm.id === x.id,
+        confirmText: s.confirm && s.confirm.id === x.id ? x.acts[s.confirm.k][2] : '',
+        confirmLabel: s.confirm && s.confirm.id === x.id ? x.acts[s.confirm.k][3] : '',
+        doConfirm: () => this.act(x.id, where, x.acts[(s.confirm || { k: 0 }).k]),
+        cancelConfirm: () => this.setState({ confirm: null }),
+        simulate: () => this.merge(x.id),
+        kindKey: x.kind.toLowerCase().replace(/[^a-z]/g, ''),
+        kindStyle: 'font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap;' + (v.done ? 'background:#eef1ee;color:#5d6963' : kindColor[x.kind]),
+        titleStyle: 'font-weight:500;font-size:13.5px;' + (v.done ? 'color:#5d6963;text-decoration:line-through' : '')
+      };
+    };
+    const dailyView = (x) => { const r = view(x, 'Daily'); return { ...r, acts: r.acts.slice(0, 2) }; };
+    const a = s.ag;
+    const agRequest = a.human ? a.text : 'Judge whether Backfill credential ids can pass its criterion after the 212 duplicate emails merge.';
+    const cardShown = a.phase !== 'none' && (!a.human || a.moved);
+    const working = a.phase === 'approved';
+    const advisorWorks = working && !a.human;
+    const agentView = (id, text, state, extra) => ({
+      onTrigger: () => this.setAg({ pop: a.pop === id ? null : id }), expanded: a.pop === id ? 'true' : 'false', popId: 'pop-' + id, waits: a.phase === 'asked' && id === 'advisor',
+      hasDot: !!extra.dot, dotColor: extra.dot || '#1f6f5c', text, hasStop: !!extra.stop, onStop: () => this.setAg({ phase: 'stopped', pop: null }), stopAria: 'Stop Reviewer · re@1',
+      showPop: a.pop === id, popAria: extra.title, popAlign: 'right', popTitle: extra.title, hasLine2: !!extra.line2, line2: extra.line2 || '', modelLine: extra.model, stateLine: state, contextLine: 'Size known after the next answer.',
+      hasCompactLine: false, compactLine: '', hasFail: false, failLine: '', autoLine: extra.auto,
+      hasFooter: false, hasStopBtn: false, onStopBtn: () => {}, hasGo: false, onGo: () => {}, hasSessionLink: false, sessionHref: '', sessionAria: '', hasFresh: false, onFresh: () => {}, freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '', hasConfirm: false, confirmText: '', onYes: () => {}, onNo: () => {}
+    });
+    const chips = [agentView('advisor', 'Jeremy' + (a.phase === 'asked' ? ' · waits for you' : advisorWorks ? ' · works 0:01' : ''), a.phase === 'asked' ? 'Waits for you since 16:11' : advisorWorks ? 'Works 0:01 · started 16:12' : 'Idle', { title: 'Jeremy · plan@1 · agent of this chat', model: 'Model claude-opus-4-5 · effort medium', auto: 'Jeremy compacts by itself near 92%. No action needed.' })];
+    if (working) chips.push(agentView('re', 'Reviewer · re@1 · works 0:01', 'Works 0:01 · started 16:12', { title: 'Reviewer · re@1', line2: a.human ? 'Called by you · ' + a.text : 'Called by Jeremy · Judge whether Backfill credential ids…', model: 'Model gpt-5 · effort high', auto: 'Reviewer · re@1 compacts by itself near 96%.', dot: '#1f6f5c', stop: true }));
+    const strip = { chips, hasMore: false, moreLabel: '', moreAria: '', moreExpanded: 'false', moreOpen: false, moreId: '', onMore: () => {}, moreRows: [] };
+    const openCount = this.items.filter((x) => x.list && !(s.st[x.id] || {}).done).length + (a.phase === 'asked' ? 1 : 0);
+    const frag = a.input.startsWith('@') ? a.input.slice(1).trim().toLowerCase() : null;
+    const pickRows = [];
+    const pickRow = (label, desc, note, disabled, pick) => ({ label, desc, hasNote: !!note, note, disabled: disabled ? 'true' : 'false', style: 'width:100%;min-height:40px;border:0;border-bottom:1px solid #eef1ee;text-align:left;padding:6px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:13px;' + (disabled ? 'background:#f6f7f5;color:#5d6963' : 'background:#fff;color:#1d2421'), pick });
+    if (frag !== null && 'reviewer · re@1'.includes(frag)) pickRows.push(pickRow('Reviewer · re@1', 'new session · reads and judges, changes no file', '', false, () => this.setAg({ chip: true, input: '' })));
+    if (frag !== null && 'engineer · swe@1'.includes(frag)) pickRows.push(pickRow('Engineer · swe@1', 'new session · works in its own directory', 'Engineer joins after the tool sandbox of the Workbench.', true, () => {}));
+    const approvalRow = cardShown ? [{
+      kind: 'Approval · Jeremy', title: 'Hand off to Reviewer · re@1', time: 'Passkey sign-in › Jeremy', meta: 'since 16:11', open: a.phase === 'asked', waiting: false, resolved: a.phase !== 'asked', receipt: a.receipt || '',
+      acts: [{ label: 'Approve', style: primary, fn: () => this.agDecide('approve') }, { label: 'Reject', style: second, fn: () => this.agDecide('reject') }],
+      kindStyle: 'font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap;' + (a.phase !== 'asked' ? 'background:#eef1ee;color:#5d6963' : 'background:#f6ead9;color:#7a470c'),
+      titleStyle: 'font-weight:500;font-size:13.5px;' + (a.phase !== 'asked' ? 'color:#5d6963;text-decoration:line-through' : ''),
+      confirming: false, confirmText: '', confirmLabel: '', doConfirm: () => {}, cancelConfirm: () => {}, simulate: () => {}
+    }] : [];
+    return {
+      chatHeader: {
+        crumbs: [{ text: 'Acme Platform' }, { text: 'Plan · Passkey sign-in', current: true }], side: 'strip',
+        parts: [{ type: 'strip', strip }, { type: 'pill', text: 'Needs you · ' + openCount + ' in Passkey sign-in', tone: 'warn' }, { type: 'button', text: 'Reset preview', fn: () => this.setState(this.initial()) }]
+      },
+      sn: {
+        answer: { agent: 'Jeremy', time: '16:04', kind: 'answer' }, words: { agent: 'Jeremy', time: '16:06', kind: 'act in words' }, apply: { agent: 'Jeremy', time: '16:08', kind: 'apply' },
+        advisor: { agent: 'Jeremy', time: '16:11' }, approval: { agent: 'Jeremy', time: '16:11', kind: 'approval' }, handoff: { agent: 'Jeremy', time: a.human ? '16:11' : '16:12', kind: 'handoff' },
+        result: { agent: 'Reviewer · re@1', time: '16:14', kind: a.human ? 'result' : 'result to Jeremy' }
+      },
+      ft: { answer: { at: '16:04' }, words: { at: '16:06' }, apply: { at: '16:08' }, approval: { at: '16:11' }, handoff: { at: a.human ? '16:11' : '16:12' } },
+      showPicker: frag !== null && !a.chip && !a.pickClosed, pickRows, pickEmpty: pickRows.length === 0,
+      hasChip: a.chip, onChipRemove: () => this.setAg({ chip: false }), agInput: a.input,
+      onInput: (e) => this.setAg({ input: e.target.value, pickClosed: false }), onKey: (e) => { if (e.key === 'Escape') this.setAg({ pickClosed: true }); },
+      onSend: (e) => this.agSend(e),
+      fillTry: () => this.setAg({ input: 'Ask the reviewer whether Backfill credential ids can pass after the duplicates merge.', chip: false, pickClosed: true }),
+      agUser: a.phase !== 'none', agUserChip: !!a.userChip, agUserText: a.text,
+      agJeremyLine: a.phase !== 'none' && !a.human,
+      agApproval: cardShown,
+      agHandoff: ['approved', 'result', 'stopped'].includes(a.phase),
+      agWorking: working, agArrive: () => this.setAg({ phase: 'result', pop: null }),
+      agStopped: a.phase === 'stopped', agStoppedText: 'Stopped · 16:13. Reviewer · re@1 ended.',
+      agResult: a.phase === 'result',
+      agApprovalCard: {
+        domId: 'card-1611', label: 'Approval', asker: 'Jeremy asks to hand off to Reviewer · re@1', question: 'Start Reviewer · re@1 with this request?',
+        lines: [{ text: 'Request “' + agRequest + '”' }, { text: 'Attached the criterion of Backfill credential ids' }, { text: 'Not attached the transcript of this chat, other sessions' }, { text: 'The result returns to Jeremy and shows here.' }],
+        hasReceipt: !!a.receipt, receipt: a.receipt || '', notes: a.note ? [{ text: a.note }] : [],
+        hasButtons: a.phase === 'asked',
+        buttons: [{ id: 'card-1611-approve', label: 'Approve', aria: 'Approve', primary: true, fn: () => this.agDecide('approve') }, { id: 'card-1611-edit', label: 'Edit the request', aria: 'Edit the request', primary: false, fn: () => this.agDecide('edit') }, { id: 'card-1611-reject', label: 'Reject', aria: 'Reject', primary: false, fn: () => this.agDecide('reject') }]
+      },
+      agHandoffCard: {
+        label: 'Handoff', lead: '', path: a.human ? 'To Reviewer · re@1 · new session' : 'From Jeremy to Reviewer · re@1 · new session', request: '“' + agRequest + '”',
+        hasAttached: !a.human, attachedLabel: 'Jeremy attached', attached: 'the criterion of Backfill credential ids', notAttached: 'the transcript of this chat, other sessions',
+        tone2: 'on', step2Label: a.phase === 'approved' ? 'Works 0:01' : 'Worked', hasGo: false, onGo: () => {}, goAria: '',
+        tone3: a.phase === 'result' ? 'on' : a.phase === 'stopped' ? 'warn' : 'off', step3Label: a.phase === 'result' ? 'Result · 16:14' : a.phase === 'stopped' ? 'Stopped · 16:13' : 'No result yet',
+        hasSession: true, sessionHref: 'AgentSession.dc.html?scenario=feature&from=MissionChat.dc.html', linkAria: 'Open the session of Reviewer · re@1'
+      },
+      agResultCard: { text: 'The criterion asks for one account per email. 212 rows still share an email, so the node cannot pass until the backfill merges them.', notes: [{ text: 'Jeremy reads this text only when you ask about it.' }], links: [{ isChat: false, isSession: true, isPlain: false, href: 'AgentSession.dc.html?scenario=feature&from=MissionChat.dc.html', nav: '', board: '', aria: 'Open the session of Reviewer · re@1', text: 'Open the session', primary: true }] },
+      cards: this.items.filter((x) => x.chat).map((x) => view(x, 'Plan · Passkey sign-in')),
+      daily: approvalRow.concat(this.items.filter((x) => x.list).map(dailyView)),
+      openCount,
+      deps: [['Recovery codes screen on web', 'web-app'], ['Recovery codes screen on iOS', 'ios-app'], ['Release 2.4 regression and sign-off', 'api-repo']].map(([name, repo]) => ({ name, repo })),
+      planOpen: s.plan, planLabel: s.plan ? 'Hide the planning phase' : 'Planning phase · 46 messages · Tue 1 to Wed 2 Dec',
+      togglePlan: () => this.setState({ plan: !s.plan }),
+      editCard: {
+        domId: 'card-1606', label: 'Approval', title: 'Approve this act?', hasMeta: true, meta: 'ios-app · Pending',
+        lines: [{ text: 'Update Recovery codes screen on iOS to revision 3 · Acme Platform › Passkey sign-in · Pending, attempt 0' }, { text: 'Reason: “10 codes, Ulrich in chat”. The change applies at its first attempt.' }],
+        hasDiff: true, diff: [{ text: '- The screen lists the 8 recovery codes with a copy button.', add: false }, { text: '+ The screen lists the 10 recovery codes with a copy button.', add: true }],
+        hasActions: true, hasReceipt: !!s.edit, receipt: s.edit === 'saved' ? 'Revision 3 saved · ' + s.editT + ' · reason: “10 codes, Ulrich in chat”' : s.edit === 'rejected' ? 'Rejected · ' + s.editT + ' · the agent gets a blocked call' : '',
+        buttons: s.edit ? [] : [{ label: 'Approve', primary: true, fn: () => this.decideEdit('saved') }, { label: 'Reject', primary: false, fn: () => this.decideEdit('rejected') }]
+      },
+      retireCard: {
+        title: 'Apply draft v8 · Passkey sign-in → Acme Platform', line: 'Add 0 nodes · Update 0 · Retire 1',
+        retired: [{ text: '- Web end-to-end tests for sign-in · Pending, attempt 0' }],
+        summary: 'Other nodes of Acme Platform: 0, unchanged · Removed dependencies 0 · Drift 0 · Problems 0',
+        reason: { text: s.reason8, editing: s.reasonEdit, toggle: () => this.setState({ reasonEdit: !s.reasonEdit }), change: (e) => this.setState({ reason8: e.target.value }) },
+        withdraw: {
+          warn: s.outside ? 'This draft changes nodes of other features: followup-1a2b.md. Edit the draft.' : '',
+          canRetire: !s.outside && !s.a8, note: 'Retire these 1 nodes. A retirement is final.',
+          buttons: [{ label: 'Retire and apply', primary: true, fn: () => this.decide8('applied') }, { label: 'Cancel', primary: false, fn: () => this.decide8('canceled') }],
+          toggle: { label: 'Preview: the draft also edits an outside node', fn: () => this.setState({ outside: !s.outside }) },
+          outside: s.outside, outsideButtons: [{ label: 'Edit the draft', primary: false, fn: () => this.setState({ outside: !s.outside }) }],
+          done: !!s.a8, doneText: s.a8 === 'applied' ? '1 node retired from Acme Platform · ' + s.a8t : 'Canceled · ' + s.a8t
+        }
+      },
+      backHref: this.back.href, backLabel: this.back.label,
+      noSubmit: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

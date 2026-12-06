@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Item card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<section aria-label="{{ aria }}" style="{{ boxStyle }}">
+<div style="{{ headStyle }}"><span style="font-weight:600">{{ it.kind }} · {{ it.title }}</span><sc-if value="{{ it.hasMeta }}" hint-placeholder-val="{{ true }}"><span>{{ it.meta }}</span></sc-if></div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13.5px">{{ it.why }}</div>
+<sc-if value="{{ it.open }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ it.hasRec }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px"><strong>Recommended:</strong> {{ it.rec }}</div></sc-if>
+<sc-if value="{{ it.hasActs }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ acts }}" as="a" hint-placeholder-count="2"><sc-if value="{{ a.isLink }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" data-nav="{{ a.nav }}" style="{{ a.style }}">{{ a.label }}</a></sc-if><sc-if value="{{ a.isButton }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ a.fn }}" style="{{ a.style }}">{{ a.label }}</button></sc-if></sc-for></div></sc-if>
+<sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;background:#f6f7f5;border-radius:8px;padding:8px 12px">{{ it.note }}</div></sc-if>
+<sc-if value="{{ it.confirming }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;background:#fbfcfb;border:1px solid #eef1ee;border-radius:8px;padding:8px 10px">{{ it.confirmText }} <button type="button" onClick="{{ it.doConfirm }}" style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;font:inherit">{{ it.confirmLabel }}</button><button type="button" onClick="{{ it.cancelConfirm }}" style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font:inherit">Cancel</button></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{ it.waiting }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:#2d5878">{{ it.waitText }}<button type="button" onClick="{{ it.simulate }}" style="border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;color:#2d5878">Preview: the merge arrives</button></div>
+</sc-if>
+<sc-if value="{{ it.resolved }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:13px;color:#1f6f5c;font-weight:500">{{ it.receipt }}</div>
+</sc-if>
+</div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"item":{"editor":null},"kind":{"editor":"enum","options":["blocked","merge","linkupdate"],"default":"blocked"},"sample":{"editor":"enum","options":["open","resolved"],"default":"open"},"$preview":{"width":640,"height":181}}'>
+class Component extends DCLogic {
+  sample(kind, mode) {
+    const none = () => {};
+    const base = { open: true, waiting: false, resolved: false, receipt: '', waitText: '', confirming: false, confirmText: '', confirmLabel: '', doConfirm: none, cancelConfirm: none, simulate: none };
+    const cases = {
+      blocked: { kind: 'Blocked', title: 'Add recovery codes', meta: 'round 3 of 3 failed in attempt 1', why: 'Round 3 of 3 failed in attempt 1. Blocker B1: the codes are stored as plain text, because the requirement names no hash.', rec: 'change the requirement to “Store each code as an argon2id hash.”', acts: [{ label: 'Unblock with this change', primary: true, fn: none }, { label: 'Override as success', primary: false, fn: none }, { label: 'Discard', primary: false, fn: none }] },
+      merge: { kind: 'Merge', title: 'Pull request #42 · Add password reset', meta: 'External.Requested', why: 'The assessment passed. The node completes when the pull request merges. KanthorD does not merge.', rec: 'review and merge on GitHub.', acts: [{ label: 'Open on GitHub', primary: true, fn: none }] },
+      linkupdate: { kind: 'Link update', title: 'Hoa in #release-2-4', meta: 'Passkey screen on web · Executing, attempt 1', why: 'Hoa: “Show a passkey banner on the web sign-in page too.” The thread links the node Passkey screen on web, which runs now.', rec: 'update the node now. Attempt 1 keeps revision 4; the change applies at the next attempt.', acts: [{ label: 'Update node for the next attempt', primary: true, fn: none }, { label: 'Reply in the thread (planned)', primary: false, fn: none }] }
+    };
+    const item = { ...base, ...cases[kind] };
+    return mode === 'resolved' ? { ...item, open: false, resolved: true, receipt: 'Attempt 3 opened · 09:13' } : item;
+  }
+  renderVals() {
+    const kind = this.props.kind ?? 'blocked';
+    const raw = this.props.item ?? this.sample(kind, this.props.sample || 'open');
+    const acts = (raw.acts ?? []).map((a) => ({ href: '', nav: '', fn: null, ...a, isLink: !!a.href, isButton: !a.href, style: (a.href ? 'display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box;' : 'font:inherit;') + 'min-height:36px;padding:0 12px;border-radius:8px;' + (a.primary ? 'border:1px solid #1f6f5c;background:#1f6f5c;color:#fff' : 'border:1px solid #d9ded9;background:#fff;color:#1d2421') }));
+    const it = { meta: '', rec: '', note: '', label: '', open: true, waiting: false, resolved: false, receipt: '', waitText: '', confirming: false, confirmText: '', confirmLabel: '', doConfirm: null, cancelConfirm: null, simulate: null, ...raw, hasMeta: !!raw.meta, hasRec: !!raw.rec, hasNote: !!raw.note, hasActs: acts.length > 0 };
+    const blocked = kind === 'blocked' && !it.resolved;
+    return {
+      it, acts, aria: it.label || it.title,
+      boxStyle: "font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55;background:#fff;border-radius:12px;overflow:hidden;border:1px solid " + (blocked ? '#e3c9a4' : '#d9ded9'),
+      headStyle: 'padding:10px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:13px;' + (it.resolved ? 'background:#f6f7f5;color:#1d2421' : blocked ? 'background:#f6ead9;color:#7a470c' : 'background:#fbfcfb;color:#1d2421')
+    };
+  }
+}
+</script>
+</body>
+</html>

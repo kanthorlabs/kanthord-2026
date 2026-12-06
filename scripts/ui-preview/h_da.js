@@ -1,0 +1,27 @@
+const { load, parse, check } = require('./h_core.js');
+const { C, tpl } = load('DailyAgents.dc.html');
+const tree = parse(tpl);
+const miss = new Set(); const st = { n: 0 };
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+const c = new C({}); c.setState(c.seed('approvals'));
+let v = check(c, tree, 'approvals', miss, st);
+const sched = v.thread.find((t) => t.isSched);
+ok(sched?.senderLine?.agent === 'Yumi' && sched?.footer?.at === '16:09' && sched?.scheduleCard?.title === 'Scheduled by Yumi', 'schedule card');
+const schedId = c.state.items.find((i) => i.kind === 'sched')?.id;
+const order = (b) => b?.map((x) => x.label).join();
+ok(order(v.thread.find((t) => t.isApproval)?.approvalCard?.buttons) === 'Reject,Approve', 'DA4 approval card order Reject,Approve');
+ok(order(v.needRows[0]?.buttons) === 'Reject,Approve', 'DA3 needs row order Reject,Approve');
+c.setState(c.seed('call'));
+ok(order(c.renderVals().thread.find((t) => t.isApproval)?.approvalCard?.buttons) === 'Edit the request,Reject,Approve', 'DA4 handoff approval order Edit the request,Reject,Approve');
+c.setState(c.seed('approvals'));
+ok(sched?.scheduleCard?.lines?.map((l) => l.text + (l.time || '') + (l.tail || '')).join('|') === 'Reminder · Mon 7 Dec 09:00|“Check the empty-list fix of Issue 117”|Chat Daily' && sched?.scheduleCard?.buttons?.map((b) => b.label).join() === 'Edit,Cancel the reminder', 'card lines and buttons');
+ok(v.thread.filter((t) => t.isApproval).length === 1 && !v.thread.some((t) => t.isApproval && /schedule/.test(t.approvalCard.question)), 'one approval, none for a schedule');
+ok(v.pillLabel === 'Needs you · 14' && v.needRows.length === 1 && /^Approval · \S/.test(v.needRows[0]?.status?.detail || ''), 'needs count 14 ' + v.pillLabel + ' rows ' + v.needRows.length);
+{ const a = new C({}); a.setState(a.seed('approvals')); let av = check(a, tree, 'a1', miss, st); const edit = av.thread.find((t) => t.isSched)?.scheduleCard?.buttons?.find((b) => b.label === 'Edit'); ok(!!edit && edit.isButton === true && !edit.isLink, 'A1 Edit is a button'); if (edit) edit.fn(); av = check(a, tree, 'a1 edit', miss, st); const after = av.thread.find((t) => t.isSched); ok(after?.scheduleCard?.hasForm === true && after?.scheduleCard?.form?.when === 'mon 09:00', 'A1 form opens with when mon 09:00'); }
+sched?.scheduleCard?.buttons?.[1]?.fn();
+v = check(c, tree, 'deleted', miss, st);
+const done = v.thread.find((t) => t.isSched);
+ok(done?.scheduleCard?.receipt?.head === 'Canceled' && done?.scheduleCard?.receipt?.time === '16:11' && done?.scheduleCard?.receiptId === 'receipt-card-' + schedId && !done?.scheduleCard?.hasButtons, 'cancel receipt ' + JSON.stringify(done?.scheduleCard?.receipt));
+ok(!JSON.stringify(c.renderVals()).includes('Approve this schedule'), 'no schedule approval text left');
+console.log('da fails', fails, 'missing', miss.size, [...miss].slice(0, 5));
+process.exit(fails || miss.size ? 1 : 0);

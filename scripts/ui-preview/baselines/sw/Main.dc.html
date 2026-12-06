@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Daily</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+input[aria-invalid="true"]{border-color:#b7700f}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:600;font-size:16px">Daily</span><span style="font-size:12.5px;color:#5d6963">Sat 5 Dec · the orchestrator</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<div role="group" aria-label="{{ stripGroup }}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<div data-popup="true" style="position:relative;display:inline-flex;align-items:center">
+<button type="button" id="stripchip" onClick="{{ onStrip }}" aria-expanded="{{ stripExpanded }}" aria-controls="strippop" style="{{ stripStyle }}">{{ stripText }}</button>
+<sc-if value="{{ stripOpen }}" hint-placeholder-val="{{ false }}">
+<section id="strippop" aria-label="{{ stripTitle }}" style="position:absolute;right:0;top:100%;margin-top:6px;width:360px;max-width:80vw;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);z-index:30;overflow:hidden;text-align:left;font-weight:400">
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-weight:600">{{ stripTitle }}</span><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<sc-if value="{{ stripFull }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:#5d6963">{{ stripModel }}</div><div style="font-size:13px;font-weight:500">{{ stripState }}</div></sc-if>
+<div style="font-size:13px;color:#5d6963">{{ stripContext }}</div>
+<sc-if value="{{ stripHasCompact }}" hint-placeholder-val="{{ true }}"><div style="font-size:13px;color:#5d6963">{{ stripCompact }}</div></sc-if>
+<div style="font-size:13px;color:#5d6963">{{ stripAuto }}</div>
+</div>
+<sc-if value="{{ stripShowStart }}" hint-placeholder-val="{{ true }}"><div style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-if value="{{ stripHasGo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ stripGo }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500">Go to the approval</button></sc-if>
+<button type="button" onClick="{{ stripAsk }}" aria-disabled="{{ stripFreshOff }}" aria-describedby="{{ stripFreshDesc }}" style="{{ stripFreshStyle }}">Start a fresh context</button>
+</div>
+<sc-if value="{{ stripReasonShow }}" hint-placeholder-val="{{ false }}"><div id="startreason" style="font-size:12.5px;color:#7a470c">{{ stripReason }}</div></sc-if>
+</div></sc-if>
+<sc-if value="{{ stripConfirming }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Confirm a fresh context" style="padding:12px 16px;background:#fbfcfb;border-top:1px solid #eef1ee;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:13px">Yumi starts a new session and no longer reads the messages above. They stay here. Your schedule and Needs you stay.</div>
+<div style="display:flex;gap:8px">
+<button type="button" onClick="{{ stripYes }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Start fresh</button>
+<button type="button" onClick="{{ stripNo }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421">Cancel</button>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</div>
+<a href="#needs-you" onClick="{{ onPill }}" style="min-height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:15px;border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c;font-weight:500;font-size:13px;text-decoration:none">Needs you · {{ openCount }}</a>
+</div>
+</header>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<a href="DailyDay.dc.html" style="align-self:center;font-size:12.5px;color:#3c4641;background:#eef1ee;border-radius:12px;padding:4px 12px;text-decoration:none">Fri 4 Dec · 41 messages · 2 items carried to today · Open the day</a>
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div>Today · Sat 5 Dec<div style="flex:1;height:1px;background:#1f6f5c"></div></div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 08:05</div>
+<dc-import name="StatusGroup" group="{{ dailyStatus }}" hint-size="100%,720px"></dc-import>
+</div>
+
+<div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px">Where is Passkey sign-in now?</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">Yumi</strong> · 09:14</div>
+<div>11 of 28 nodes are completed. 3 run now. 3 are blocked, and all 3 are in Needs you.</div>
+<dc-import name="StatusGroup" group="{{ yumiStatus }}" hint-size="100%,720px"></dc-import>
+</div>
+
+<sc-if value="{{ hasFresh }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div><span style="text-align:center">{{ freshText }}</span><div style="flex:1;height:1px;background:#1f6f5c"></div></div><div style="font-size:12px;color:#5d6963;text-align:center">From KanthorD state at {{ freshAt }}</div></div>
+</sc-if>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ noSubmit }}">
+<div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="ask" style="position:absolute;left:-9999px">Message Daily</label>
+<input id="ask" placeholder="Message Daily · / for commands · @ to hand off to a chat or an agent" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+<div style="flex:1 1 260px;max-width:300px;display:flex"><dc-import name="Diary" active="today" hint-size="100%,900px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.base = Date.UTC(2026, 11, 5, 0, 0);
+    this.minute = 60000;
+    this.hour = 3600000;
+    this.dayMs = 86400000;
+    this.dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    this.dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    this.monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.monthKeys = this.monthNames.map((x) => x.toLowerCase());
+    this.rules = ['day', 'weekday'].concat(this.dayKeys);
+    this.horizon = 30 * this.dayMs;
+    this.zoneOffset = 7;
+    this.notTime = 'is not a time. Use 14:00, mon, mon 09:00, tomorrow or +2h.';
+    this.notRepeat = 'is not a repeat. Use every day, every weekday or every mon.';
+    this.minuteError = 'The minute takes one number. An item runs at most once an hour.';
+    this.utcError = 'This pattern has no single UTC pattern. Split it into two items, or pick another hour.';
+    this.noRunError = 'This pattern runs on no day in the next 30 days.';
+    this.cronExample = 'Use five fields: minute hour day month weekday. Example: cron "30 8 * * 1-5".';
+    const chat = (label, href) => ({ type: 'link', label, href: href || 'MissionChat.dc.html' });
+    const external = (label) => ({ type: 'link', label, href: '#', external: true });
+    const act = (label, result, confirm, confirmLabel) => ({ type: 'act', label, result, confirm, confirmLabel });
+    const discard = (held) => act('Discard', 'Discarded', held ? held + ' until you remove the dependency.' : null, 'Confirm discard');
+    const override = act('Override as success', 'Overridden as success', 'The change does not land on main. Override anyway?', 'Confirm override');
+    this.items = [
+      { id: 'b1', sec: 'work', quick: false, age: -320, count: 1, badge: 'Blocked · review limit', title: 'Add recovery codes', project: 'Acme Platform', holds: 'Holds Recovery codes screen on web +2', since: 'since Fri',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'Blocker B1: the codes are stored as plain text, because the requirement names no hash.'],
+        suggestion: 'Suggested by the Escalation agent (planned): change the requirement to “Store each code as an argon2id hash.”',
+        acts: [chat('Edit in Passkey sign-in'), act('Unblock with this change', 'Attempt 2 opened'), override, discard('Recovery codes screen on web and 2 more nodes stay Pending')], reason: 'Requirement names argon2id' },
+      { id: 'm', sec: 'work', quick: true, age: 80, count: 2, badge: 'Merge × 2', title: '2 pull requests wait for your merge', project: 'Acme Platform', holds: 'Holds Release 2.4 regression and sign-off',
+        facts: ['#42 Add password reset · api-repo', '#47 CDN header for well-known · infra', 'Review passed. KanthorD does not merge (landing: human).'],
+        acts: [{ type: 'github', label: 'Open 2 on GitHub' }, { type: 'check', label: 'Check now' }] },
+      { id: 'p', sec: 'work', quick: true, age: 125, count: 2, badge: 'Paused · environment × 2', title: '2 nodes paused on box-mac', project: 'Acme Mobile', holds: 'Holds Release 2.4.1 regression',
+        facts: ['Crash list screen · Crash detail screen', '3 of 3 failures. Environment failed: “xcodebuild: Xcode 16.2 not found”. The last run ended at 01:40 on box-mac.', 'One more failure pauses each node again.'],
+        acts: [act('Resume both', 'Resumed · 2 nodes Available'), chat('Open worker box-mac', 'Team.dc.html'), discard('Release 2.4.1 regression stays Pending')], reason: 'Xcode 16.2 installed on box-mac' },
+      { id: 'c', sec: 'work', quick: true, age: 210, count: 1, badge: 'Blocked · merge conflict', title: 'Session revoke on passkey removal', project: 'Acme Platform', holds: 'Holds Web end-to-end tests for sign-in',
+        facts: ['Conflict with main in src/auth/session.ts. No failure counted.'],
+        acts: [act('Restart from main', 'Attempt 2 opened from main'), act('Continue on the node branch', 'Attempt 2 opened on the node branch'), discard('Web end-to-end tests for sign-in stays Pending')],
+        reason: 'Restart from main after the conflict', note: 'Restart from main: the old branch and its pull request stay open. Close them on GitHub.' },
+      { id: 'q', sec: 'work', quick: true, age: 370, count: 1, badge: 'Question · planned', title: 'Keep the field ip_address in the export?', project: 'Acme Platform › Plan · Data export', holds: 'Holds the Data export plan',
+        facts: ['Jeremy asks in Plan · Data export. LEGAL-88 is still open. Node 3 of the draft needs the final field list.'],
+        acts: [act('Drop ip_address', 'Answer sent: drop ip_address'), act('Keep ip_address', 'Answer sent: keep ip_address'), chat('Open the chat', 'PlanResume.dc.html')] },
+      { id: 'v', sec: 'work', quick: false, age: 50, count: 1, badge: 'Blocked · verification', title: 'Backfill credential ids', project: 'Acme Platform', holds: 'Holds Drop legacy TOTP columns',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'pnpm migrate:check failed: “212 duplicate emails”.'],
+        acts: [chat('Open in Passkey sign-in'), override, discard('Drop legacy TOTP columns stays Pending')], reason: 'Override: duplicates handled outside KanthorD' },
+      { id: 'pl', sec: 'work', quick: false, age: 280, count: 1, badge: 'Blocked · plan conflict', title: 'Remove the agent.open flag', project: 'KanthorD', holds: 'Holds LB5 worker pool metrics',
+        facts: ['The requirement keeps agent.open for one release. The criterion says that no code reads agent.open.', 'KanthorD does not rework a plan defect.'],
+        acts: [chat('Fix the plan in Worker V3 build', '#'), discard('LB5 worker pool metrics stays Pending')] },
+      { id: 'mn', sec: 'none', quick: true, age: -50, count: 1, badge: 'Mention', title: 'Issue 117 · Linh: “also handle the empty list”', project: 'Acme Platform', holds: '', since: 'since Fri',
+        facts: ['Linh · trusted author · github.com', 'Linked nodes: none.'],
+        acts: [act('Done', 'Done'), act('Snooze to Mon 7 Dec', 'Snoozed to Mon 7 Dec'), external('Open on GitHub')], reason: 'Read' },
+      { id: 'f', sec: 'none', quick: true, age: 30, count: 2, badge: 'Follow-up × 2', title: '2 ended nodes got comments', project: 'Acme Platform', holds: '',
+        facts: ['Approve creates a new node that copies the plan and reads the comment.'],
+        proposals: ['Recovery email template (Completed) · Minh: “add the Vietnamese copy”', 'Rate limit on reset request (Completed) · Linh: “limit per IP too”'],
+        acts: [chat('Approve with change in Passkey sign-in')] },
+      { id: 'pr', sec: 'none', quick: true, age: 160, count: 1, badge: 'Blocked · PR not merged', title: 'Release notes 2.4.1 · #89', project: 'Acme Mobile', holds: '',
+        facts: ['Pull request #89 ended without a merge.', 'Reason line (planned): “Changes requested by <reviewer>”.'],
+        acts: [act('Start attempt 2', 'Attempt 2 opened on the node branch'), override, discard(null)], reason: 'Address the review on #89' },
+      { id: 'tb', sec: 'none', quick: false, age: 320, count: 1, badge: 'Paused · turn budget', title: 'Symbolicate crash reports', project: 'Acme Mobile', holds: '',
+        facts: ['3 runs in a row hit the turn budget with no task passed.'],
+        acts: [chat('Split in Crash triage', '#'), act('Resume for one more run', 'Resumed · Available'), discard(null)], reason: 'One more run' },
+      { id: 'sr1', sec: 'none', quick: true, age: 540, count: 1, badge: 'Reminder', title: '“Reply to the Bakery client about the footer copy”', project: 'Bakery client › Site refresh', holds: '', since: 'since 09:00',
+        facts: ['Set Fri 4 Dec 17:30 in Bakery client › Site refresh.'],
+        acts: [act('Done', 'Done'), act('Snooze to 14:00', 'Snoozed to Sat 5 Dec 14:00'), { type: 'edit', label: 'Edit' }, chat('Open the chat', '#')] },
+      { id: 'sr6', sec: 'none', quick: true, age: -60, count: 1, badge: 'Reminder', title: '“Check the LA7 run in Worker V3 build”', project: 'KanthorD › Worker V3 build', holds: '', since: 'since Fri',
+        facts: ['Repeats every weekday 08:45. Next run Mon 7 Dec 08:45.'],
+        acts: [act('Done', 'Done'), act('Snooze to 14:00', 'Snoozed to Sat 5 Dec 14:00'), { type: 'edit', label: 'Edit' }, chat('Open the chat', '#')] },
+      { id: 'sm1', sec: 'none', quick: true, age: 450, count: 1, badge: 'Not run · scheduled act', title: 'Resume Crash detail screen', project: 'Acme Mobile › Crash triage', holds: '', since: 'since 07:30',
+        facts: ['KanthorD was not running at 07:30. It started at 07:50.', 'It paused after 3 of 3 failures. One more failure pauses it again.'],
+        acts: [act('Run now', 'Resumed', 'Resume Crash detail screen now? It is Paused at attempt 1. It goes to Available.', 'Resume'), act('Cancel', 'Canceled')] }
+    ];
+    const hash = typeof location !== 'undefined' ? location.hash : '';
+    const hashRow = /^#needs-(?!you$)([a-z0-9]+)$/.exec(hash);
+    const hashNeeds = /^#needs-[a-z0-9]+$/.test(hash);
+    this.reminderText = 'Reply to the Bakery client about the footer copy';
+    this.state = { fold: hashNeeds ? { 'dailycomps-needs-you': false } : {}, reminders: this.startReminders(), editId: null, draft: null, draft0: null, editError: '', editField: '', editPreview: [], focus: hashRow ? hashRow[1] : null, done: {}, wait: {}, checked: {}, confirm: null, props: {}, project: 'All', clock: 552, view: 'state', showAll: false, stripOpen: false, stripConfirm: false, fresh: '' };
+    this.timers = [];
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    this.timers.forEach(clearTimeout);
+  }
+  focusLater(el) {
+    if (typeof document === 'undefined') return;
+    this.timers.push(setTimeout(() => { if (el && el.isConnected && el.focus) el.focus(); }, 0));
+  }
+  escape() {
+    if (this.state.editId) { this.stopEdit(); return; }
+    if (!this.state.stripOpen) return;
+    this.setState({ stripOpen: false, stripConfirm: false });
+    this.focusLater(this.stripTrigger);
+  }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup], #ask') : null;
+    if (hit || !this.state.stripOpen) return;
+    this.setState({ stripOpen: false, stripConfirm: false });
+  }
+  onStrip(e) {
+    if (!this.state.stripOpen) this.stripTrigger = e && e.currentTarget ? e.currentTarget : null;
+    this.setState({ stripOpen: !this.state.stripOpen, stripConfirm: false });
+  }
+  freshContext() {
+    const clock = Math.max(this.state.clock, 554) + 1;
+    const t = String(Math.floor(clock / 60)).padStart(2, '0') + ':' + String(clock % 60).padStart(2, '0');
+    this.setState({ clock, fresh: t, stripOpen: false, stripConfirm: false });
+  }
+  stripProps() {
+    const s = this.state;
+    const fresh = !!s.fresh;
+    return {
+      stripGroup: 'Agents', stripText: 'Yumi', stripExpanded: s.stripOpen ? 'true' : 'false', onStrip: (e) => this.onStrip(e), stripOpen: s.stripOpen,
+      stripState: 'Idle', stripStyle: 'min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:13px;font-weight:500', stripHasGo: false, stripGo: () => {}, stripFreshOff: 'false', stripFreshDesc: '', stripFreshStyle: 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500', stripReasonShow: false, stripReason: '',
+      stripTitle: 'Yumi · ops@1 · main agent of Daily', stripFull: true, stripModel: 'Model claude-opus-4-5 · effort medium',
+      stripContext: fresh ? 'Size known after the next answer.' : 'Context 38% of 200k tokens',
+      stripHasCompact: !fresh, stripCompact: 'Compacted 3 times · last at 08:52. Each message stays in this chat.',
+      stripAuto: 'Yumi compacts by itself near ' + Math.round((200000 - 16384) / 200000 * 100) + '%.',
+      stripShowStart: !s.stripConfirm, stripAsk: () => this.setState({ stripConfirm: true }),
+      stripConfirming: s.stripConfirm, stripYes: () => this.freshContext(), stripNo: () => this.setState({ stripConfirm: false }),
+      hasFresh: fresh, freshAt: s.fresh, freshText: 'Fresh context at ' + s.fresh + '. Yumi no longer reads the messages above. They stay here.',
+      onOutside: (e) => this.onOutside(e)
+    };
+  }
+  now() { const c = this.state.clock + 1; return [c, String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0')]; }
+  ordered() {
+    const proj = this.state.project;
+    return this.items.filter((x) => proj === 'All' || x.project.startsWith(proj))
+      .sort((a, b) => (a.sec === b.sec ? 0 : a.sec === 'work' ? -1 : 1) || (a.quick === b.quick ? 0 : a.quick ? -1 : 1) || a.age - b.age);
+  }
+  nextAfter(id, done) { const n = this.ordered().find((x) => !done[x.id] && x.id !== id); return n ? n.id : null; }
+  finish(id, result) {
+    const [clock, t] = this.now();
+    const done = { ...this.state.done, [id]: result + ' · ' + t };
+    this.setState({ clock, done, confirm: null, focus: this.nextAfter(id, done) });
+  }
+  onPill(e) {
+    this.revealFold('dailycomps-needs-you', e);
+  }
+  toggleFold(domId) {
+    const fold = this.state.fold;
+    this.setState({ fold: { ...fold, [domId]: fold[domId] === false } });
+  }
+  revealFold(domId, e) {
+    if (e && e.preventDefault) e.preventDefault();
+    this.setState({ fold: { ...this.state.fold, [domId]: false } });
+    this.focusButton(domId);
+  }
+  focusButton(domId) {
+    if (typeof document === 'undefined') return;
+    setTimeout(() => { const b = document.getElementById(domId + '-btn'); if (b) { b.scrollIntoView({ block: 'nearest' }); b.focus(); } }, 0);
+  }
+  run(x, a, k) {
+    if (a.type === 'github') { const [clock, t] = this.now(); this.setState({ clock, wait: { ...this.state.wait, [x.id]: 'Opened on GitHub at ' + t + '. Each node completes when GitHub reports its merge.' } }); return; }
+    if (a.type === 'check') { const [clock, t] = this.now(); this.setState({ clock, checked: { ...this.state.checked, [x.id]: 'Checked at ' + t + ': no merge yet.' } }); return; }
+    if (a.type === 'edit') { this.openEdit(x.id); return; }
+    if (a.confirm) { this.setState({ confirm: { id: x.id, k } }); return; }
+    this.finish(x.id, a.result);
+  }
+  decideProposal(x, i, approve) {
+    const props = { ...this.state.props, [x.id + i]: approve ? 'Approved' : 'Rejected' };
+    const all = x.proposals.map((_, j) => props[x.id + j]);
+    if (all.every(Boolean)) {
+      const ap = all.filter((v) => v === 'Approved').length;
+      this.setState({ props });
+      this.finish(x.id, ap + ' approved, ' + (all.length - ap) + ' rejected');
+      return;
+    }
+    this.setState({ props });
+  }
+  editNow(ahead) { return this.base + (this.state.clock + (ahead ? 1 : 0)) * this.minute; }
+  closeForm() {
+    this.setState({ editId: null, draft: null, draft0: null, editError: '', editField: '', editPreview: [] });
+  }
+  focusIds(ids) {
+    if (typeof document === 'undefined') return;
+    this.timers.push(setTimeout(() => { const el = ids.map((id) => document.getElementById(id)).find(Boolean); if (el && el.focus) el.focus(); }, 0));
+  }
+  startReminders() {
+    const repeat = { pattern: '45 8 * * 1-5', raw: false };
+    return {
+      sr1: { text: this.reminderText, at: this.base + 9 * this.hour, repeat: null, whenText: '', changed: '' },
+      sr6: { text: 'Check the LA7 run in Worker V3 build', at: this.nextOccurrence(repeat, this.base + 552 * this.minute), repeat, whenText: 'every weekday 08:45', changed: '' }
+    };
+  }
+  openEdit(id) {
+    const r = this.state.reminders[id];
+    const draft = { text: r.text, target: '', when: r.repeat ? r.whenText : this.clockOf(r.at) };
+    this.setState({ editId: id, draft, draft0: { ...draft }, editError: '', editField: '', editPreview: this.previewLines({ at: r.at, repeat: r.repeat }, { off: false, dueAt: r.repeat || r.at > this.editNow(false) ? null : r.at, openRun: '' }) });
+    this.focusIds(['edit-what-' + id]);
+  }
+  editField(name, value) {
+    const s = this.state;
+    const r = s.reminders[s.editId];
+    const patch = { draft: { ...s.draft, [name]: value } };
+    if (s.editField === name) { patch.editError = ''; patch.editField = ''; }
+    if (name === 'when') {
+      const check = value.trim() === s.draft0.when ? { ok: true, at: r.at, repeat: r.repeat } : this.whenCheck(value, this.editNow(false));
+      if (check.ok) patch.editPreview = this.previewLines(check, { off: false, dueAt: check.repeat || r.at > this.editNow(false) ? null : r.at, openRun: '' });
+    }
+    this.setState(patch);
+  }
+  editIssues() {
+    const s = this.state;
+    const out = { change: null };
+    const text = s.draft.text.trim();
+    if (!text) out.text = 'Write the text of the reminder.';
+    else if (text.length > 500) out.text = 'A reminder holds at most 500 characters.';
+    if (s.draft.when.trim() !== s.draft0.when) {
+      const check = this.whenCheck(s.draft.when, this.editNow(true));
+      if (check.ok) out.change = check;
+      else out.when = check.error;
+    }
+    return out;
+  }
+  blurEdit(domId) {
+    const field = domId.startsWith('edit-what-') ? 'text' : 'when';
+    const issue = this.editIssues()[field];
+    if (issue) this.setState({ editError: issue, editField: field });
+  }
+  saveEdit() {
+    const s = this.state;
+    const issues = this.editIssues();
+    const field = ['text', 'when'].find((f) => issues[f]);
+    if (field) { this.setState({ editError: issues[field], editField: field }); return; }
+    const text = s.draft.text.trim();
+    const id = s.editId;
+    const old = s.reminders[id];
+    if (text !== old.text || issues.change) {
+      const reminder = issues.change ? { ...old, text, at: issues.change.at, repeat: issues.change.repeat, whenText: s.draft.when.trim() } : { ...old, text };
+      if (issues.change) {
+        this.setState({ reminders: { ...s.reminders, [id]: reminder } });
+        this.finish(id, 'Changed to ' + (issues.change.repeat ? this.repeatLabel(issues.change.repeat) : this.longOf(issues.change.at)));
+      } else {
+        const [clock, t] = this.now();
+        this.setState({ clock, reminders: { ...s.reminders, [id]: { ...reminder, changed: 'Changed · ' + t } } });
+      }
+    }
+    this.closeForm();
+    this.focusIds(['editbtn-' + id, 'receipt-' + id]);
+  }
+  stopEdit() {
+    const id = this.state.editId;
+    this.closeForm();
+    this.focusIds(['editbtn-' + id]);
+  }
+  whenCheck(text, now) {
+    const tokens = text.trim().split(/\s+/).filter(Boolean);
+    const when = this.parseWhen(tokens, now);
+    if (!when.ok) return { ok: false, error: this.whenError(when) };
+    if (when.used < tokens.length) return { ok: false, error: this.whenError({ bad: tokens.slice(when.used).join(' ') }) };
+    if (!when.repeat && when.at - now > this.horizon) return { ok: false, error: 'Pick a time within 30 days.' };
+    return { ok: true, at: when.at, repeat: when.repeat };
+  }
+  previewLines(check, extra) {
+    if (!check.repeat) return [extra.dueAt === check.at ? 'Due ' + this.longOf(check.at) + '. It waits in Needs you.' : 'Runs ' + this.longOf(check.at) + '.'];
+    const head = this.repeatLabel(check.repeat);
+    const utc = this.utcLine(check.repeat);
+    if (extra.off) return [head, utc, 'Turned off. Turn on to start the runs.'];
+    return [head, this.nextLine(check.repeat, check.at), utc].concat(extra.openRun ? ['The open run of ' + extra.openRun + ' stays open.'] : []);
+  }
+  parseClock(token) {
+    const m = (token || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    const mi = Number(m[2]);
+    return h < 24 && mi < 60 ? [h, mi] : null;
+  }
+  parseWhen(tokens, now) {
+    const first = (tokens[0] || '').toLowerCase();
+    const start = this.dayStart(now);
+    if (first === 'cron') return this.parseCronWhen(tokens, now);
+    if (first === 'every') {
+      const rule = (tokens[1] || '').toLowerCase();
+      if (!this.rules.includes(rule)) return { ok: false, used: 0, at: 0, bad: tokens[1] || 'every', repeatError: true };
+      const second = tokens[2] || '';
+      const clock = this.parseClock(second);
+      if (!clock && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = clock || [9, 0];
+      const dow = rule === 'day' ? '*' : rule === 'weekday' ? '1-5' : String(this.dayKeys.indexOf(rule));
+      const repeat = { pattern: [hm[1], hm[0], '*', '*', dow].join(' '), raw: false };
+      return { ok: true, used: clock ? 3 : 2, at: this.nextOccurrence(repeat, now), repeat };
+    }
+    const rel = first.match(/^\+(\d+)([hm])$/);
+    if (rel && Number(rel[1]) > 0) return { ok: true, used: 1, at: now + Number(rel[1]) * (rel[2] === 'h' ? this.hour : this.minute), repeat: null };
+    const clock = this.parseClock(first);
+    if (clock) {
+      let at = start + clock[0] * this.hour + clock[1] * this.minute;
+      if (at <= now) at += this.dayMs;
+      return { ok: true, used: 1, at, repeat: null };
+    }
+    const weekday = this.dayKeys.indexOf(first);
+    if (first === 'tomorrow' || weekday >= 0) {
+      const second = tokens[1] || '';
+      const next = this.parseClock(second);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = next || [9, 0];
+      const used = next ? 2 : 1;
+      if (first === 'tomorrow') return { ok: true, used, at: start + this.dayMs + hm[0] * this.hour + hm[1] * this.minute, repeat: null };
+      for (let k = 0; k <= 7; k++) {
+        const at = start + k * this.dayMs + hm[0] * this.hour + hm[1] * this.minute;
+        if (new Date(at).getUTCDay() === weekday && at > now) return { ok: true, used, at, repeat: null };
+      }
+    }
+    const month = this.monthKeys.indexOf((tokens[1] || '').toLowerCase());
+    if (/^\d{1,2}$/.test(first) && month >= 0) {
+      const third = tokens[2] || '';
+      const next = this.parseClock(third);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(third)) return { ok: false, used: 0, at: 0, bad: third };
+      const hm = next || [9, 0];
+      const day = Number(first);
+      const year = new Date(now).getUTCFullYear();
+      let at = Date.UTC(year, month, day, hm[0], hm[1]);
+      if (new Date(at).getUTCDate() !== day) return { ok: false, used: 0, at: 0, bad: tokens[0] + ' ' + tokens[1] };
+      if (at <= now) at = Date.UTC(year + 1, month, day, hm[0], hm[1]);
+      return { ok: true, used: next ? 3 : 2, at, repeat: null };
+    }
+    return { ok: false, used: 0, at: 0, bad: tokens[0] || '' };
+  }
+  parseCronWhen(tokens, now) {
+    const rest = tokens.slice(1);
+    const opening = /^["“]/;
+    const closing = /["”]$/;
+    const fail = (bad, cronError) => ({ ok: false, used: 0, at: 0, bad, cronError });
+    if (!rest.length || !opening.test(rest[0])) return fail(rest[0] || '', 'invalid');
+    const end = rest.findIndex((t, i) => closing.test(t) && (i > 0 || t.length > 1));
+    if (end < 0) return fail(rest.slice(0, 5).join(' ').replace(opening, ''), 'invalid');
+    const pattern = rest.slice(0, end + 1).join(' ').replace(opening, '').replace(closing, '');
+    const c = this.parseCron(pattern);
+    if (!c.ok) return fail(pattern, c.error);
+    const first = this.cronRuns(c.pattern, now, 1)[0];
+    if (!first || first - now > this.horizon) return fail(pattern, 'none');
+    if (!this.utcPattern(c.pattern)) return fail(pattern, 'utc');
+    return { ok: true, used: end + 2, at: first, repeat: { pattern: c.pattern, raw: true } };
+  }
+  whenError(when) {
+    if (when.cronError === 'minute') return this.minuteError;
+    if (when.cronError === 'none') return this.noRunError;
+    if (when.cronError === 'utc') return this.utcError;
+    if (when.cronError === 'invalid') return '“' + when.bad + '” is not a cron pattern. ' + this.cronExample;
+    return '“' + when.bad + '” ' + (when.repeatError ? this.notRepeat : this.notTime);
+  }
+  nextOccurrence(rep, from) { return this.cronRuns(rep.pattern, from, 1)[0] || from + this.dayMs; }
+  repeatCommand(rep) {
+    const s = rep.raw ? null : this.shortcutOf(rep.pattern);
+    return s ? 'every ' + s.rule + ' ' + s.clock : 'cron "' + rep.pattern + '"';
+  }
+  shortcutOf(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.dom.text !== '*' || c.mon.text !== '*') return null;
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    const days = [...c.dow.set].sort((a, b) => a - b);
+    if (days.length === 7) return { rule: 'day', clock };
+    if (days.join() === '1,2,3,4,5') return { rule: 'weekday', clock };
+    if (days.length === 1) return { rule: this.dayKeys[days[0]], clock };
+    return null;
+  }
+  dk(ms) { return Math.floor((ms - this.base) / this.dayMs); }
+  dayStart(ms) { return this.base + this.dk(ms) * this.dayMs; }
+  pad(n) { return String(n).padStart(2, '0'); }
+  parseField(text, spec) {
+    const set = new Set();
+    for (const part of text.split(',')) {
+      const m = part.match(/^(?:(\*)|([^-*/]+)(?:-([^-*/]+))?)(?:\/(\d+))?$/);
+      if (!m) return null;
+      const step = m[4] === undefined ? 1 : Number(m[4]);
+      if (step < 1) return null;
+      let a = spec.lo;
+      let b = spec.hi;
+      if (!m[1]) {
+        a = this.cronValue(m[2], spec);
+        if (a === null) return null;
+        b = m[3] === undefined ? a : this.cronValue(m[3], spec);
+        if (b === null || b < a) return null;
+        if (m[3] === undefined && m[4] !== undefined) return null;
+      }
+      for (let v = a; v <= b; v += step) set.add(spec.dow && v === 7 ? 0 : v);
+    }
+    return { set, text, star: text[0] === '*', single: /^[^*,\-/]+$/.test(text) };
+  }
+  cronValue(token, spec) {
+    const key = token.toLowerCase();
+    if (/^\d+$/.test(key)) { const n = Number(key); return n >= spec.lo && n <= spec.hi ? n : null; }
+    const i = spec.names ? spec.names.indexOf(key) : -1;
+    return i >= 0 ? i + spec.base : null;
+  }
+  parseCron(pattern) {
+    const parts = pattern.trim().split(/\s+/);
+    const spec = [{ lo: 0, hi: 59 }, { lo: 0, hi: 23 }, { lo: 1, hi: 31 }, { lo: 1, hi: 12, names: this.monthKeys, base: 1 }, { lo: 0, hi: 7, names: this.dayKeys, base: 0, dow: true }];
+    if (parts.length !== 5) return { ok: false, error: 'invalid' };
+    const f = parts.map((p, i) => this.parseField(p, spec[i]));
+    if (f.some((x) => !x)) return { ok: false, error: 'invalid' };
+    if (!f[0].single) return { ok: false, error: 'minute' };
+    return { ok: true, pattern: parts.join(' '), minute: [...f[0].set][0], hours: f[1].set, hourSingle: f[1].single, dom: f[2], mon: f[3], dow: f[4] };
+  }
+  cronDayOk(c, ms) {
+    const d = new Date(ms);
+    const domOk = c.dom.set.has(d.getUTCDate());
+    const dowOk = c.dow.set.has(d.getUTCDay());
+    const dayOk = !c.dom.star && !c.dow.star ? domOk || dowOk : domOk && dowOk;
+    return c.mon.set.has(d.getUTCMonth() + 1) && dayOk;
+  }
+  cronRuns(pattern, from, count) {
+    const c = this.parseCron(pattern);
+    const out = [];
+    if (!c.ok) return out;
+    const hours = [...c.hours].sort((a, b) => a - b);
+    const start = Math.floor(from / this.dayMs) * this.dayMs;
+    for (let k = 0; k <= 800 && out.length < count; k++) {
+      const day = start + k * this.dayMs;
+      if (!this.cronDayOk(c, day)) continue;
+      for (const h of hours) {
+        const at = day + h * this.hour + c.minute * this.minute;
+        if (at > from && out.length < count) out.push(at);
+      }
+    }
+    return out;
+  }
+  utcPattern(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok) return null;
+    const shifts = new Set();
+    const hours = [...c.hours].map((h) => {
+      shifts.add(h - this.zoneOffset < 0 ? -1 : 0);
+      return (h - this.zoneOffset + 24) % 24;
+    });
+    const hourText = c.hourSingle ? String(hours[0]) : this.fmtSet(hours, 24);
+    const domFree = c.dom.set.size === 31;
+    const monFree = c.mon.set.size === 12;
+    const dowFree = c.dow.set.size === 7;
+    const join = (dom, dow) => [c.minute, hourText, dom, c.mon.text, dow].join(' ');
+    if (domFree && monFree && dowFree) return join(c.dom.text, c.dow.text);
+    if (shifts.size > 1) return null;
+    if (!shifts.has(-1)) return join(c.dom.text, c.dow.text);
+    if (!monFree && (domFree || !c.dow.star)) return null;
+    if (!domFree && ([...c.dom.set].some((d) => d < 2 || d > 27) || (c.dow.star && !dowFree))) return null;
+    const dom = domFree ? c.dom.text : this.fmtSet([...c.dom.set].map((d) => d - 1));
+    const dow = dowFree ? c.dow.text : this.fmtSet([...c.dow.set].map((d) => (d + 6) % 7), 7);
+    return join(dom, dow);
+  }
+  fmtSet(values, size) {
+    const list = [...new Set(values)].sort((a, b) => a - b);
+    if (size && list.length === size) return '*';
+    const parts = [];
+    for (let i = 0; i < list.length;) {
+      let j = i;
+      while (j + 1 < list.length && list[j + 1] === list[j] + 1) j += 1;
+      if (j - i >= 2) parts.push(list[i] + '-' + list[j]);
+      else for (let k = i; k <= j; k++) parts.push(String(list[k]));
+      i = j + 1;
+    }
+    return parts.join(',');
+  }
+  nextRuns(rep, at) { return this.cronRuns(rep.pattern, at - 1, 3); }
+  runLabel(ms) {
+    const year = new Date(ms).getUTCFullYear();
+    return year === new Date(this.base).getUTCFullYear() ? this.longOf(ms) : this.dayOf(ms) + ' ' + year + ' ' + this.clockOf(ms);
+  }
+  nextLine(rep, at, limit) { return 'Next: ' + this.nextRuns(rep, at).filter((x) => !limit || x <= limit).map((x) => this.runLabel(x)).join(' · '); }
+  readingOf(pattern) {
+    const s = this.shortcutOf(pattern);
+    const full = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    if (s) return 'every ' + (s.rule === 'day' || s.rule === 'weekday' ? s.rule : full[this.dayKeys.indexOf(s.rule)]) + ' ' + s.clock;
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.mon.text !== '*') return '';
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    if (c.dom.text === '*' && c.dow.text !== '*') return 'at ' + clock + ' on ' + [...c.dow.set].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((i) => this.dayNames[i]).join(', ');
+    if (c.dom.text !== '*' && c.dow.text === '*' && c.dom.set.size <= 6) return 'at ' + clock + ' on day ' + [...c.dom.set].sort((a, b) => a - b).join(', ') + ' of the month';
+    return '';
+  }
+  repeatLabel(rep) {
+    const reading = this.readingOf(rep.pattern);
+    return reading ? reading + ' · ' + rep.pattern : rep.pattern;
+  }
+  utcLine(rep) { return 'UTC pattern ' + this.utcPattern(rep.pattern); }
+  clockOf(ms) { const d = new Date(ms); return this.pad(d.getUTCHours()) + ':' + this.pad(d.getUTCMinutes()); }
+  dayOf(ms) { const d = new Date(ms); return this.dayNames[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + this.monthNames[d.getUTCMonth()]; }
+  longOf(ms) { return this.dayOf(ms) + ' ' + this.clockOf(ms); }
+  renderVals() {
+    const s = this.state;
+    const primary = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff';
+    const second = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421';
+    const linkPrimary = 'min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;text-decoration:none';
+    const linkSecond = 'min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none';
+    const pill = (on) => 'min-height:28px;padding:0 10px;border-radius:14px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+    const filtered = s.project !== 'All';
+    const rows = this.ordered();
+    const focus = s.focus === null ? (rows.find((x) => !s.done[x.id]) || {}).id : s.focus;
+    const noForm = {
+      aria: '', hasText: false, text: '', onText: () => {}, textId: '', textInvalid: 'false', textDescribe: '', hasTarget: false, target: '', onTarget: () => {}, targetId: '', targetInvalid: 'false', targetDescribe: '',
+      when: '', onWhen: () => {}, whenId: '', whenInvalid: 'false', whenDescribe: '', whenHint: '', hintId: '', previewId: '', facts: [], preview: [], hasError: false, error: '', errorId: '', onSubmit: () => {}, onStop: () => {}, onBlur: () => {}
+    };
+    const invalid = (name) => (s.editError && s.editField === name ? 'true' : 'false');
+    const editForm = (x) => ({
+      aria: 'Edit the reminder for ' + this.longOf(s.reminders[x.id].at),
+      hasText: true, text: s.draft.text, onText: (e) => this.editField('text', e.target.value), textId: 'edit-what-' + x.id, textInvalid: invalid('text'), textDescribe: invalid('text') === 'true' ? 'edit-error-' + x.id : '',
+      hasTarget: false, target: '', onTarget: () => {}, targetId: '', targetInvalid: 'false', targetDescribe: '',
+      when: s.draft.when, onWhen: (e) => this.editField('when', e.target.value), whenId: 'edit-when-' + x.id, whenInvalid: invalid('when'),
+      whenDescribe: ['edit-hint-' + x.id, 'edit-preview-' + x.id].concat(invalid('when') === 'true' ? ['edit-error-' + x.id] : []).join(' '),
+      whenHint: 'Examples: 14:00, tomorrow 10:00, mon 09:00, every weekday 08:30, cron "30 8 * * 1-5"', hintId: 'edit-hint-' + x.id, previewId: 'edit-preview-' + x.id,
+      facts: [{ text: 'Chat Bakery client › Site refresh' }],
+      preview: s.editPreview.map((text) => ({ text })),
+      hasError: !!s.editError, error: s.editError, errorId: 'edit-error-' + x.id,
+      onSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.saveEdit(); }, onStop: () => this.stopEdit(), onBlur: (e) => this.blurEdit(e.target.id)
+    });
+    const row = (x) => {
+      const isDone = !!s.done[x.id];
+      const expanded = !isDone && focus === x.id;
+      const conf = s.confirm && s.confirm.id === x.id ? x.acts[s.confirm.k] : null;
+      const subParts = [filtered ? '' : x.project, x.holds].filter(Boolean);
+      return {
+        badge: x.badge, title: s.reminders[x.id] ? '“' + s.reminders[x.id].text + '”' : x.title, sub: subParts.join(' · ') || 'Holds nothing', since: x.since || '', hasSince: !!x.since && !isDone,
+        domId: 'needs-' + x.id,
+        rowStyle: 'border-bottom:1px solid #eef1ee;' + (expanded ? 'background:#fbfcfb;box-shadow:inset 3px 0 0 #1f6f5c' : ''),
+        expanded, isDone, receipt: s.done[x.id] || '', receiptId: 'receipt-' + x.id,
+        hasForm: s.editId === x.id, form: s.editId === x.id ? editForm(x) : noForm,
+        facts: x.facts.map((t) => ({ text: t })), hasSuggestion: !!x.suggestion, suggestion: x.suggestion || '',
+        proposals: (x.proposals || []).map((t, i) => ({ text: t, open: !s.props[x.id + i], decided: !!s.props[x.id + i], result: s.props[x.id + i] || '', approve: () => this.decideProposal(x, i, true), reject: () => this.decideProposal(x, i, false) })),
+        hasWait: !!s.wait[x.id], waitText: s.wait[x.id] || '', arrive: () => this.finish(x.id, 'Merged · 2 nodes completed'),
+        hasConfirm: !!conf, confirmText: conf ? conf.confirm : '', confirmLabel: conf ? conf.confirmLabel : '',
+        confirmYes: () => this.finish(x.id, conf.result), confirmNo: () => this.setState({ confirm: null }),
+        showActs: !conf,
+        acts: x.acts.map((a, k) => ({ label: a.label, isChatLink: a.type === 'link' && !a.external, isOtherLink: a.type === 'link' && !!a.external, board: !a.href || a.href === '#' ? 'none' : a.href, isButton: a.type !== 'link' && a.type !== 'edit', isToggle: a.type === 'edit', btnId: 'editbtn-' + x.id, expanded: s.editId === x.id ? 'true' : 'false', href: a.type === 'link' && !a.external && a.href !== '#' ? a.href + '?from=Main.dc.html%23needs-' + x.id : a.href || '#', linkStyle: k === 0 ? linkPrimary : linkSecond, style: k === 0 ? primary : second, fn: () => this.run(x, a, k) })),
+        hasReason: !!x.reason, reason: x.reason || '',
+        hasNote: !!(x.note || s.checked[x.id] || (s.reminders[x.id] && s.reminders[x.id].changed)), note: s.checked[x.id] || (s.reminders[x.id] && s.reminders[x.id].changed) || x.note || '',
+        focus: () => this.setState({ focus: expanded ? 'none' : x.id, confirm: null }),
+        skip: () => this.setState({ focus: this.nextAfter(x.id, s.done), confirm: null })
+      };
+    };
+    const cardCount = 16;
+    const openCount = this.items.filter((x) => !s.done[x.id]).reduce((n, x) => n + x.count, 0);
+    const openIn = (list) => list.filter((x) => !s.done[x.id]).reduce((n, x) => n + x.count, 0);
+    const liftIdx = rows.findIndex((x) => x.id === focus);
+    const shown = s.showAll || liftIdx >= 10 ? rows : rows.slice(0, 10);
+    const hiddenList = rows.slice(shown.length);
+    const sections = [['work', 'Holds work'], ['none', 'Holds nothing']].map(([k, title]) => {
+      const list = shown.filter((x) => x.sec === k);
+      return { title, count: openIn(rows.filter((x) => x.sec === k)), rows: list.map(row) };
+    }).filter((sec) => sec.rows.length);
+    const states = [['Completed', '#1f6f5c'], ['External.Requested', '#6fa596'], ['Executing', '#2d5878'], ['Available', '#8fb3cf'], ['Pending', '#d3d8d3'], ['Blocked', '#b7700f'], ['Discarded', '#9aa29c']];
+    const nodes = [
+      ['Passkey provider research', 'api-repo', 'Completed'], ['Credentials table migration', 'db-migrations', 'Completed'], ['Backfill credential ids', 'db-migrations', 'Blocked'], ['Drop legacy TOTP columns', 'db-migrations', 'Pending'],
+      ['Passkey registration API', 'api-repo', 'Completed'], ['Passkey sign-in API', 'api-repo', 'Executing'], ['Add recovery codes', 'api-repo', 'Blocked'], ['Add password reset', 'api-repo', 'External.Requested'],
+      ['Rate limit on reset request', 'api-repo', 'Completed'], ['Recovery email template', 'api-repo', 'Completed'], ['Reset token audit', 'api-repo', 'Completed'], ['Session revoke on passkey removal', 'api-repo', 'Blocked'],
+      ['WebAuthn origin config', 'infra', 'Completed'], ['CDN header for well-known', 'infra', 'External.Requested'], ['Passkey screen on web', 'web-app', 'Executing'], ['Passkey list in Settings on web', 'web-app', 'Available'],
+      ['Recovery codes screen on web', 'web-app', 'Pending'], ['Password reset screen on web', 'web-app', 'Completed'], ['Settings › Privacy on web', 'web-app', 'External.Requested'], ['Web end-to-end tests for sign-in', 'web-app', 'Pending'],
+      ['Passkey screen on iOS', 'ios-app', 'Executing'], ['Passkey list on iOS', 'ios-app', 'Available'], ['Recovery codes screen on iOS', 'ios-app', 'Pending'], ['Password reset screen on iOS', 'ios-app', 'Completed'],
+      ['Passkey screen on Android', 'android-app', 'Discarded'], ['iOS UI tests for sign-in', 'ios-app', 'Completed'], ['Accessibility check of sign-in screens', 'web-app', 'Completed'], ['Release 2.4 regression and sign-off', 'api-repo', 'Pending']
+    ];
+    const color = Object.fromEntries(states);
+    const stateBar = states.map(([label, c]) => {
+      const count = nodes.filter((n) => n[2] === label).length;
+      return { label, count, style: 'flex:' + count + ' 1 0;background:' + c, dot: 'width:10px;height:10px;border-radius:2px;background:' + c };
+    }).filter((b) => b.count);
+    const cells = nodes.map((n, i) => ({ label: (i + 1) + ' ' + n[0] + ' · ' + n[2], style: 'display:block;aspect-ratio:1;border-radius:3px;background:' + color[n[2]] }));
+    const repoNames = [...new Set(nodes.map((n) => n[1]))];
+    const repos = repoNames.map((r) => {
+      const mine = nodes.filter((n) => n[1] === r);
+      const parts = states.map(([label, c]) => ({ n: mine.filter((n) => n[2] === label).length, c })).filter((p) => p.n).map((p) => ({ style: 'flex:' + p.n + ' 1 0;background:' + p.c }));
+      return { name: r, parts, done: mine.filter((n) => n[2] === 'Completed').length + ' of ' + mine.length + ' done' };
+    });
+    const flags = { isSched: false, isNeeds: false, isPast: false, isStates: false, isNode: false, isFail: false };
+    const comp = (o) => ({ ...flags, ...o });
+    const lines = (list) => list.map((text) => ({ text }));
+    const inNeeds = (id) => (s.done[id] ? ' · ' + s.done[id] : '') + ' · in Needs you';
+    const dueInNeeds = (id) => (s.done[id] ? ' · ' + s.done[id] : ' · due') + ' · in Needs you';
+    const projectNames = ['Acme Platform', 'Acme Mobile', 'KanthorD', 'Bakery client'];
+    const projectOptions = [{ value: 'All', label: 'All · ' + openCount }].concat(projectNames.map((v) => ({ value: v, label: v + ' · ' + openIn(this.items.filter((x) => x.project.startsWith(v))) })));
+    const gridLabel = nodes.length + ' nodes in plan order: ' + stateBar.map((b) => b.count + ' ' + b.label).join(', ');
+    const needsComp = comp({
+      isNeeds: true, isLive: true, notLive: false, heading: 'Needs you · ' + openCount,
+      hasFilter: true, filterId: 'projf', project: s.project, projects: projectOptions,
+      onProject: (e) => this.setState({ project: e.target.value, focus: null, confirm: null, showAll: false }),
+      isEmpty: sections.length === 0, emptyText: filtered ? s.project + ' holds nothing that needs you.' : 'Nothing needs you.',
+      sections, hiddenRows: hiddenList.map((x) => ({ domId: 'needs-' + x.id })), allRows: rows.map((x) => ({ domId: 'needs-' + x.id })),
+      hasMore: hiddenList.length > 0, moreText: 'and ' + hiddenList.length + ' more', onShowAll: () => this.setState({ showAll: true }),
+      showAllLabel: 'Show all ' + openIn(rows) + ' items of Needs you', allDone: openCount === 0
+    });
+    const nameOf = (c) => c.heading.split(' · ')[0];
+    const slugOf = (name) => name.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-');
+    const chevron = (open) => 'flex:none;width:7px;height:7px;border-right:2px solid #1d2421;border-bottom:2px solid #1d2421;transform:rotate(' + (open ? '45deg' : '-45deg') + ');margin:0 4px 2px 2px';
+    const withIds = (base, list) => list.map((c) => {
+      const domId = base + '-' + slugOf(nameOf(c));
+      const open = s.fold[domId] === false;
+      return { ...c, anchorRows: open ? c.hiddenRows || [] : c.allRows || [], domId, bodyId: domId + '-body', btnId: domId + '-btn', open, expanded: open ? 'true' : 'false', chevronStyle: chevron(open), toggle: () => this.toggleFold(domId), showFilter: !!c.hasFilter && open, showViews: !!c.hasViews && open, showClose: !!c.nHasClose && open };
+    });
+    const dailyComps = [
+        comp({
+          isSched: true, isPlanned: false, heading: 'Schedule · 4', isEmpty: false, emptyText: '',
+          sections: [
+            { title: 'Fired before you opened Daily', rows: lines(['07:30 · Resume Crash detail screen · Not run' + inNeeds('sm1')]) },
+            { title: 'Later today', rows: lines(['09:00 · Reminder · “Reply to the Bakery client about the footer copy”', '18:00 · Reminder · “Send the capacity numbers to Minh”']) },
+            { title: 'Still open from earlier days', rows: lines(['Fri 4 Dec 08:45 · Reminder · “Check the LA7 run in Worker V3 build”' + dueInNeeds('sr6')]) }
+          ]
+        }),
+        needsComp
+    ];
+    const dailyStatus = {
+      title: cardCount + ' need you (13 new) · 3 run now · 11 completed since Fri 16:52',
+      aria: 'Yumi · 08:05 · all projects', compsId: 'dailycomps',
+      comps: withIds('dailycomps', dailyComps)
+    };
+    const yumiStatus = {
+      aria: 'Yumi · 09:14 · Acme Platform › Passkey sign-in', compsId: 'yumicomps',
+      comps: withIds('yumicomps', [
+        comp({
+          isStates: true, heading: 'Nodes · ' + nodes.length, isEmpty: false, emptyText: '', hasEmptyLink: false, emptyHref: '', emptyBoard: '', emptyLinkLabel: '',
+          hasViews: true, views: [['state', 'By state'], ['repo', 'By repository']].map(([k, n]) => ({ name: n, pressed: s.view === k ? 'true' : 'false', style: pill(s.view === k), pick: () => this.setState({ view: k }) })),
+          hasNodes: true, stateBar, byState: s.view === 'state', gridLabel, cells, byRepo: s.view === 'repo', repos, hasTable: false
+        })
+      ])
+    };
+    return {
+      ...this.stripProps(),
+      openCount, dailyStatus, yumiStatus, onPill: (e) => this.onPill(e),
+      noSubmit: (e) => e.preventDefault()
+    };
+  }
+}
+</script>
+</body>
+</html>

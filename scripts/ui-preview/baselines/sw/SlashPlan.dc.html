@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Daily · /plan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:600;font-size:16px">{{ chatTitle }}</span><sc-if value="{{ hasChatSub }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;color:#5d6963">{{ chatSub }}</span></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">/plan · planned</span>
+<dc-import name="AgentStrip" strip="{{ agentStrip }}" hint-size="100%,40px"></dc-import>
+<button type="button" onClick="{{ onPill }}" aria-expanded="{{ pillExpanded }}" style="min-height:30px;padding:0 12px;border-radius:15px;border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c;font-weight:500;font-size:13px">{{ pillLabel }}</button>
+</div>
+</header>
+
+<sc-if value="{{ needsOpen }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Needs you" style="background:#fff;border-bottom:1px solid #d9ded9">
+<div style="padding:10px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eef1ee">
+<span id="needshead" tabindex="-1" style="font-weight:600;font-size:15px;outline:none">{{ needsTitle }}</span>
+<button type="button" id="needsclose" onClick="{{ onNeedsClose }}" aria-label="Close Needs you" style="min-height:30px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:12.5px">Close</button>
+</div>
+<sc-for list="{{ needRows }}" as="r" hint-placeholder-count="4"><div style="padding:8px 28px;border-bottom:1px solid #eef1ee;font-size:13px">{{ r.text }}</div></sc-for>
+<div style="padding:10px 28px;font-size:13px;color:#5d6963">The items and their actions are in Needs you on the Main board.</div>
+</section>
+</sc-if>
+
+<div style="padding:10px 28px;background:#fbfcfb;border-bottom:1px solid #d9ded9;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="previewlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Preview scenario</span>
+<div role="group" aria-labelledby="previewlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ scenarios }}" as="o" hint-placeholder-count="6"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="runinlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Run in</span>
+<div role="group" aria-labelledby="runinlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ runIn }}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div>Today · Sat 5 Dec<div style="flex:1;height:1px;background:#1f6f5c"></div></div>
+
+<sc-for list="{{ turns }}" as="t" hint-placeholder-count="1">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{ t.showCmd }}" hint-placeholder-val="{{ true }}"><div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;overflow-wrap:anywhere">{{ t.cmd }}</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{ t.hasSender }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#5d6963"><span><strong style="color:#1d2421">{{ t.sender }}</strong> · {{ t.senderRest }}</span><sc-if value="{{ t.planned }}" hint-placeholder-val="{{ true }}"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></sc-if></div></sc-if>
+<sc-if value="{{ t.isFresh }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div><span style="text-align:center">{{ t.freshText }}</span><div style="flex:1;height:1px;background:#1f6f5c"></div></div></sc-if>
+
+<sc-if value="{{ t.isHandoff }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Handoff" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<div style="padding:10px 16px;border-bottom:1px solid #d9ded9;font-size:13px">To <strong>{{ t.path }}</strong></div>
+<div style="padding:12px 16px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;font-size:13.5px">
+<span style="color:#5d6963">Request</span><span>{{ t.request }}</span>
+<span style="color:#5d6963">Daily attached</span><span>nothing</span>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #eef1ee;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px">
+<div style="display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:3px;background:#1f6f5c"></div>Sent</div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="{{ t.barPicked }}"></div>{{ t.pickedLabel }}</div>
+<div style="display:flex;flex-direction:column;gap:4px"><div style="{{ t.bar3 }}"></div>{{ t.step3Label }}</div>
+</div>
+<div style="padding:10px 16px;border-top:1px solid #eef1ee;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<sc-if value="{{ t.showToPicked }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ t.toPicked }}" style="border:1px dashed #9fb3c4;background:#fff;border-radius:6px;padding:2px 10px;font-size:12px;color:#2d5878">Preview: the chat picks it up</button></sc-if>
+<sc-if value="{{ t.showChatLink }}" hint-placeholder-val="{{ false }}"><a href="{{ t.chatHref }}" data-nav="chat" data-board="{{ t.chatBoard }}" style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none">Open the chat</a></sc-if>
+</div>
+<div style="padding:8px 16px 12px;font-size:13px;color:#1f6f5c;font-weight:500">{{ t.receipt }}</div>
+</section>
+<div style="align-self:flex-start;font-size:12.5px;color:#2d5878;background:#e4edf5;border-radius:8px;padding:4px 10px">{{ t.railNote }}</div>
+</sc-if>
+
+<sc-if value="{{ t.isText }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Plan" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{ t.texts }}" as="x" hint-placeholder-count="1"><div>{{ x.text }}</div></sc-for>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isNoProject }}" hint-placeholder-val="{{ false }}">
+<section aria-label="No project" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+<div>{{ t.npText }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ t.npButtons }}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{ b.pick }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421">{{ b.label }}</button></sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isExists }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Feature chat exists" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:10px">
+<div>{{ t.exText }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+<a href="{{ t.exOpenHref }}" data-nav="chat" data-board="{{ t.exBoard }}" style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;text-decoration:none">{{ t.exOpenLabel }}</a>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isUnknown }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Unknown command" style="background:#fff;border:1px solid #e3c9a4;border-radius:12px;padding:12px 16px">{{ t.unknownText }}</section>
+</sc-if>
+
+<sc-if value="{{ t.isNote }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Note" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px">{{ t.noteText }}</section>
+</sc-if>
+
+<sc-if value="{{ t.hasFooter }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;color:#5d6963">{{ t.footer }}</div></sc-if>
+</div>
+</div>
+</sc-for>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ onSubmit }}">
+<div style="max-width:880px;margin:0 auto;position:relative">
+<sc-if value="{{ showMenu }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Commands" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<div style="padding:8px 14px;font-size:12px;font-weight:600;color:#5d6963;border-bottom:1px solid #eef1ee">Commands</div>
+<sc-for list="{{ menuRows }}" as="m" hint-placeholder-count="4">
+<button type="button" onClick="{{ m.pick }}" style="width:100%;border:0;background:none;text-align:left;padding:7px 14px;display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,2fr);gap:12px;align-items:baseline;font-size:13px">
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ m.cmd }}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5d6963">{{ m.args }}</span>
+<span>{{ m.desc }}<sc-if value="{{ m.planned }}" hint-placeholder-val="{{ false }}"><span style="color:#9a5b12"> · planned</span></sc-if></span>
+</button>
+</sc-for>
+<div style="padding:8px 14px;border-top:1px solid #eef1ee;font-size:12.5px;color:#5d6963">@ sends work to a chat or an agent · Needs you is in the header</div>
+</div>
+</sc-if>
+<sc-if value="{{ showRows }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Completions" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<sc-for list="{{ completionRows }}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{ r.pick }}" style="width:100%;border:0;background:none;text-align:left;padding:7px 14px;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px"><span style="font-weight:500">{{ r.label }}</span><span style="color:#5d6963">· {{ r.desc }}</span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showHint }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Completions" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<div style="padding:7px 14px;font-size:13px;color:#5d6963">{{ hintText }}</div>
+</div>
+</sc-if>
+<div style="display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="ask" style="position:absolute;left:-9999px">{{ composerLabel }}</label>
+<input id="ask" value="{{ input }}" onChange="{{ onInput }}" autocomplete="off" placeholder="{{ placeholder }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+<div style="flex:1 1 260px;max-width:300px;display:flex"><dc-import name="Diary" active="today" hint-size="100%,900px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.projects = [
+      { label: 'Acme Platform', slug: 'acme-platform', features: ['Passkey sign-in', 'Data export'] },
+      { label: 'Acme Mobile', slug: 'acme-mobile', features: ['iOS release train', 'Crash triage'] },
+      { label: 'KanthorD', slug: 'kanthord', features: ['Worker V3 build', 'Untrusted text audit'] },
+      { label: 'Bakery client', slug: 'bakery-client', features: ['Site refresh'] }
+    ];
+    this.featureHref = { 'Passkey sign-in': 'MissionChat.dc.html', 'Data export': 'PlanResume.dc.html' };
+    this.featureChat = 'Passkey sign-in';
+    this.needsDaily = 13;
+    this.needsFeature = 7;
+    this.needsDailyRows = ['Acme Platform · 9 · Data export 1, Passkey sign-in 7, No feature 1', 'Acme Mobile · 3 · Crash triage 2, iOS release train 1', 'KanthorD · 1 · Worker V3 build 1', 'Bakery client · 0'];
+    this.needsFeatureRows = ['Acme Platform · 7 · Passkey sign-in 7'];
+    this.fillerWords = ['a', 'an', 'the'];
+    this.stopWords = ['from', 'for', 'to', 'on', 'in', 'with', 'as', 'by', 'and'];
+    this.commandMenu = [
+      { cmd: '/status', args: '[target] [from=<when>]', desc: 'State now, or what changed since a time', planned: false },
+      { cmd: '/plan', args: '<project> <request>', desc: 'Start a feature chat', planned: true },
+      { cmd: '/schedule', args: '[<when> <what>]', desc: 'Schedule a reminder, a status or an act', planned: true }
+    ];
+    this.scenarioList = [
+      { key: 'new', name: 'New feature chat', cmd: '/plan Acme Platform account deletion from ACME-450', chat: 'daily' },
+      { key: 'missing', name: 'Missing request', cmd: '/plan Acme Mobile', chat: 'daily' },
+      { key: 'nomatch', name: 'No project matches', cmd: '/plan Acme Web redesign the landing page', chat: 'daily' },
+      { key: 'exists', name: 'Name exists', cmd: '/plan Acme Platform passkey sign-in', chat: 'daily' },
+      { key: 'feature', name: 'In a feature chat', cmd: '/plan Acme Platform account deletion from ACME-450', chat: 'feature' },
+      { key: 'nonodes', name: 'Project with no nodes', cmd: '/plan Bakery client online ordering', chat: 'daily' }
+    ];
+    const first = this.scenarioList[0];
+    this.state = this.freshState(first.key, first.chat, false, first.cmd);
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    clearTimeout(this.focusTimer);
+  }
+  focusLater(el) {
+    if (typeof document === 'undefined') return;
+    this.focusTimer = setTimeout(() => { if (el && el.isConnected && el.focus) el.focus(); }, 0);
+  }
+  escape() {
+    const s = this.state;
+    if (s.ctxOpen) {
+      this.setState({ ctxOpen: false, ctxConfirm: false });
+      this.focusLater(this.stripTrigger);
+    }
+    if (s.needsOpen) this.setState({ needsOpen: false });
+  }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup], #ask') : null;
+    if (hit || !this.state.ctxOpen) return;
+    this.setState({ ctxOpen: false, ctxConfirm: false });
+  }
+  onStrip(e) {
+    if (!this.state.ctxOpen) this.stripTrigger = e && e.currentTarget ? e.currentTarget : null;
+    this.setState({ ctxOpen: !this.state.ctxOpen, ctxConfirm: false });
+  }
+  freshContext() {
+    const clock = this.state.clock + 1;
+    const seq = this.state.seq + 1;
+    this.setState({ clock, seq, ctxOpen: false, ctxConfirm: false, turns: this.state.turns.concat([{ id: seq, t: clock, cmd: '', showCmd: false, target: { kind: 'fresh' } }]) });
+  }
+  openNeeds() {
+    if (typeof document !== 'undefined') this.needsTrigger = document.activeElement;
+    this.setState({ needsOpen: true });
+    if (typeof document !== 'undefined') setTimeout(() => { const h = document.getElementById('needshead'); if (h) { h.scrollIntoView({ block: 'nearest' }); h.focus(); } }, 0);
+  }
+  closeNeeds() {
+    this.setState({ needsOpen: false });
+    if (typeof document !== 'undefined') setTimeout(() => { const b = this.needsTrigger; if (b && b.isConnected && b.focus) b.focus(); }, 0);
+  }
+  hhmm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  slugOf(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  shorten(text) {
+    const words = text.split(' ');
+    return words.slice(0, 3).join(' ') + (words.length > 3 ? '…' : '');
+  }
+  titleOf(request) {
+    const words = request.split(' ').filter((w) => w && !this.fillerWords.includes(w.toLowerCase()));
+    const stop = words.findIndex((w, i) => i > 0 && this.stopWords.includes(w.toLowerCase()));
+    const kept = (stop === -1 ? words : words.slice(0, stop)).slice(0, 3);
+    const name = (kept.length ? kept : request.split(' ').slice(0, 3)).join(' ');
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  }
+  matchProject(args) {
+    const lower = args.toLowerCase();
+    const keys = this.projects.flatMap((p) => [p.label, p.slug].map((k) => ({ key: k.toLowerCase(), project: p })));
+    const hits = keys.filter((k) => lower.startsWith(k.key) && (lower.length === k.key.length || /\s/.test(lower[k.key.length])));
+    hits.sort((a, b) => b.key.length - a.key.length);
+    return hits.length ? { project: hits[0].project, length: hits[0].key.length } : null;
+  }
+  rowsFor(query) {
+    const q = query.trim().toLowerCase();
+    const hold = (p) => [p.label.toLowerCase(), p.slug];
+    const prefix = this.projects.filter((p) => hold(p).some((k) => k.startsWith(q)));
+    const inner = this.projects.filter((p) => !prefix.includes(p) && hold(p).some((k) => k.includes(q)));
+    return prefix.concat(inner).slice(0, 8).map((p) => ({ label: p.label, desc: 'project · ' + p.slug }));
+  }
+  handoffTarget(project, request, name) {
+    return { kind: 'handoff', project: project.label, request, name };
+  }
+  parsePlan(args, chat) {
+    if (chat === 'feature') return { kind: 'text', texts: ['/plan works in Daily only. To add work to ' + this.featureChat + ', write it here as plain text.'], planned: true };
+    if (!args) return { kind: 'noProject', args: '', text: 'Add a project and what to plan: /plan <project> <request>.' };
+    const found = this.matchProject(args);
+    if (!found) return { kind: 'noProject', args, text: 'No project name starts “' + this.shorten(args) + '”. Pick a project.' };
+    const project = found.project;
+    const request = args.slice(found.length).trim();
+    if (!request) return { kind: 'text', texts: ['Add what to plan: /plan ' + project.label + ' <request>.'], planned: true, keep: '/plan ' + project.label + ' ' };
+    const name = this.titleOf(request);
+    const same = project.features.find((f) => this.slugOf(f) === this.slugOf(name));
+    if (!same) return this.handoffTarget(project, request, name);
+    return { kind: 'exists', project: project.label, name: same };
+  }
+  parse(text, chat) {
+    const raw = text.trim();
+    if (!raw.startsWith('/')) {
+      return { kind: 'note', text: chat === 'feature' ? 'Plain text goes to Jeremy of this chat. This board previews commands only.' : 'Plain text goes to Yumi as a question, even when it starts with plan. Only /plan creates a feature chat.' };
+    }
+    const m = raw.match(/^(\/\S*)\s*(.*)$/);
+    const name = m[1].toLowerCase();
+    if (name === '/plan') return this.parsePlan(m[2].trim(), chat);
+    if (['/status', '/schedule'].includes(name)) return { kind: 'note', text: name + ' is not part of this preview. The board shows /plan.' };
+    return { kind: 'unknown', name: m[1] };
+  }
+  freshState(key, chat, needsOpen, cmd) {
+    const target = this.parse(cmd, chat);
+    return {
+      scenario: key, chat, turns: [{ id: 1, t: 970, cmd, showCmd: true, target }], seq: 1, clock: 970, input: target.keep || '', needsOpen,
+      cs: {}, ctxOpen: false, ctxConfirm: false
+    };
+  }
+  pick(key) {
+    const sc = this.scenarioList.find((x) => x.key === key);
+    this.setState(this.freshState(key, sc.chat, this.state.needsOpen, sc.cmd));
+  }
+  setChat(chat) {
+    const cmd = this.state.turns[0].cmd;
+    this.setState(this.freshState(this.state.scenario, chat, this.state.needsOpen, cmd));
+  }
+  submit() {
+    const raw = this.state.input.trim().replace(/\s+/g, ' ');
+    if (!raw) return;
+    const chat = this.state.chat;
+    const sc = this.scenarioList.find((x) => x.cmd.toLowerCase() === raw.toLowerCase() && x.chat === chat);
+    this.setState(this.freshState(sc ? sc.key : '', chat, this.state.needsOpen, raw));
+  }
+  cardState(id, o) { return { ...this.state.cs, [id]: { ...(this.state.cs[id] || {}), ...o } }; }
+  stageOf(id) { return (this.state.cs[id] || {}).stage || 0; }
+  turnOf(id) { return this.state.turns.find((x) => x.id === id); }
+  toPicked(id) {
+    if (this.stageOf(id) === 0) this.setState({ cs: this.cardState(id, { stage: 1 }) });
+  }
+  agentStrip(feature, hasFresh) {
+    const s = this.state;
+    const title = feature ? 'Plan · ' + this.featureChat : 'Yumi · ops@1 · main agent of Daily';
+    const chip = {
+      triggerId: 'stripchip', onTrigger: (e) => this.onStrip(e), expanded: s.ctxOpen ? 'true' : 'false', popId: 'strippop', reasonId: 'startreason',
+      waits: false, hasDot: false, dotColor: '', text: feature ? 'Plan · ' + this.featureChat : 'Yumi',
+      hasStop: false, onStop: () => {}, stopAria: '',
+      showPop: !!s.ctxOpen, popAria: title, popAlign: 'right',
+      popTitle: title, hasLine2: false, line2: '', modelLine: !feature ? 'Model claude-opus-4-5 · effort medium' : '', stateLine: !feature ? 'Idle' : '', contextLine: !feature && hasFresh ? 'Size known after the next answer.' : 'Context 38% of 200k tokens',
+      hasCompactLine: !feature && !hasFresh, compactLine: 'Compacted 3 times · last at 15:12. Each message stays in this chat.', hasFail: false, failLine: '', autoLine: (feature ? 'This chat' : 'Yumi') + ' compacts by itself near ' + Math.round((200000 - 16384) / 200000 * 100) + '%.',
+      hasFooter: !feature, hasStopBtn: false, onStopBtn: () => {}, hasGo: false, onGo: () => {}, hasSessionLink: false, sessionHref: '', sessionAria: '',
+      hasFresh: !feature && !s.ctxConfirm, onFresh: () => this.setState({ ctxConfirm: true }), freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '',
+      hasConfirm: !feature && !!s.ctxConfirm, confirmText: 'Yumi starts a new session and no longer reads the messages above. They stay here. Your schedule and Needs you stay.',
+      onYes: () => this.freshContext(), onNo: () => this.setState({ ctxConfirm: false })
+    };
+    return { groupLabel: feature ? 'Context' : 'Agents', chips: [chip], hasMore: false, moreLabel: '', moreAria: '', moreExpanded: 'false', moreOpen: false, moreId: '', onMore: () => {}, moreRows: [] };
+  }
+  renderVals() {
+    const s = this.state;
+    const noop = () => {};
+    const pill = (on) => 'min-height:28px;padding:0 10px;border-radius:14px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+    const bar = (on) => 'height:5px;border-radius:3px;background:' + (on ? '#1f6f5c' : '#d9ded9');
+    const feature = s.chat === 'feature';
+    const hasFresh = s.turns.some((x) => x.target.kind === 'fresh');
+    const senderName = feature ? 'Jeremy' : 'Yumi';
+    const blank = {
+      sender: senderName, senderRest: '', planned: false, showCmd: true, hasSender: true, isFresh: false, freshText: '', hasFooter: true, footer: '',
+      isHandoff: false, isText: false, isNoProject: false, isExists: false, isUnknown: false, isNote: false,
+      path: '', request: '', receipt: '', barPicked: '', pickedLabel: '', bar3: '', step3Label: '',
+      showToPicked: false, toPicked: noop, showChatLink: false, chatHref: 'PlanFresh.dc.html?from=SlashPlan.dc.html', chatBoard: 'PlanFresh.dc.html', railNote: '',
+      texts: [], npText: '', npButtons: [],
+      exText: '', exOpenLabel: '', exOpenHref: '', exBoard: '',
+      unknownText: '', noteText: ''
+    };
+
+    const handoffItem = (t) => {
+      const g = t.target;
+      const stage = this.stageOf(t.id);
+      const tm = this.hhmm(t.t);
+      return {
+        senderRest: tm + ' · handoff', planned: true,
+        footer: 'From KanthorD state at ' + tm + ' · Jeremy works in the new chat',
+        isHandoff: true, path: g.project + ' › Plan · ' + g.name + ' (new chat)', request: g.request, receipt: 'Chat created · ' + tm,
+        barPicked: bar(stage >= 1), pickedLabel: stage >= 1 ? 'Picked up' : 'Waiting for the chat',
+        bar3: bar(false), step3Label: 'No result yet',
+        showToPicked: stage === 0, toPicked: () => this.toPicked(t.id),
+        showChatLink: stage >= 1,
+        railNote: 'Rail · New chat in ' + g.project + ' › Plan · ' + g.name
+      };
+    };
+
+    const existsItem = (t) => {
+      const g = t.target;
+      return {
+        planned: true, isExists: true, senderRest: this.hhmm(t.t) + ' · plan',
+        exText: g.project + ' › Plan · ' + g.name + ' exists. For a new feature, start the request with other words.',
+        exOpenLabel: 'Open Plan · ' + g.name, exOpenHref: this.featureHref[g.name] ? this.featureHref[g.name] + '?from=SlashPlan.dc.html' : '#', exBoard: this.featureHref[g.name] || 'none'
+      };
+    };
+
+    const turns = s.turns.map((t) => {
+      const g = t.target;
+      const tm = this.hhmm(t.t);
+      let body = {};
+      if (g.kind === 'handoff') body = handoffItem(t);
+      else if (g.kind === 'exists') body = existsItem(t);
+      else if (g.kind === 'text') body = { isText: true, planned: true, senderRest: tm + ' · plan', texts: g.texts.map((text) => ({ text })) };
+      else if (g.kind === 'noProject') {
+        body = {
+          isNoProject: true, planned: true, senderRest: tm + ' · plan', npText: g.text,
+          npButtons: this.projects.map((p) => ({ label: p.label, pick: () => this.setState({ input: '/plan ' + p.label + ' ' + g.args }) }))
+        };
+      }
+      else if (g.kind === 'fresh') body = { isFresh: true, hasSender: false, hasFooter: true, footer: 'From KanthorD state at ' + tm, freshText: 'Fresh context at ' + tm + '. Yumi no longer reads the messages above. They stay here.' };
+      else if (g.kind === 'unknown') body = { isUnknown: true, senderRest: tm, unknownText: 'No command ' + g.name + '. Type / to see the commands.' };
+      else body = { isNote: true, sender: 'Preview', hasFooter: false, senderRest: tm, noteText: g.text };
+      return { ...blank, footer: 'From KanthorD state at ' + tm, cmd: t.cmd, showCmd: t.showCmd, ...body };
+    });
+
+    const input = s.input;
+    const planMatch = input.match(/^\/plan\s(.*)$/i);
+    const rest = planMatch ? planMatch[1].trimStart() : '';
+    const found = planMatch ? this.matchProject(rest) : null;
+    const token = input.split(' ')[0].toLowerCase();
+    const menu = this.commandMenu.map((m) => m.cmd === '/status' && feature ? { ...m, args: '[node] [from=<when>]', desc: 'State of ' + this.featureChat + ' now, or what changed since a time' } : m).filter((m) => m.cmd.startsWith(token) && !(feature && m.cmd === '/plan'));
+    const rows = planMatch && !feature && !found ? this.rowsFor(rest) : [];
+    const hinted = found && !feature && rest.length > found.length ? this.parsePlan(rest.trim(), 'daily') : null;
+    return {
+      agentStrip: this.agentStrip(feature, hasFresh),
+      onOutside: (e) => this.onOutside(e),
+      chatTitle: feature ? 'Acme Platform › Plan · ' + this.featureChat : 'Daily', chatSub: 'Sat 5 Dec · the orchestrator', hasChatSub: !feature,
+      placeholder: feature ? 'Message ' + this.featureChat + ' · / for commands' : 'Message Daily · / for commands · @ to hand off to a chat or an agent',
+      composerLabel: feature ? 'Message ' + this.featureChat : 'Message Daily',
+      pillExpanded: s.needsOpen ? 'true' : 'false',
+      pillLabel: feature ? 'Needs you · ' + this.needsFeature + ' in ' + this.featureChat : 'Needs you · ' + this.needsDaily,
+      onPill: () => (this.state.needsOpen ? this.closeNeeds() : this.openNeeds()),
+      needsOpen: !!s.needsOpen,
+      needsTitle: feature ? 'Needs you · ' + this.needsFeature + ' in ' + this.featureChat : 'Needs you · ' + this.needsDaily,
+      needRows: (feature ? this.needsFeatureRows : this.needsDailyRows).map((text) => ({ text })),
+      onNeedsClose: () => this.closeNeeds(),
+      scenarios: this.scenarioList.map((o) => ({ name: o.name, pressed: s.scenario === o.key ? 'true' : 'false', style: pill(s.scenario === o.key), pick: () => this.pick(o.key) })),
+      runIn: [['daily', 'Daily'], ['feature', this.featureChat + ' chat']].map(([k, n]) => ({ name: n, pressed: s.chat === k ? 'true' : 'false', style: pill(s.chat === k), pick: () => this.setChat(k) })),
+      turns,
+      input,
+      onInput: (e) => this.setState({ input: e.target.value }),
+      onSubmit: (e) => { e.preventDefault(); this.submit(); },
+      showMenu: input.startsWith('/') && !/\s/.test(input) && menu.length > 0,
+      menuRows: menu.map((m) => ({ ...m, pick: () => this.setState({ input: m.cmd + ' ' }) })),
+      showRows: rows.length > 0,
+      completionRows: rows.map((r) => ({ ...r, pick: () => this.setState({ input: '/plan ' + r.label + ' ' }) })),
+      showHint: !!hinted,
+      hintText: !hinted ? '' : hinted.kind === 'handoff' ? 'Enter creates ' + hinted.project + ' › Plan · ' + hinted.name : hinted.kind === 'exists' ? hinted.project + ' › Plan · ' + hinted.name + ' exists' : 'Type what to plan'
+    };
+  }
+}
+</script>
+</body>
+</html>

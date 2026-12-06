@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Schedule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+input[aria-invalid="true"]{border-color:#b7700f}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:400;color:#5d6963">Daily ›</span><span style="font-weight:600;font-size:16px">Schedule</span><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:13px"><span style="color:#5d6963">{{ clockLabel }}</span><a href="Main.dc.html" style="text-decoration:none;font-weight:500">Back to Daily</a></div>
+</header>
+
+<div style="padding:10px 28px;background:#fbfcfb;border-bottom:1px solid #d9ded9;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="previewlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Preview state</span>
+<div role="group" aria-labelledby="previewlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ previews }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+
+<div style="flex:1;padding:24px 28px 56px;display:flex;flex-direction:column;gap:22px;max-width:1080px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px">
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#5d6963">Pre-built page · {{ zoneLabel }}</div>
+<h1 style="margin:0;font-size:28px;line-height:1.2;font-weight:600">Schedule · {{ total }}</h1>
+<p style="margin:0;max-width:70ch;color:#3c4641;font-size:13.5px">Every schedule item of yours. A project or feature chat lists its own items. Daily lists all of them.</p>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<label for="scopef" style="font-size:13px;color:#5d6963">Chat</label>
+<select id="scopef" value="{{ scope }}" onChange="{{ onScope }}" style="min-height:32px;border:1px solid #d9ded9;border-radius:8px;padding:0 8px;font:inherit;font-size:13px;background:#fff">
+<sc-for list="{{ scopes }}" as="p" hint-placeholder-count="4"><option value="{{ p.value }}">{{ p.label }}</option></sc-for>
+</select>
+</div>
+</div>
+
+<div role="tablist" aria-label="Schedule lists" onKeyDown="{{ onTabKey }}" style="display:flex;gap:4px;border-bottom:1px solid #d9ded9">
+<sc-for list="{{ tabs }}" as="o" hint-placeholder-count="2"><button type="button" role="tab" id="{{ o.id }}" aria-selected="{{ o.selected }}" aria-controls="{{ o.panelId }}" tabindex="{{ o.index }}" onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+</div>
+
+<div role="tabpanel" id="panel-ongoing" aria-labelledby="tab-ongoing" tabindex="0" style="{{ ongoingStyle }}">
+<sc-if value="{{ ongoingEmpty }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Nothing ongoing" style="background:#fff;border:1px dashed #b9c2bc;border-radius:12px;padding:28px 20px;text-align:center;color:#3c4641">{{ ongoingEmptyText }}</section>
+</sc-if>
+
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<section aria-label="{{ g.title }}" style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:16px;font-weight:600">{{ g.title }} <span style="font-weight:400;color:#5d6963">· {{ g.count }}</span></h2>
+<div style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+<article id="{{ r.domId }}" style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 16px;padding:12px 16px;border-top:1px solid #eef1ee">
+<sc-if value="{{ r.showBody }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column"><span style="font-weight:600">{{ r.whenMain }}</span><sc-if value="{{ r.hasWhenSub }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;color:#5d6963">{{ r.whenSub }}</span></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#5d6963">{{ r.kind }}</span><span style="overflow-wrap:anywhere;font-weight:500">{{ r.what }}</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#5d6963">
+<sc-if value="{{ r.hasContext }}" hint-placeholder-val="{{ true }}"><span>{{ r.context }} ·</span></sc-if>
+<span>from <a href="{{ r.sourceHref }}" data-nav="chat" data-board="{{ r.sourceBoard }}" aria-label="{{ r.sourceAria }}">{{ r.sourceLabel }}</a></span>
+<sc-if value="{{ r.hasState }}" hint-placeholder-val="{{ true }}"><span style="{{ r.stateStyle }}">{{ r.stateLabel }}</span></sc-if>
+</div>
+<sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#7a470c">{{ r.note }}</div></sc-if>
+<sc-if value="{{ r.hasConfirm }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:2px;font-size:13px"><sc-for list="{{ r.confirmLines }}" as="l" hint-placeholder-count="3"><div style="{{ l.style }}">{{ l.text }}</div></sc-for></div></sc-if>
+<sc-if value="{{ r.hasReceipt }}" hint-placeholder-val="{{ false }}"><dc-import name="Receipt" receipt="{{ r.receipt }}" hint-size="100%,24px"></dc-import></sc-if>
+<sc-if value="{{ r.hasNext }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5d6963">{{ r.next }}</div></sc-if>
+<sc-if value="{{ r.hasButtons }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:2px">
+<sc-for list="{{ r.buttons }}" as="b" hint-placeholder-count="3">
+<sc-if value="{{ b.isPlain }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" style="{{ b.style }}">{{ b.label }}</button></sc-if>
+<sc-if value="{{ b.isToggle }}" hint-placeholder-val="{{ false }}"><button type="button" id="{{ b.id }}" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" aria-expanded="{{ b.expanded }}" style="{{ b.style }}">{{ b.label }}</button></sc-if>
+</sc-for>
+</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ r.hasForm }}" hint-placeholder-val="{{ false }}"><div style="grid-column:1 / -1"><dc-import name="ScheduleEditForm" form="{{ r.form }}" hint-size="100%,420px"></dc-import></div></sc-if>
+</article>
+</sc-for>
+</div>
+</section>
+</sc-for>
+
+</div>
+
+<div role="tabpanel" id="panel-completed" aria-labelledby="tab-completed" tabindex="0" style="{{ completedStyle }}">
+<sc-if value="{{ completedEmpty }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Nothing completed" style="background:#fff;border:1px dashed #b9c2bc;border-radius:12px;padding:28px 20px;text-align:center;color:#3c4641">{{ completedEmptyText }}</section>
+</sc-if>
+<sc-if value="{{ hasCompleted }}" hint-placeholder-val="{{ true }}">
+<div style="background:#fbfcfb;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-for list="{{ ended }}" as="e" hint-placeholder-count="4">
+<article id="{{ e.domId }}" style="display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 16px;padding:10px 16px;border-top:1px solid #eef1ee;font-size:13.5px">
+<span style="color:#5d6963">{{ e.whenMain }}</span>
+<div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#5d6963">{{ e.kind }}</span><span style="overflow-wrap:anywhere">{{ e.what }}</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#5d6963">
+<sc-if value="{{ e.hasContext }}" hint-placeholder-val="{{ true }}"><span>{{ e.context }} ·</span></sc-if>
+<span style="{{ e.stateStyle }}">{{ e.stateLabel }}</span><span>{{ e.resultLine }}</span>
+<a href="{{ e.linkHref }}" data-nav="chat" data-board="{{ e.linkBoard }}" aria-label="{{ e.linkAria }}">{{ e.linkLabel }}</a>
+</div>
+<sc-if value="{{ e.hasReason }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5d6963">{{ e.reason }}</div></sc-if>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<div style="font-size:12.5px;color:#5d6963">Completed items stay here for 7 days.</div>
+</div>
+
+<footer style="font-size:12.5px;color:#5d6963;border-top:1px solid #d9ded9;padding-top:14px">{{ footerState }} Text that a model wrote shows as plain text.</footer>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.base = Date.UTC(2026, 11, 5, 0, 0);
+    this.tokenEnd = Date.UTC(2027, 10, 2, 23, 59);
+    this.zoneOffset = 7;
+    this.minute = 60000;
+    this.hour = 3600000;
+    this.dayMs = 86400000;
+    this.dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    this.dayNames = this.dows;
+    this.dayKeys = this.dows.map((x) => x.toLowerCase());
+    this.mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.monthKeys = this.mons.map((x) => x.toLowerCase());
+    this.monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.rules = ['day', 'weekday'].concat(this.dayKeys);
+    this.horizon = 30 * this.dayMs;
+    this.notTime = 'is not a time. Use 14:00, mon, mon 09:00, tomorrow or +2h.';
+    this.notRepeat = 'is not a repeat. Use every day, every weekday or every mon.';
+    this.minuteError = 'The minute takes one number. An item runs at most once an hour.';
+    this.utcError = 'This pattern has no single UTC pattern. Split it into two items, or pick another hour.';
+    this.noRunError = 'This pattern runs on no day in the next 30 days.';
+    this.cronExample = 'Use five fields: minute hour day month weekday. Example: cron "30 8 * * 1-5".';
+    this.chats = {
+      daily: { label: 'Daily', full: 'Daily', href: 'Main.dc.html' },
+      passkey: { label: 'Plan · Passkey sign-in', full: 'Acme Platform › Plan · Passkey sign-in', href: 'Plan.dc.html' },
+      export: { label: 'Plan · Data export', full: 'Acme Platform › Plan · Data export', href: 'PlanResume.dc.html' },
+      team: { label: 'Team · capacity', full: 'Acme Platform › Team · capacity', href: 'Team.dc.html' },
+      crash: { label: 'Crash triage', full: 'Acme Mobile › Crash triage', href: '#' },
+      worker: { label: 'Worker V3 build', full: 'KanthorD › Worker V3 build', href: '#' },
+      audit: { label: 'Untrusted text audit', full: 'KanthorD › Untrusted text audit', href: '#' },
+      site: { label: 'Site refresh', full: 'Bakery client › Site refresh', href: '#' }
+    };
+    this.targetList = [
+      { kind: 'project', label: 'Acme Platform', project: 'Acme Platform' }, { kind: 'project', label: 'Acme Mobile', project: 'Acme Mobile' },
+      { kind: 'project', label: 'KanthorD', project: 'KanthorD' }, { kind: 'project', label: 'Bakery client', project: 'Bakery client' },
+      { kind: 'feature', label: 'Passkey sign-in', project: 'Acme Platform' }, { kind: 'feature', label: 'Data export', project: 'Acme Platform' },
+      { kind: 'feature', label: 'Crash triage', project: 'Acme Mobile' }, { kind: 'feature', label: 'iOS release train', project: 'Acme Mobile' },
+      { kind: 'feature', label: 'Worker V3 build', project: 'KanthorD' }, { kind: 'feature', label: 'Untrusted text audit', project: 'KanthorD' },
+      { kind: 'feature', label: 'Site refresh', project: 'Bakery client' }
+    ];
+    this.endedLabel = { done: 'Done', canceled: 'Canceled', not_run: 'Not run', posted: 'Posted', ran: 'Ran', approval_invalid: 'Not run' };
+    this.state = this.seed('busy');
+    this.onTabKey = (e) => this.tabKey(e);
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    clearTimeout(this.focusTimer);
+  }
+  pad(n) { return String(n).padStart(2, '0'); }
+  cronValue(token, spec) {
+    const key = token.toLowerCase();
+    if (/^\d+$/.test(key)) { const n = Number(key); return n >= spec.lo && n <= spec.hi ? n : null; }
+    const i = spec.names ? spec.names.indexOf(key) : -1;
+    return i >= 0 ? i + spec.base : null;
+  }
+  parseField(text, spec) {
+    const set = new Set();
+    for (const part of text.split(',')) {
+      const m = part.match(/^(?:(\*)|([^-*/]+)(?:-([^-*/]+))?)(?:\/(\d+))?$/);
+      if (!m) return null;
+      const step = m[4] === undefined ? 1 : Number(m[4]);
+      if (step < 1) return null;
+      let a = spec.lo;
+      let b = spec.hi;
+      if (!m[1]) {
+        a = this.cronValue(m[2], spec);
+        if (a === null) return null;
+        b = m[3] === undefined ? a : this.cronValue(m[3], spec);
+        if (b === null || b < a) return null;
+        if (m[3] === undefined && m[4] !== undefined) return null;
+      }
+      for (let v = a; v <= b; v += step) set.add(spec.dow && v === 7 ? 0 : v);
+    }
+    return { set, text, star: text[0] === '*', single: /^[^*,\-/]+$/.test(text) };
+  }
+  parseCron(pattern) {
+    const parts = pattern.trim().split(/\s+/);
+    const spec = [{ lo: 0, hi: 59 }, { lo: 0, hi: 23 }, { lo: 1, hi: 31 }, { lo: 1, hi: 12, names: this.monthKeys, base: 1 }, { lo: 0, hi: 7, names: this.dayKeys, base: 0, dow: true }];
+    if (parts.length !== 5) return { ok: false, error: 'invalid' };
+    const f = parts.map((p, i) => this.parseField(p, spec[i]));
+    if (f.some((x) => !x)) return { ok: false, error: 'invalid' };
+    if (!f[0].single) return { ok: false, error: 'minute' };
+    return { ok: true, pattern: parts.join(' '), minute: [...f[0].set][0], hours: f[1].set, hourSingle: f[1].single, dom: f[2], mon: f[3], dow: f[4] };
+  }
+  cronDayOk(c, ms) {
+    const d = new Date(ms);
+    const domOk = c.dom.set.has(d.getUTCDate());
+    const dowOk = c.dow.set.has(d.getUTCDay());
+    const dayOk = !c.dom.star && !c.dow.star ? domOk || dowOk : domOk && dowOk;
+    return c.mon.set.has(d.getUTCMonth() + 1) && dayOk;
+  }
+  cronRuns(pattern, from, count) {
+    const c = this.parseCron(pattern);
+    const out = [];
+    if (!c.ok) return out;
+    const hours = [...c.hours].sort((a, b) => a - b);
+    const start = Math.floor(from / this.dayMs) * this.dayMs;
+    for (let k = 0; k <= 800 && out.length < count; k++) {
+      const day = start + k * this.dayMs;
+      if (!this.cronDayOk(c, day)) continue;
+      for (const h of hours) {
+        const at = day + h * this.hour + c.minute * this.minute;
+        if (at > from && out.length < count) out.push(at);
+      }
+    }
+    return out;
+  }
+  nextOccurrence(rep, from) { return this.cronRuns(rep.pattern, from, 1)[0] || from + this.dayMs; }
+  nextRuns(rep, at) { return this.cronRuns(rep.pattern, at - 1, 3); }
+  runLabel(ms) {
+    const year = new Date(ms).getUTCFullYear();
+    return year === new Date(this.base).getUTCFullYear() ? this.longOf(ms) : this.dayOf(ms) + ' ' + year + ' ' + this.clockOf(ms);
+  }
+  nextLine(rep, at, limit) { return 'Next: ' + this.nextRuns(rep, at).filter((x) => !limit || x <= limit).map((x) => this.runLabel(x)).join(' · '); }
+  shortcutOf(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.dom.text !== '*' || c.mon.text !== '*') return null;
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    const days = [...c.dow.set].sort((a, b) => a - b);
+    if (days.length === 7) return { rule: 'day', clock };
+    if (days.join() === '1,2,3,4,5') return { rule: 'weekday', clock };
+    if (days.length === 1) return { rule: this.dayKeys[days[0]], clock };
+    return null;
+  }
+  readingOf(pattern) {
+    const s = this.shortcutOf(pattern);
+    const full = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    if (s) return 'every ' + (s.rule === 'day' || s.rule === 'weekday' ? s.rule : full[this.dayKeys.indexOf(s.rule)]) + ' ' + s.clock;
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.mon.text !== '*') return '';
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    if (c.dom.text === '*' && c.dow.text !== '*') return 'at ' + clock + ' on ' + [...c.dow.set].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((i) => this.dayNames[i]).join(', ');
+    if (c.dom.text !== '*' && c.dow.text === '*' && c.dom.set.size <= 6) return 'at ' + clock + ' on day ' + [...c.dom.set].sort((a, b) => a - b).join(', ') + ' of the month';
+    return '';
+  }
+  repeatLabel(rep) {
+    const reading = this.readingOf(rep.pattern);
+    return reading ? reading + ' · ' + rep.pattern : rep.pattern;
+  }
+  repeatCommand(rep) {
+    const s = rep.raw ? null : this.shortcutOf(rep.pattern);
+    return s ? 'every ' + s.rule + ' ' + s.clock : 'cron "' + rep.pattern + '"';
+  }
+  utcPattern(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok) return null;
+    const shifts = new Set();
+    const hours = [...c.hours].map((h) => {
+      shifts.add(h - this.zoneOffset < 0 ? -1 : 0);
+      return (h - this.zoneOffset + 24) % 24;
+    });
+    const hourText = c.hourSingle ? String(hours[0]) : this.fmtSet(hours, 24);
+    const domFree = c.dom.set.size === 31;
+    const monFree = c.mon.set.size === 12;
+    const dowFree = c.dow.set.size === 7;
+    const join = (dom, dow) => [c.minute, hourText, dom, c.mon.text, dow].join(' ');
+    if (domFree && monFree && dowFree) return join(c.dom.text, c.dow.text);
+    if (shifts.size > 1) return null;
+    if (!shifts.has(-1)) return join(c.dom.text, c.dow.text);
+    if (!monFree && (domFree || !c.dow.star)) return null;
+    if (!domFree && ([...c.dom.set].some((d) => d < 2 || d > 27) || (c.dow.star && !dowFree))) return null;
+    const dom = domFree ? c.dom.text : this.fmtSet([...c.dom.set].map((d) => d - 1));
+    const dow = dowFree ? c.dow.text : this.fmtSet([...c.dow.set].map((d) => (d + 6) % 7), 7);
+    return join(dom, dow);
+  }
+  utcLine(rep) { return 'UTC pattern ' + this.utcPattern(rep.pattern); }
+  fmtSet(values, size) {
+    const list = [...new Set(values)].sort((a, b) => a - b);
+    if (size && list.length === size) return '*';
+    const parts = [];
+    for (let i = 0; i < list.length;) {
+      let j = i;
+      while (j + 1 < list.length && list[j + 1] === list[j] + 1) j += 1;
+      if (j - i >= 2) parts.push(list[i] + '-' + list[j]);
+      else for (let k = i; k <= j; k++) parts.push(String(list[k]));
+      i = j + 1;
+    }
+    return parts.join(',');
+  }
+
+  stamp(day, h, m) { return this.base + (day - 5) * this.dayMs + h * this.hour + m * this.minute; }
+  clockOf(ms) { const d = new Date(ms); return this.pad(d.getUTCHours()) + ':' + this.pad(d.getUTCMinutes()); }
+  dayOf(ms) { const d = new Date(ms); return this.dayNames[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + this.monthNames[d.getUTCMonth()]; }
+  longOf(ms) { return this.dayOf(ms) + ' ' + this.clockOf(ms); }
+  dayIndex(ms) { return Math.floor((ms - this.base) / this.dayMs); }
+  cron(pattern, raw) { return { pattern, raw: !!raw }; }
+  mk(o) {
+    return Object.assign({ id: '', kind: 'reminder', act: '', targetKind: '', targetLabel: '', text: '', at: 0, repeat: null, source: 'daily', ctx: '', state: 'scheduled', result: null, note: '', cause: '', receipt: '', next: '', lastOpen: null, wasOpen: false, runNow: false, askOn: false, rev: 0 }, o);
+  }
+  defs(morning) {
+    const mk = (o) => this.mk(o);
+    return [
+      mk({ id: 'm1', kind: 'act', act: 'resume', targetKind: 'node', targetLabel: 'Crash detail screen', ctx: 'Acme Mobile › Crash triage', at: this.stamp(5, 7, 30), state: morning ? 'open' : 'ended', result: morning ? { code: 'missed' } : { code: 'canceled', at: this.stamp(5, 9, 14) }, note: 'KanthorD was not running at 07:30. It started at 07:50.', cause: 'It paused after 3 of 3 failures. One more failure pauses it again.' }),
+      mk({ id: 'r6', text: 'Check the LA7 run in Worker V3 build', at: this.stamp(7, 8, 45), repeat: this.cron('45 8 * * 1-5'), source: 'worker', lastOpen: morning ? { due: this.stamp(4, 8, 45) } : null }),
+      mk({ id: 'r1', text: 'Reply to the Bakery client about the footer copy', at: this.stamp(5, 9, 0), source: 'site', state: morning ? 'open' : 'ended', result: morning ? null : { code: 'done', at: this.stamp(5, 9, 13) } }),
+      mk({ id: 'r2', text: 'Send the capacity numbers to Minh', at: this.stamp(5, 18, 0), source: 'team' }),
+      mk({ id: 'r3', text: 'Check the passkey copy with Hoa', at: this.stamp(6, 10, 0), source: 'passkey' }),
+      mk({ id: 's1', kind: 'status', targetKind: 'project', targetLabel: 'Acme Mobile', at: this.stamp(7, 8, 30), repeat: this.cron('30 8 * * 1-5') }),
+      mk({ id: 's4', kind: 'status', targetKind: 'project', targetLabel: 'KanthorD', at: this.stamp(7, 8, 30), repeat: this.cron('30 8 * * 1,3,5', true), source: 'daily' }),
+      mk({ id: 'r4', text: 'Review the LA7 exit gate result before the Monday sync', at: this.stamp(7, 9, 0) }),
+      mk({ id: 'a1', kind: 'act', act: 'resume', targetKind: 'node', targetLabel: 'Crash list screen', ctx: 'Acme Mobile › Crash triage', at: this.stamp(7, 9, 0) }),
+      mk({ id: 'a2', kind: 'act', act: 'pause', targetKind: 'project', targetLabel: 'Acme Mobile', at: this.stamp(7, 19, 0), repeat: this.cron('0 19 * * 1-5') }),
+      mk({ id: 's2', kind: 'status', targetKind: 'feature', targetLabel: 'Untrusted text audit', at: this.stamp(9, 14, 0), source: 'audit' }),
+      mk({ id: 's3', kind: 'status', targetKind: 'project', targetLabel: 'Acme Platform', at: this.stamp(11, 17, 0), repeat: this.cron('0 17 * * 5'), source: 'team', state: 'off' }),
+      mk({ id: 'r5', text: 'Decide the file format of the Data export', at: this.stamp(14, 9, 0), source: 'export' }),
+      mk({ id: 'e6', text: 'Ask Hoa about Android in 2.4', at: this.stamp(4, 10, 0), source: 'passkey', state: 'ended', result: { code: 'done', at: this.stamp(4, 10, 20) } }),
+      mk({ id: 'e1', text: 'Send the sprint notes to the team', at: this.stamp(4, 9, 0), state: 'ended', result: { code: 'done', at: this.stamp(4, 9, 2) } }),
+      mk({ id: 'e2', text: 'Book the room for the sync with Hoa', at: this.stamp(3, 16, 0), source: 'team', state: 'ended', result: { code: 'canceled', at: this.stamp(3, 15, 40) } }),
+      mk({ id: 'e3', kind: 'act', act: 'resume', targetKind: 'node', targetLabel: 'Crash list screen', ctx: 'Acme Mobile › Crash triage', at: this.stamp(4, 9, 0), source: 'crash', state: 'ended', result: { code: 'done', at: this.stamp(4, 9, 5), found: 'Executing', expected: 'Paused' } }),
+      mk({ id: 'e5', kind: 'status', targetKind: 'feature', targetLabel: 'Worker V3 build', at: this.stamp(4, 8, 30), source: 'worker', state: 'ended', result: { code: 'posted', at: this.stamp(4, 8, 30) } })
+    ];
+  }
+  chatHref(src, id) { return src.href === '#' ? '#' : src.href + '?from=SchedulePage.dc.html%23item-' + id; }
+  chatBoard(src) { return src.href === '#' ? 'none' : src.href; }
+  seed(key) {
+    const morning = key === 'morning';
+    const items = key === 'empty' ? [] : this.defs(morning);
+    return { preview: key, clock: morning ? this.stamp(5, 9, 12) : this.stamp(5, 16, 10), scope: 'all', tab: 'ongoing', items, editId: null, editPlace: '', draft: null, draft0: null, editRev: 0, editError: '', editField: '', editPreview: [] };
+  }
+  pickPreview(key) { this.setState(this.seed(key)); }
+  selectTab(key, focus) {
+    this.setState({ tab: key });
+    if (focus && typeof document !== 'undefined') setTimeout(() => { const el = document.getElementById('tab-' + key); if (el && el.focus) el.focus(); }, 0);
+  }
+  tabKey(e) {
+    const keys = ['ongoing', 'completed'];
+    const at = keys.indexOf(this.state.tab);
+    const move = { ArrowRight: (at + 1) % keys.length, ArrowLeft: (at + keys.length - 1) % keys.length, Home: 0, End: keys.length - 1 }[e.key];
+    if (move === undefined) return;
+    if (e.preventDefault) e.preventDefault();
+    this.selectTab(keys[move], true);
+  }
+  act(id, fn) {
+    const s = this.state;
+    const clock = s.clock + this.minute;
+    const items = s.items.map((i) => {
+      if (i.id !== id) return i;
+      const copy = Object.assign({}, i);
+      copy.wasOpen = copy.wasOpen || copy.state === 'open' || !!copy.lastOpen;
+      const out = fn(copy, clock);
+      out.rev = i.rev + 1;
+      return out;
+    });
+    this.setState({ items, clock });
+  }
+  actText(i) { return (i.act === 'pause' ? 'Pause ' : 'Resume ') + i.targetLabel; }
+  kindLabel(i) {
+    if (i.kind === 'reminder') return 'Reminder';
+    if (i.kind === 'status') return 'Status';
+    return 'Act';
+  }
+  whatOf(i) {
+    if (i.kind === 'reminder') return '“' + i.text + '”';
+    if (i.kind === 'status') return i.targetLabel;
+    return this.actText(i);
+  }
+  wordOf(i) {
+    if (i.kind === 'reminder') return 'reminder';
+    if (i.kind === 'status') return 'status of ' + i.targetLabel;
+    return 'act ' + this.actText(i);
+  }
+  effectOf(i) {
+    if (i.targetKind === 'node') return i.act === 'pause' ? i.targetLabel + ' pauses. Other nodes keep running.' : i.targetLabel + ' goes to Available.';
+    return i.act === 'pause' ? i.targetLabel + ' starts no new work. Running nodes keep running.' : i.targetLabel + ' starts new work again.';
+  }
+  resolvedWhen(i) {
+    const clock = this.clockOf(i.at);
+    if (i.repeat) return this.repeatCommand(i.repeat);
+    const d = new Date(i.at);
+    const idx = this.dayIndex(i.at);
+    if (idx === 0) return clock;
+    if (idx <= 7) return this.dows[d.getUTCDay()].toLowerCase() + ' ' + clock;
+    return d.getUTCDate() + ' ' + this.mons[d.getUTCMonth()].toLowerCase() + ' ' + clock;
+  }
+  editExtras(i) {
+    return { off: i.state === 'off', dueAt: i.state === 'open' && !i.repeat ? i.at : null, openRun: i.lastOpen ? this.longOf(i.lastOpen.due) : '' };
+  }
+  closeForm() {
+    this.setState({ editId: null, editPlace: '', draft: null, draft0: null, editError: '', editField: '', editPreview: [] });
+  }
+  focusIds(ids) {
+    if (typeof document === 'undefined') return;
+    clearTimeout(this.focusTimer);
+    this.focusTimer = setTimeout(() => { const el = ids.map((id) => document.getElementById(id)).find(Boolean); if (el && el.focus) el.focus(); }, 0);
+  }
+  openEdit(id, place) {
+    const i = this.state.items.find((x) => x.id === id);
+    const draft = { text: i.kind === 'reminder' ? i.text : '', target: i.kind === 'status' ? i.targetLabel : '', when: this.resolvedWhen(i) };
+    this.setState({ editId: id, editPlace: place, draft, draft0: { ...draft }, editRev: i.rev, editError: '', editField: '', editPreview: this.previewLines({ at: i.at, repeat: i.repeat }, this.editExtras(i)) });
+    this.focusIds([(i.kind === 'reminder' ? 'edit-what-' : 'edit-target-') + id]);
+  }
+  editField(name, value) {
+    const s = this.state;
+    const i = s.items.find((x) => x.id === s.editId);
+    const patch = { draft: { ...s.draft, [name]: value } };
+    if (s.editField === name) { patch.editError = ''; patch.editField = ''; }
+    if (name === 'when') {
+      const check = value.trim() === s.draft0.when ? { ok: true, at: i.at, repeat: i.repeat } : this.whenCheck(value, s.clock);
+      if (check.ok) patch.editPreview = this.previewLines(check, this.editExtras(i));
+    }
+    this.setState(patch);
+  }
+  resolveTarget(text, source) {
+    const q = text.trim().toLowerCase();
+    const exact = this.targetList.filter((c) => c.label.toLowerCase() === q);
+    const found = q ? (exact.length ? exact : this.targetList.filter((c) => c.label.toLowerCase().includes(q))) : [];
+    if (!found.length) return { kind: 'none' };
+    const project = this.chats[source].full.split(' › ')[0];
+    const inside = source === 'daily' ? found : found.filter((c) => c.project === project);
+    if (!inside.length) return { kind: 'outside', where: this.chats[source].full };
+    return inside.length === 1 ? { kind: 'ok', cand: inside[0] } : { kind: 'choice', cands: inside };
+  }
+  editIssues(i) {
+    const s = this.state;
+    const d = s.draft;
+    const out = { change: null };
+    if (i.kind === 'reminder') {
+      const text = d.text.trim();
+      if (!text) out.text = 'Write the text of the reminder.';
+      else if (text.length > 500) out.text = 'A reminder holds at most 500 characters.';
+    } else {
+      const res = this.resolveTarget(d.target, i.source);
+      if (res.kind === 'ok') out.cand = res.cand;
+      else out.target = this.targetIssue(d.target, res);
+    }
+    if (d.when.trim() !== s.draft0.when) {
+      const check = this.whenCheck(d.when, s.clock + this.minute);
+      if (check.ok) out.change = check;
+      else out.when = check.error;
+    }
+    return out;
+  }
+  blurEdit(domId) {
+    const s = this.state;
+    const field = domId.startsWith('edit-what-') ? 'text' : domId.startsWith('edit-target-') ? 'target' : 'when';
+    const issue = this.editIssues(s.items.find((x) => x.id === s.editId))[field];
+    if (issue) this.setState({ editError: issue, editField: field });
+  }
+  saveEdit() {
+    const s = this.state;
+    const i = s.items.find((x) => x.id === s.editId);
+    if (i.rev !== s.editRev) { this.setState({ editRev: i.rev, editError: 'This item changed while you edited it. Check the values and save again.', editField: '' }); return; }
+    const issues = this.editIssues(i);
+    const field = ['text', 'target', 'when'].find((f) => issues[f]);
+    if (field) { this.setState({ editError: issues[field], editField: field }); return; }
+    const textChanged = i.kind === 'reminder' && s.draft.text.trim() !== i.text;
+    const targetChanged = i.kind === 'status' && (issues.cand.kind !== i.targetKind || issues.cand.label !== i.targetLabel);
+    if (textChanged || targetChanged || issues.change) {
+      this.act(i.id, (copy, t) => {
+        if (textChanged) copy.text = s.draft.text.trim();
+        if (targetChanged) { copy.targetKind = issues.cand.kind; copy.targetLabel = issues.cand.label; }
+        copy.receipt = 'Changed · ' + this.clockOf(t);
+        if (issues.change) {
+          if (copy.state === 'open' && !copy.repeat) { copy.state = 'scheduled'; copy.result = null; copy.receipt = 'Changed to ' + this.longOf(issues.change.at) + ' · ' + this.clockOf(t); }
+          copy.at = issues.change.at;
+          copy.repeat = issues.change.repeat;
+        }
+        return copy;
+      });
+    }
+    this.closeForm();
+    this.focusIds(['editbtn-' + s.editPlace + '-' + i.id, 'receipt-' + s.editPlace + '-' + i.id]);
+  }
+  stopEdit() {
+    const s = this.state;
+    this.closeForm();
+    this.focusIds(['editbtn-' + s.editPlace + '-' + s.editId]);
+  }
+  escape() {
+    if (this.state.editId) this.stopEdit();
+  }
+  fireDue(id) {
+    const s = this.state;
+    const i = s.items.find((x) => x.id === id);
+    this.setState({ items: s.items.map((x) => (x.id === id ? { ...x, state: 'open', rev: x.rev + 1 } : x)), clock: i.at });
+  }
+  whenCheck(text, now) {
+    const tokens = text.trim().split(/\s+/).filter(Boolean);
+    const when = this.parseWhen(tokens, now);
+    if (!when.ok) return { ok: false, error: this.whenError(when) };
+    if (when.used < tokens.length) return { ok: false, error: this.whenError({ bad: tokens.slice(when.used).join(' ') }) };
+    if (!when.repeat && when.at - now > this.horizon) return { ok: false, error: 'Pick a time within 30 days.' };
+    return { ok: true, at: when.at, repeat: when.repeat };
+  }
+  previewLines(check, extra) {
+    if (!check.repeat) return [extra.dueAt === check.at ? 'Due ' + this.longOf(check.at) + '. It waits in Needs you.' : 'Runs ' + this.longOf(check.at) + '.'];
+    const head = this.repeatLabel(check.repeat);
+    const utc = this.utcLine(check.repeat);
+    if (extra.off) return [head, utc, 'Turned off. Turn on to start the runs.'];
+    return [head, this.nextLine(check.repeat, check.at), utc].concat(extra.openRun ? ['The open run of ' + extra.openRun + ' stays open.'] : []);
+  }
+  targetIssue(text, res) {
+    if (res.kind === 'none') return '“' + text + '” names no project, feature or node.';
+    if (res.kind === 'outside') return '“' + text + '” is outside ' + res.where + '. Use /schedule in Daily.';
+    const kinds = Array.from(new Set(res.cands.map((c) => c.kind)));
+    const noun = kinds.length === 1 ? kinds[0] + 's' : 'targets';
+    return '“' + text + '” matches ' + res.cands.length + ' ' + noun + '. Type more of the name.';
+  }
+  snoozeTarget(clock) {
+    const d = new Date(clock);
+    if (d.getUTCHours() < 14) return { at: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 14, 0), label: '14:00' };
+    return { at: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1, 9, 0), label: 'tomorrow 09:00' };
+  }
+  cancelItem(id) { this.act(id, (i, t) => Object.assign(i, { state: 'ended', result: { code: 'canceled', at: t }, receipt: 'Canceled · ' + this.clockOf(t), next: '', askOn: false, runNow: false, lastOpen: null })); }
+  turnOff(id) { this.act(id, (i, t) => Object.assign(i, { state: 'off', receipt: 'Turned off · ' + this.clockOf(t), next: '' })); }
+  turnOn(id) {
+    this.act(id, (i, t) => {
+      if (i.kind === 'act') return Object.assign(i, { askOn: true, receipt: '' });
+      return Object.assign(i, { state: 'scheduled', receipt: 'Turned on · ' + this.clockOf(t), next: this.nextLine(i.repeat, i.at) });
+    });
+  }
+  confirmOn(id) { this.act(id, (i, t) => Object.assign(i, { askOn: false, state: 'scheduled', receipt: 'Turned on · ' + this.clockOf(t), next: this.nextLine(i.repeat, i.at, i.kind === 'act' ? this.tokenEnd : 0) })); }
+  declineOn(id) { this.act(id, (i, t) => Object.assign(i, { askOn: false, receipt: 'Not scheduled · ' + this.clockOf(t) })); }
+  done(id) {
+    this.act(id, (i, t) => {
+      if (i.repeat) return Object.assign(i, { lastOpen: null, wasOpen: false, receipt: 'Done · ' + this.clockOf(t) });
+      return Object.assign(i, { state: 'ended', result: { code: 'done', at: t }, receipt: 'Done · ' + this.clockOf(t) });
+    });
+  }
+  snooze(id) {
+    this.act(id, (i, t) => {
+      const target = this.snoozeTarget(t);
+      return Object.assign(i, { state: 'scheduled', at: target.at, result: null, wasOpen: false, receipt: 'Snoozed to ' + this.longOf(target.at) + ' · ' + this.clockOf(t) });
+    });
+  }
+  runNow(id) { this.act(id, (i) => Object.assign(i, { runNow: true })); }
+  runConfirmed(id) { this.act(id, (i, t) => Object.assign(i, { state: 'ended', runNow: false, result: { code: 'ran', at: t }, receipt: (i.act === 'pause' ? 'Paused · ' : 'Resumed · ') + this.clockOf(t) })); }
+  isOpenRow(i) { return i.state === 'open' || !!i.lastOpen || (i.state === 'ended' && i.wasOpen && !!i.receipt); }
+  scopeOptions(items, scope) {
+    const live = (i) => ['scheduled', 'off', 'open'].includes(i.state);
+    const recent = (i) => i.state === 'ended' && !i.receipt && i.result.at >= this.state.clock - 7 * this.dayMs;
+    const keys = Object.keys(this.chats).filter((k) => k === scope || items.some((i) => i.source === k && (live(i) || recent(i))));
+    const count = (k) => items.filter((i) => i.source === k && live(i)).length;
+    return [{ value: 'all', label: 'All (' + items.filter(live).length + ')' }].concat(keys.map((k) => ({ value: k, label: this.chats[k].label + ' (' + count(k) + ')' })));
+  }
+  parseClock(token) {
+    const m = (token || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    const mi = Number(m[2]);
+    return h < 24 && mi < 60 ? [h, mi] : null;
+  }
+  parseWhen(tokens, now) {
+    const first = (tokens[0] || '').toLowerCase();
+    const start = this.dayStart(now);
+    if (first === 'cron') return this.parseCronWhen(tokens, now);
+    if (first === 'every') {
+      const rule = (tokens[1] || '').toLowerCase();
+      if (!this.rules.includes(rule)) return { ok: false, used: 0, at: 0, bad: tokens[1] || 'every', repeatError: true };
+      const second = tokens[2] || '';
+      const clock = this.parseClock(second);
+      if (!clock && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = clock || [9, 0];
+      const dow = rule === 'day' ? '*' : rule === 'weekday' ? '1-5' : String(this.dayKeys.indexOf(rule));
+      const repeat = { pattern: [hm[1], hm[0], '*', '*', dow].join(' '), raw: false };
+      return { ok: true, used: clock ? 3 : 2, at: this.nextOccurrence(repeat, now), repeat };
+    }
+    const rel = first.match(/^\+(\d+)([hm])$/);
+    if (rel && Number(rel[1]) > 0) return { ok: true, used: 1, at: now + Number(rel[1]) * (rel[2] === 'h' ? this.hour : this.minute), repeat: null };
+    const clock = this.parseClock(first);
+    if (clock) {
+      let at = start + clock[0] * this.hour + clock[1] * this.minute;
+      if (at <= now) at += this.dayMs;
+      return { ok: true, used: 1, at, repeat: null };
+    }
+    const weekday = this.dayKeys.indexOf(first);
+    if (first === 'tomorrow' || weekday >= 0) {
+      const second = tokens[1] || '';
+      const next = this.parseClock(second);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = next || [9, 0];
+      const used = next ? 2 : 1;
+      if (first === 'tomorrow') return { ok: true, used, at: start + this.dayMs + hm[0] * this.hour + hm[1] * this.minute, repeat: null };
+      for (let k = 0; k <= 7; k++) {
+        const at = start + k * this.dayMs + hm[0] * this.hour + hm[1] * this.minute;
+        if (new Date(at).getUTCDay() === weekday && at > now) return { ok: true, used, at, repeat: null };
+      }
+    }
+    const month = this.monthKeys.indexOf((tokens[1] || '').toLowerCase());
+    if (/^\d{1,2}$/.test(first) && month >= 0) {
+      const third = tokens[2] || '';
+      const next = this.parseClock(third);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(third)) return { ok: false, used: 0, at: 0, bad: third };
+      const hm = next || [9, 0];
+      const day = Number(first);
+      const year = new Date(now).getUTCFullYear();
+      let at = Date.UTC(year, month, day, hm[0], hm[1]);
+      if (new Date(at).getUTCDate() !== day) return { ok: false, used: 0, at: 0, bad: tokens[0] + ' ' + tokens[1] };
+      if (at <= now) at = Date.UTC(year + 1, month, day, hm[0], hm[1]);
+      return { ok: true, used: next ? 3 : 2, at, repeat: null };
+    }
+    return { ok: false, used: 0, at: 0, bad: tokens[0] || '' };
+  }
+  parseCronWhen(tokens, now) {
+    const rest = tokens.slice(1);
+    const opening = /^["“]/;
+    const closing = /["”]$/;
+    const fail = (bad, cronError) => ({ ok: false, used: 0, at: 0, bad, cronError });
+    if (!rest.length || !opening.test(rest[0])) return fail(rest[0] || '', 'invalid');
+    const end = rest.findIndex((t, i) => closing.test(t) && (i > 0 || t.length > 1));
+    if (end < 0) return fail(rest.slice(0, 5).join(' ').replace(opening, ''), 'invalid');
+    const pattern = rest.slice(0, end + 1).join(' ').replace(opening, '').replace(closing, '');
+    const c = this.parseCron(pattern);
+    if (!c.ok) return fail(pattern, c.error);
+    const first = this.cronRuns(c.pattern, now, 1)[0];
+    if (!first || first - now > this.horizon) return fail(pattern, 'none');
+    if (!this.utcPattern(c.pattern)) return fail(pattern, 'utc');
+    return { ok: true, used: end + 2, at: first, repeat: { pattern: c.pattern, raw: true } };
+  }
+  whenError(when) {
+    if (when.cronError === 'minute') return this.minuteError;
+    if (when.cronError === 'none') return this.noRunError;
+    if (when.cronError === 'utc') return this.utcError;
+    if (when.cronError === 'invalid') return '“' + when.bad + '” is not a cron pattern. ' + this.cronExample;
+    return '“' + when.bad + '” ' + (when.repeatError ? this.notRepeat : this.notTime);
+  }
+  dk(ms) { return Math.floor((ms - this.base) / this.dayMs); }
+  dayStart(ms) { return this.base + this.dk(ms) * this.dayMs; }
+  renderVals() {
+    const s = this.state;
+    const chats = this.chats;
+    const primary = 'min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;font-size:13px';
+    const second = 'min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:13px';
+    const chip = (bg, fg, bd) => 'font-size:11.5px;border-radius:8px;padding:1px 8px;background:' + bg + ';color:' + fg + ';border:1px solid ' + bd;
+    const chips = {
+      set: chip('#e2efe9', '#1f6f5c', '#b9d6ca'),
+      off: chip('#eef1ee', '#3c4641', '#d9ded9'),
+      open: chip('#e4edf5', '#2d5878', '#b8cfe2'),
+      warn: chip('#fbefd9', '#7a470c', '#e3c9a4'),
+      end: chip('#eef1ee', '#3c4641', '#d9ded9')
+    };
+    const noop = () => {};
+    const btn = (label, fn, aria, isPrimary) => ({ isButton: true, isPlain: true, isToggle: false, id: '', expanded: '', label, aria: aria || label, fn, style: isPrimary ? primary : second });
+    const editBtn = (i, aria) => ({ isButton: true, isPlain: false, isToggle: true, id: 'editbtn-page-' + i.id, expanded: s.editId === i.id ? 'true' : 'false', label: 'Edit', aria, fn: () => this.openEdit(i.id, 'page'), style: second });
+    const inScope = (i) => s.scope === 'all' || i.source === s.scope;
+    const items = s.items;
+    const live = ['scheduled', 'off', 'open'];
+    const rowItems = items.filter((i) => inScope(i) && (live.includes(i.state) || (i.state === 'ended' && i.receipt)));
+    const isMissed = (i) => i.state === 'open' && !!i.result && i.result.code === 'missed';
+    const dueOf = (i) => (i.lastOpen ? i.lastOpen.due : i.at);
+
+    const stateOf = (i) => {
+      if (i.state === 'off') return ['Turned off', chips.off];
+      if (isMissed(i)) return ['Not run', chips.warn];
+      if (i.state === 'open' || i.lastOpen) return ['Open', chips.open];
+      return ['Set', chips.set];
+    };
+    const buttonsOf = (i) => {
+      const word = this.wordOf(i);
+      const at = this.longOf(i.at);
+      if (i.state === 'ended') return [];
+      if (i.askOn) return [btn('Schedule', () => this.confirmOn(i.id), 'Schedule again: ' + word, true), btn('Cancel', () => this.declineOn(i.id), 'Do not schedule: ' + word)];
+      if (isMissed(i)) {
+        if (i.runNow) return [btn(i.act === 'pause' ? 'Pause' : 'Resume', () => this.runConfirmed(i.id), this.actText(i) + ' now', true), btn('Cancel', () => this.cancelItem(i.id), 'Cancel the ' + word)];
+        return [btn('Run now', () => this.runNow(i.id), 'Run now: ' + word), btn('Cancel', () => this.cancelItem(i.id), 'Cancel the ' + word + ' for ' + this.longOf(dueOf(i)))];
+      }
+      if (i.state === 'open') {
+        const target = this.snoozeTarget(s.clock).label;
+        const open = [btn('Done', () => this.done(i.id), 'Done: ' + word), btn('Snooze to ' + target, () => this.snooze(i.id), 'Snooze the ' + word + ' to ' + target)];
+        return i.kind === 'reminder' ? open.concat([editBtn(i, 'Edit the ' + word + ' for ' + this.longOf(dueOf(i)))]) : open;
+      }
+      const out = [];
+      if (i.lastOpen) out.push(btn('Done', () => this.done(i.id), 'Done: ' + word));
+      if (i.kind !== 'act') out.push(editBtn(i, 'Edit the ' + word + ' for ' + at));
+      if (i.repeat) out.push(i.state === 'off' ? btn('Turn on', () => this.turnOn(i.id), 'Turn on the ' + word + ' for ' + at) : btn('Turn off', () => this.turnOff(i.id), 'Turn off the ' + word + ' for ' + at));
+      out.push(btn('Cancel', () => this.cancelItem(i.id), 'Cancel the ' + word + ' for ' + at));
+      return out;
+    };
+    const lineStyle = 'color:#5d6963';
+    const strongLine = 'font-weight:500';
+    const confirmOf = (i) => {
+      if (i.askOn) return [{ text: this.actText(i) + ' · ' + this.repeatLabel(i.repeat), style: strongLine }, { text: this.effectOf(i), style: lineStyle }, { text: this.nextLine(i.repeat, i.at, this.tokenEnd), style: lineStyle }, { text: this.utcLine(i.repeat), style: lineStyle }, { text: 'Runs until your token expires on Tue 2 Nov 2027.', style: lineStyle }];
+      if (i.runNow) {
+        const lines = [{ text: i.targetKind === 'node' ? this.actText(i) + ' now? It is Paused at attempt 1. It goes to Available.' : this.actText(i) + ' now? ' + this.effectOf(i), style: strongLine }];
+        if (i.cause) lines.push({ text: i.cause, style: lineStyle });
+        return lines;
+      }
+      return [];
+    };
+    const noForm = {
+      aria: '', hasText: false, text: '', onText: noop, textId: '', textInvalid: 'false', textDescribe: '', hasTarget: false, target: '', onTarget: noop, targetId: '', targetInvalid: 'false', targetDescribe: '',
+      when: '', onWhen: noop, whenId: '', whenInvalid: 'false', whenDescribe: '', whenHint: '', hintId: '', previewId: '', facts: [], preview: [], hasError: false, error: '', errorId: '', onSubmit: noop, onStop: noop, onBlur: noop,
+      hasFire: false, onFire: noop, fireLabel: ''
+    };
+    const formOf = (i) => {
+      if (s.editId !== i.id) return { hasForm: false, showBody: true, form: noForm };
+      const reminder = i.kind === 'reminder';
+      const errorId = 'edit-error-' + i.id;
+      const invalid = (name) => (s.editError && s.editField === name ? 'true' : 'false');
+      const describe = (name) => (invalid(name) === 'true' ? errorId : '');
+      const canFire = !i.repeat && i.state === 'scheduled' && this.dayIndex(i.at) === 0 && i.at > s.clock;
+      return {
+        hasForm: true, showBody: false,
+        form: {
+          aria: 'Edit the ' + (reminder ? 'reminder' : 'status of ' + i.targetLabel) + ' for ' + this.longOf(i.at),
+          hasText: reminder, text: s.draft.text, onText: (e) => this.editField('text', e.target.value), textId: 'edit-what-' + i.id, textInvalid: invalid('text'), textDescribe: describe('text'),
+          hasTarget: !reminder, target: s.draft.target, onTarget: (e) => this.editField('target', e.target.value), targetId: 'edit-target-' + i.id, targetInvalid: invalid('target'), targetDescribe: describe('target'),
+          when: s.draft.when, onWhen: (e) => this.editField('when', e.target.value), whenId: 'edit-when-' + i.id, whenInvalid: invalid('when'),
+          whenDescribe: ['edit-hint-' + i.id, 'edit-preview-' + i.id].concat(invalid('when') === 'true' ? [errorId] : []).join(' '),
+          whenHint: 'Examples: 14:00, tomorrow 10:00, mon 09:00, every weekday 08:30, cron "30 8 * * 1-5"', hintId: 'edit-hint-' + i.id, previewId: 'edit-preview-' + i.id,
+          facts: [{ text: 'Chat ' + chats[i.source].full }],
+          preview: s.editPreview.map((text) => ({ text })),
+          hasError: !!s.editError, error: s.editError, errorId,
+          onSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.saveEdit(); }, onStop: () => this.stopEdit(), onBlur: (e) => this.blurEdit(e.target.id),
+          hasFire: canFire, onFire: () => this.fireDue(i.id), fireLabel: 'Preview: ' + this.clockOf(i.at) + ' arrives'
+        }
+      };
+    };
+    const row = (i) => {
+      const st = stateOf(i);
+      const btns = buttonsOf(i);
+      const confirm = confirmOf(i);
+      const src = chats[i.source];
+      const isOpen = this.isOpenRow(i);
+      const repeatLine = i.repeat ? 'repeats ' + this.repeatLabel(i.repeat) : '';
+      let whenMain = this.longOf(i.at);
+      let whenSub = repeatLine;
+      if (i.state === 'off') {
+        const reading = this.readingOf(i.repeat.pattern);
+        whenMain = reading || i.repeat.pattern;
+        whenSub = (reading ? i.repeat.pattern + ' · ' : '') + 'turned off';
+      }
+      else if (isOpen) { whenMain = 'due ' + this.longOf(dueOf(i)); whenSub = i.lastOpen ? repeatLine + ' · next ' + this.longOf(i.at) : ''; }
+      return {
+        whenMain, hasWhenSub: !!whenSub, whenSub, kind: this.kindLabel(i), what: this.whatOf(i),
+        hasContext: !!i.ctx && src.full !== i.ctx, context: i.ctx,
+        sourceLabel: src.full, sourceHref: this.chatHref(src, i.id), sourceBoard: this.chatBoard(src), domId: 'item-' + i.id, sourceAria: 'Open the chat ' + src.full,
+        hasState: !i.receipt, stateLabel: st[0], stateStyle: st[1],
+        hasNote: !!i.note && isMissed(i) && !i.runNow, note: i.note,
+        hasConfirm: confirm.length > 0, confirmLines: confirm,
+        hasReceipt: !!i.receipt, receipt: { text: i.receipt, domId: 'receipt-page-' + i.id }, hasNext: !!i.next, next: i.next,
+        hasButtons: btns.length > 0, buttons: btns,
+        ...formOf(i)
+      };
+    };
+    const bucketOf = (i) => {
+      if (this.isOpenRow(i)) return 0;
+      if (i.state === 'off') return 3;
+      const d = this.dayIndex(i.at);
+      return d <= 0 ? 1 : d <= 7 ? 2 : 3;
+    };
+    const titles = ['Open', 'Today', 'Next 7 days', 'Later'];
+    const groups = titles.map((title, n) => {
+      const mine = rowItems.filter((i) => bucketOf(i) === n).sort((a, b) => dueOf(a) - dueOf(b));
+      return { title, count: mine.length, rows: mine.map(row) };
+    }).filter((g) => g.rows.length);
+
+    const weekAgo = s.clock - 7 * this.dayMs;
+    const endedItems = items.filter((i) => inScope(i) && i.state === 'ended' && !i.receipt && i.result.at >= weekAgo).sort((a, b) => b.result.at - a.result.at);
+    const ended = endedItems.map((i) => {
+      const r = i.result;
+      const src = chats[i.source];
+      const sameDay = this.dayIndex(r.at) === this.dayIndex(i.at);
+      const resultLine = r.at === i.at ? '' : '· ' + (sameDay ? this.clockOf(r.at) : this.longOf(r.at));
+      let reason = '';
+      if (r.found) reason = i.targetLabel + ' is ' + r.found + ', not ' + r.expected + '.';
+      else if (i.note) reason = i.note;
+      if (r.code === 'approval_invalid') reason = i.cause || 'The approval is no longer valid. Schedule it again.';
+      return {
+        whenMain: this.longOf(i.at), kind: this.kindLabel(i), what: this.whatOf(i),
+        hasContext: !!i.ctx && src.full !== i.ctx, context: i.ctx,
+        stateLabel: this.endedLabel[r.code], stateStyle: ['not_run', 'approval_invalid'].includes(r.code) ? chips.warn : chips.end,
+        resultLine,
+        hasReason: !!reason, reason,
+        linkLabel: 'Open in ' + src.label, linkHref: this.chatHref(src, i.id), linkBoard: this.chatBoard(src), domId: 'item-' + i.id, linkAria: 'Open ' + this.whatOf(i) + ' in ' + src.label
+      };
+    });
+
+    const total = items.filter((i) => inScope(i) && live.includes(i.state)).length;
+    const tabStyle = (on) => 'min-height:38px;padding:0 16px;border:0;border-bottom:3px solid ' + (on ? '#1f6f5c' : 'transparent') + ';background:none;font-size:14px;font-weight:' + (on ? '600' : '400') + ';color:' + (on ? '#1d2421' : '#5d6963');
+    const panelStyle = (on) => on ? 'display:flex;flex-direction:column;gap:22px' : 'display:none';
+    const tabs = [['ongoing', 'Ongoing', total], ['completed', 'Completed', ended.length]].map(([key, name, n]) => ({
+      id: 'tab-' + key, panelId: 'panel-' + key, label: name + ' · ' + n,
+      selected: s.tab === key ? 'true' : 'false', index: s.tab === key ? '0' : '-1',
+      pick: () => this.selectTab(key, false), style: tabStyle(s.tab === key)
+    }));
+    const previewDefs = [['busy', 'Busy week'], ['morning', 'Sat 09:12'], ['empty', 'Empty']];
+    return {
+      clockLabel: 'now ' + this.longOf(s.clock),
+      footerState: 'From KanthorD state at ' + this.clockOf(s.clock) + '.',
+      zoneLabel: 'Sat 5 Dec · local zone',
+      total, scope: s.scope, scopes: this.scopeOptions(items, s.scope),
+      onScope: (e) => this.setState({ scope: e.target.value }),
+      tabs, onTabKey: this.onTabKey,
+      ongoingStyle: panelStyle(s.tab === 'ongoing'), completedStyle: panelStyle(s.tab === 'completed'),
+      ongoingEmpty: groups.length === 0,
+      ongoingEmptyText: s.scope === 'all' ? 'Nothing is scheduled. Type /schedule <when> <what> in a chat.' : 'Nothing is scheduled in this chat. Choose All to see every item.',
+      completedEmpty: ended.length === 0, hasCompleted: ended.length > 0,
+      completedEmptyText: s.scope === 'all' ? 'No item ended in the last 7 days.' : 'No item of this chat ended in the last 7 days. Choose All to see every item.',
+      groups, ended,
+      previews: previewDefs.map(([key, name]) => ({
+        name, pressed: s.preview === key,
+        pick: () => this.pickPreview(key),
+        style: 'min-height:28px;padding:0 10px;border-radius:14px;border:1px solid ' + (s.preview === key ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

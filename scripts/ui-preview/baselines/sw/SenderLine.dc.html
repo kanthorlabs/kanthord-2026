@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Sender line</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;line-height:1.55;font-size:12.5px"><strong>{{ sender.agent }}</strong> {{ after }}<sc-if value="{{ hasTag }}" hint-placeholder-val="{{ false }}"><span style="margin-left:6px;font-size:11.5px;border-radius:8px;padding:0 6px;background:#e4edf5;color:#2d5878">{{ sender.tag }}</span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sender":{"editor":null},"sample":{"editor":"enum","options":["default","tagged"],"default":"default"},"$preview":{"width":480,"height":20}}'>
+class Component extends DCLogic {
+  sample(kind) {
+    if (kind === 'tagged') return { agent: 'Jeremy', time: 'Fri 16:40', kind: 'needs you', tag: 'also in Needs you' };
+    return { agent: 'Yumi', time: '16:10', kind: 'handoff', tag: '' };
+  }
+  renderVals() {
+    const sender = this.props.sender ?? this.sample(this.props.sample ?? 'default');
+    return { sender, after: [sender.time, sender.kind].filter(Boolean).map((x) => '· ' + x).join(' '), hasTag: !!sender.tag };
+  }
+}
+</script>
+</body>
+</html>

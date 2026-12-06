@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Status group</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+<section aria-label="{{ group.aria }}" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-if value="{{ hasTitle }}" hint-placeholder-val="{{ true }}"><h3 style="margin:0;padding:12px 16px;border-bottom:1px solid #d9ded9;font-size:15px;font-weight:600;color:#1d2421">{{ group.title }}</h3></sc-if>
+<div id="{{ group.compsId }}" style="display:flex;flex-direction:column;gap:10px;padding:12px">
+<sc-for list="{{ blocks }}" as="b" hint-placeholder-count="7"><dc-import name="StatusBlock" comp="{{ b.comp }}" sample="{{ b.sample }}" uid="{{ b.uid }}" collapsed="{{ b.collapsed }}" hint-size="100%,120px"></dc-import></sc-for>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"group":{"editor":null},"sample":{"editor":"enum","options":["daily","fail"],"default":"fail"},"uid":{"editor":"text"},"$preview":{"width":760,"height":164}}'>
+class Component extends DCLogic {
+  sample(kind, uid) {
+    const groups = {
+      daily: { title: '16 need you (13 new) · 3 run now · 11 completed since Fri 16:52', aria: 'Yumi · 08:05 · all projects', blocks: ['sched', 'needs'] },
+      fail: { title: '2 need you · 1 runs now · 11 completed since Fri 16:52', aria: 'Yumi · 08:05 · all projects', blocks: ['fail'] }
+    };
+    const g = groups[kind];
+    return { title: g.title, aria: g.aria, compsId: uid + '-comps', blocks: g.blocks.map((k) => ({ comp: null, sample: k, uid: uid + '-' + k, collapsed: true })) };
+  }
+  renderVals() {
+    const uid = this.props.uid ?? 'sample';
+    const group = this.props.group;
+    const g = group ?? this.sample(this.props.sample ?? 'fail', uid);
+    const blocks = group ? group.comps.map((c) => ({ comp: c, sample: null, uid: null, collapsed: null })) : g.blocks;
+    return { group: g, blocks, hasTitle: !!g.title };
+  }
+}
+</script>
+</body>
+</html>

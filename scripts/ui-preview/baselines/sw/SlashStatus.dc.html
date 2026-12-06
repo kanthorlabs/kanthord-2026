@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · /status</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-weight:600;font-size:16px">{{ chatTitle }}</span><sc-if value="{{ hasChatSub }}" hint-placeholder-val="{{ true }}"><span style="font-size:12.5px;color:#5d6963">{{ chatSub }}</span></sc-if></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<dc-import name="AgentStrip" strip="{{ agentStrip }}" hint-size="100%,40px"></dc-import>
+<button type="button" onClick="{{ onPill }}" aria-expanded="{{ pillExpanded }}" style="min-height:30px;padding:0 12px;border-radius:15px;border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c;font-weight:500;font-size:13px">{{ pillLabel }}</button>
+</div>
+</header>
+
+<sc-if value="{{ needsOpen }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Needs you" style="background:#fff;border-bottom:1px solid #d9ded9">
+<div style="padding:10px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eef1ee">
+<span id="needshead" tabindex="-1" style="font-weight:600;font-size:15px;outline:none">{{ needsTitle }}</span>
+<button type="button" id="needsclose" onClick="{{ onNeedsClose }}" aria-label="Close Needs you" style="min-height:30px;padding:0 10px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:12.5px">Close</button>
+</div>
+<sc-for list="{{ needRows }}" as="r" hint-placeholder-count="4"><div style="padding:8px 28px;border-bottom:1px solid #eef1ee;font-size:13px">{{ r.text }}</div></sc-for>
+<div style="padding:10px 28px;font-size:13px;color:#5d6963">The items and their actions are in Needs you on the Main board.</div>
+</section>
+</sc-if>
+
+<div style="padding:10px 28px;background:#fbfcfb;border-bottom:1px solid #d9ded9;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="previewlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Preview scenario</span>
+<div role="group" aria-labelledby="previewlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ scenarios }}" as="o" hint-placeholder-count="10"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="runinlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Run in</span>
+<div role="group" aria-labelledby="runinlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ runIn }}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div>Today · Sat 5 Dec<div style="flex:1;height:1px;background:#1f6f5c"></div></div>
+
+<sc-for list="{{ turns }}" as="t" hint-placeholder-count="2">
+<div style="display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{ t.hasCmd }}" hint-placeholder-val="{{ true }}"><div style="align-self:flex-end;max-width:70%;background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;overflow-wrap:anywhere">{{ t.cmd }}</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-if value="{{ t.hasSender }}" hint-placeholder-val="{{ true }}"><div style="font-size:12.5px;color:#5d6963"><strong style="color:#1d2421">{{ t.sender }}</strong> · {{ t.senderRest }}</div></sc-if>
+<sc-if value="{{ t.isDivider }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div><span style="text-align:center">{{ t.dividerText }}</span><div style="flex:1;height:1px;background:#1f6f5c"></div></div></sc-if>
+<sc-if value="{{ t.hasIntro }}" hint-placeholder-val="{{ true }}"><div>{{ t.intro }}</div></sc-if>
+
+<sc-if value="{{ t.isGroup }}" hint-placeholder-val="{{ false }}">
+<dc-import name="StatusGroup" group="{{ t.g }}" hint-size="100%,720px"></dc-import>
+</sc-if>
+
+<sc-if value="{{ t.isText }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Changes" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;overflow:hidden">
+<sc-if value="{{ t.hasTextScope }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 16px;border-bottom:1px solid #eef1ee"><span aria-label="{{ t.scopeAria }}" style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#eef1ee;color:#3c4641;border:1px solid #d9ded9">{{ t.scopeLabel }}</span></div></sc-if>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{ t.texts }}" as="x" hint-placeholder-count="2"><div>{{ x.text }}</div></sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isChoice }}" hint-placeholder-val="{{ false }}">
+<div style="min-width:0"><dc-import name="QuestionCard" question="{{ t.question }}" mode="choices" hint-size="100%,120px"></dc-import></div>
+</sc-if>
+
+<sc-if value="{{ t.isLine }}" hint-placeholder-val="{{ false }}">
+<section aria-label="{{ t.lineAria }}" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+<span>{{ t.lineText }}</span>
+<sc-if value="{{ t.hasLineLink }}" hint-placeholder-val="{{ false }}"><a href="{{ t.lineHref }}" style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none">{{ t.lineLabel }}</a></sc-if>
+<sc-if value="{{ t.hasLineChat }}" hint-placeholder-val="{{ false }}"><a href="{{ t.lineChatHref }}" data-nav="chat" data-board="{{ t.lineChatBoard }}" style="min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none">{{ t.lineChatLabel }}</a></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isUnknown }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Unknown command" style="background:#fff;border:1px solid #e3c9a4;border-radius:12px;padding:12px 16px">{{ t.unknownText }}</section>
+</sc-if>
+
+<sc-if value="{{ t.isFailed }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Read failed" style="background:#fff;border:1px solid #e3c9a4;border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
+<span>{{ t.failedText }}</span>
+<button type="button" onClick="{{ t.retry }}" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff">Try again</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isNote }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Note" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px">{{ t.noteText }}</section>
+</sc-if>
+
+<sc-if value="{{ t.hasFooter }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;color:#5d6963">{{ t.footer }}</div></sc-if>
+</div>
+</div>
+</sc-for>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ onSubmit }}">
+<div style="max-width:880px;margin:0 auto;position:relative">
+<sc-if value="{{ showMenu }}" hint-placeholder-val="{{ false }}">
+<div data-popup="true" role="group" aria-label="Commands" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<div style="padding:8px 14px;font-size:12px;font-weight:600;color:#5d6963;border-bottom:1px solid #eef1ee">Commands</div>
+<sc-for list="{{ menuRows }}" as="m" hint-placeholder-count="3">
+<button type="button" onClick="{{ m.pick }}" style="width:100%;border:0;background:none;text-align:left;padding:7px 14px;display:grid;grid-template-columns:72px minmax(0,1.3fr) minmax(0,2fr);gap:12px;align-items:baseline;font-size:13px">
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ m.cmd }}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5d6963">{{ m.args }}</span>
+<span>{{ m.desc }}<sc-if value="{{ m.planned }}" hint-placeholder-val="{{ false }}"><span style="color:#9a5b12"> · planned</span></sc-if></span>
+</button>
+</sc-for>
+<div style="padding:8px 14px;border-top:1px solid #eef1ee;font-size:12.5px;color:#5d6963">{{ menuFoot }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ showRows }}" hint-placeholder-val="{{ false }}">
+<div data-popup="true" role="group" aria-label="Completions" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<sc-for list="{{ completionRows }}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{ r.pick }}" style="width:100%;border:0;background:none;text-align:left;padding:7px 14px;display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px"><span style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ r.label }}</span><span style="color:#5d6963">→ {{ r.desc }}</span></button>
+</sc-for>
+<sc-if value="{{ hasCompletionNote }}" hint-placeholder-val="{{ false }}"><div style="padding:8px 14px;border-top:1px solid #eef1ee;font-size:12.5px;color:#5d6963">{{ completionNote }}</div></sc-if>
+</div>
+</sc-if>
+<div style="display:flex;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<label for="ask" style="position:absolute;left:-9999px">{{ composerLabel }}</label>
+<input id="ask" value="{{ input }}" onChange="{{ onInput }}" autocomplete="off" placeholder="{{ placeholder }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<button type="submit" style="min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#1f6f5c;color:#fff;font-weight:500">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+<div style="flex:1 1 260px;max-width:300px;display:flex"><dc-import name="Diary" active="today" hint-size="100%,900px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const platformScope = 'Acme Platform › Passkey sign-in';
+    const crash = 'Acme Mobile › Crash triage';
+    const release = 'Acme Mobile › iOS release train';
+    const worker = 'KanthorD › Worker V3 build';
+    const passkey = [
+      ['Passkey provider research', 'api-repo', 'Completed'], ['Credentials table migration', 'db-migrations', 'Completed'], ['Backfill credential ids', 'db-migrations', 'Blocked'], ['Drop legacy TOTP columns', 'db-migrations', 'Pending'],
+      ['Passkey registration API', 'api-repo', 'Completed'], ['Passkey sign-in API', 'api-repo', 'External.Requested'], ['Add recovery codes', 'api-repo', 'Blocked'], ['Add password reset', 'api-repo', 'External.Requested'],
+      ['Rate limit on reset request', 'api-repo', 'Completed'], ['Recovery email template', 'api-repo', 'Completed'], ['Reset token audit', 'api-repo', 'Completed'], ['Session revoke on passkey removal', 'api-repo', 'Available'],
+      ['WebAuthn origin config', 'infra', 'Completed'], ['CDN header for well-known', 'infra', 'External.Requested'], ['Passkey screen on web', 'web-app', 'Executing'], ['Passkey list in Settings on web', 'web-app', 'Available'],
+      ['Recovery codes screen on web', 'web-app', 'Pending'], ['Password reset screen on web', 'web-app', 'Completed'], ['Settings › Privacy on web', 'web-app', 'External.Requested'], ['Web end-to-end tests for sign-in', 'web-app', 'Pending'],
+      ['Passkey screen on iOS', 'ios-app', 'Executing'], ['Passkey list on iOS', 'ios-app', 'Available'], ['Recovery codes screen on iOS', 'ios-app', 'Pending'], ['Password reset screen on iOS', 'ios-app', 'Completed'],
+      ['Passkey screen on Android', 'android-app', 'Discarded'], ['iOS UI tests for sign-in', 'ios-app', 'Completed'], ['Accessibility check of sign-in screens', 'web-app', 'Completed'], ['Release 2.4 regression and sign-off', 'api-repo', 'Pending']
+    ].map((n) => n.concat(platformScope));
+    const mobile = [
+      ['Crash ingest SDK', 'ios-app', 'Completed', crash], ['Crash symbol upload', 'ios-app', 'Completed', crash], ['Crash list API', 'crash-api', 'Completed', crash], ['Crash detail API', 'crash-api', 'Completed', crash], ['Release health card', 'ios-app', 'Completed', crash], ['Mobile CI cache', 'ci', 'Completed', crash],
+      ['Crash list screen', 'ios-app', 'Paused', crash], ['Crash detail screen', 'ios-app', 'Paused', crash], ['Symbolicate crash reports', 'crash-api', 'Available', crash], ['Crash grouping', 'crash-api', 'Completed', crash], ['Crash export to CSV', 'crash-api', 'Available', crash],
+      ['Release notes 2.4.1', 'ios-app', 'Blocked', release], ['Release 2.4.1 regression', 'ios-app', 'Pending', release]
+    ];
+    const kanthord = [
+      ['Agent chain read', 'engine', 'Completed'], ['Cooldown clear route', 'engine', 'Completed'], ['Worker registration list', 'engine', 'Completed'], ['Instance list read', 'engine', 'Completed'], ['Queue list read', 'engine', 'Completed'], ['Queue peek read', 'engine', 'Completed'], ['Eligibility read', 'engine', 'Completed'],
+      ['Project pause route', 'engine', 'Completed'], ['Project resume route', 'engine', 'Completed'], ['Footprint kind workbench', 'engine', 'Completed'], ['Tracking trace list', 'engine', 'Completed'], ['Session file reader', 'engine', 'Completed'], ['Credential holder column', 'engine', 'Completed'], ['Extension factory guards', 'engine', 'Completed'],
+      ['Remove the agent.open flag', 'engine', 'Blocked'], ['Instance busy ratio read', 'engine', 'Available'], ['Cooldown list panel', 'apps', 'Available'], ['Footprint alert row', 'apps', 'Available'],
+      ['LB5 worker pool metrics', 'engine', 'Pending'], ['Instance busy ratio panel', 'apps', 'Pending'], ['LB5 exit gate', 'engine', 'Pending'], ['Dashboard image rule', 'apps', 'Pending']
+    ].map((n) => n.concat(worker));
+    this.platformScope = platformScope;
+    this.nodes = passkey.concat(mobile, kanthord);
+    this.projectDefs = [
+      { label: 'Acme Platform', slug: 'acme-platform' }, { label: 'Acme Mobile', slug: 'acme-mobile' },
+      { label: 'KanthorD', slug: 'kanthord' }, { label: 'Bakery client', slug: 'bakery-client' }
+    ];
+    this.projects = this.projectDefs.map((d) => d.label);
+    this.features = [
+      { label: 'Passkey sign-in', project: 'Acme Platform' },
+      { label: 'Data export', project: 'Acme Platform', draft: 'Data export · no nodes yet. The draft is in Plan · Data export.', link: { label: 'Open Plan · Data export', href: 'PlanResume.dc.html' } },
+      { label: 'Crash triage', project: 'Acme Mobile' },
+      { label: 'iOS release train', project: 'Acme Mobile' },
+      { label: 'Worker V3 build', project: 'KanthorD' },
+      { label: 'Untrusted text audit', project: 'KanthorD', draft: 'Untrusted text audit · no nodes yet.', link: null },
+      { label: 'Site refresh', project: 'Bakery client', draft: 'Site refresh · no nodes yet.', link: null }
+    ];
+    this.featureChat = 'Passkey sign-in';
+    this.weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    this.today = 5;
+    this.startClock = 16 * 60 + 10;
+    this.lastMessage = { daily: 5 * 1440 + 9 * 60 + 14, feature: 5 * 1440 + 16 * 60 + 6, project: 1 * 1440 + 15 * 60 + 20 };
+    this.chats = {
+      daily: { name: '', title: 'Daily', scope: { type: 'all' }, runIn: 'Daily', composer: 'Message Daily', placeholder: 'Message Daily · / for commands · @ to hand off to a chat or an agent' },
+      feature: { name: 'Passkey sign-in', title: 'Acme Platform › Plan · Passkey sign-in', scope: { type: 'feature', sid: 'Passkey sign-in' }, runIn: 'Passkey sign-in chat', composer: 'Message Passkey sign-in', placeholder: 'Message Passkey sign-in · / for commands' },
+      project: { name: 'Acme Platform', title: 'Acme Platform › Team · capacity', scope: { type: 'project', sid: 'Acme Platform' }, runIn: 'Team · capacity chat', composer: 'Message Team · capacity', placeholder: 'Message Team · capacity · / for commands' }
+    };
+    this.stateDefs = [['Completed', '#1f6f5c'], ['External.Requested', '#6fa596'], ['Executing', '#2d5878'], ['Available', '#8fb3cf'], ['Pending', '#d3d8d3'], ['Paused', '#d6a24a'], ['Blocked', '#b7700f'], ['Discarded', '#9aa29c']];
+    this.badgeTones = {
+      Completed: 'background:#e2efe9;color:#164f42', 'External.Requested': 'background:#e2efe9;color:#164f42', Executing: 'background:#e4edf5;color:#2d5878', Available: 'background:#e4edf5;color:#2d5878',
+      Pending: 'background:#eef1ee;color:#1d2421', Paused: 'background:#fbefd9;color:#7a5a0c', Blocked: 'background:#f6ead9;color:#7a470c', Discarded: 'background:#eef1ee;color:#1d2421'
+    };
+    this.attempts = { Completed: 1, Executing: 1, 'External.Requested': 1, Blocked: 1, Paused: 1, Available: 0, Pending: 0, Discarded: 0 };
+    this.nodeAttempts = { 'Crash grouping': 2, 'Rate limit on reset request': 2, 'Passkey registration API': 2, 'Session revoke on passkey removal': 2, 'Symbolicate crash reports': 1 };
+    this.instances = { 'Passkey screen on web': 'coder-2', 'Passkey screen on iOS': 'box-mac' };
+    this.queue = {
+      'Session revoke on passkey removal': [1, 3], 'Passkey list on iOS': [2, 3], 'Passkey list in Settings on web': [3, 3], 'Symbolicate crash reports': [1, 2], 'Crash export to CSV': [2, 2],
+      'Instance busy ratio read': [1, 3], 'Cooldown list panel': [2, 3], 'Footprint alert row': [3, 3]
+    };
+    this.dependents = {
+      'Passkey list on iOS': ['Recovery codes screen on iOS'],
+      'Add recovery codes': ['Recovery codes screen on web', 'Recovery codes screen on iOS', 'Release 2.4 regression and sign-off'],
+      'Backfill credential ids': ['Drop legacy TOTP columns'],
+      'Session revoke on passkey removal': ['Web end-to-end tests for sign-in'],
+      'Crash list screen': ['Release 2.4.1 regression'],
+      'Crash detail screen': ['Release 2.4.1 regression'],
+      'Remove the agent.open flag': ['LB5 worker pool metrics']
+    };
+    this.cooldowns = [
+      { id: 'anthropic-main', holder: 'server', until: '16:20' },
+      { id: 'anthropic-backup', holder: 'server', until: '16:35' }
+    ];
+    this.ends = [
+      'Tue 09:10|Crash symbol upload|Paused', 'Tue 16:00|Mobile CI cache|Paused',
+      'Wed 10:50|Agent chain read|Blocked', 'Wed 13:30|Passkey provider research|Completed', 'Wed 14:10|Credentials table migration|Blocked', 'Wed 15:00|Reset token audit|Blocked', 'Wed 16:40|Credentials table migration|Completed', 'Wed 17:10|Queue peek read|Blocked',
+      'Thu 13:40|Eligibility read|Paused', 'Thu 13:50|Settings › Privacy on web|External.Requested', 'Thu 16:10|Password reset screen on iOS|Completed',
+      'Thu 16:20|Crash list API|Blocked', 'Thu 17:40|iOS UI tests for sign-in|Completed',
+      'Thu 22:10|Footprint kind workbench|Completed', 'Thu 22:30|Tracking trace list|Completed', 'Thu 22:50|Session file reader|Completed',
+      'Thu 23:05|Credential holder column|Completed', 'Thu 23:20|Reset token audit|Completed', 'Thu 23:25|Project pause route|Completed', 'Thu 23:45|Project resume route|Completed',
+      'Fri 00:20|Agent chain read|Completed', 'Fri 00:40|Worker registration list|Completed', 'Fri 01:05|Instance list read|Completed', 'Fri 01:30|Queue list read|Completed',
+      'Fri 02:00|Cooldown clear route|Completed', 'Fri 02:40|WebAuthn origin config|External.Requested', 'Fri 03:10|Passkey registration API|Blocked',
+      'Fri 03:30|Password reset screen on web|External.Requested', 'Fri 04:00|Rate limit on reset request|Blocked', 'Fri 04:15|Accessibility check of sign-in screens|External.Requested',
+      'Fri 05:20|Crash grouping|Blocked', 'Fri 07:52|Passkey registration API|Completed', 'Fri 08:05|WebAuthn origin config|Completed',
+      'Fri 08:10|Password reset screen on web|Completed', 'Fri 08:15|Accessibility check of sign-in screens|Completed', 'Fri 10:22|Passkey screen on Android|Discarded',
+      'Fri 16:40|Add recovery codes|Blocked',
+      'Sat 00:10|Crash ingest SDK|Completed', 'Sat 00:35|Crash symbol upload|Completed', 'Sat 01:00|Crash list API|Completed', 'Sat 01:10|CDN header for well-known|External.Requested',
+      'Sat 01:20|Release health card|Completed', 'Sat 01:40|Crash list screen|Paused', 'Sat 01:40|Crash detail screen|Paused', 'Sat 02:25|Crash detail API|Completed',
+      'Sat 02:55|Rate limit on reset request|Completed', 'Sat 03:15|Backfill credential ids|Blocked', 'Sat 03:40|Recovery email template|Completed',
+      'Sat 04:05|Queue peek read|Completed', 'Sat 04:30|Eligibility read|Completed', 'Sat 05:10|Mobile CI cache|Completed', 'Sat 05:45|Extension factory guards|Completed',
+      'Sat 05:50|Remove the agent.open flag|Blocked', 'Sat 06:10|Session revoke on passkey removal|Blocked', 'Sat 06:20|Symbolicate crash reports|Paused',
+      'Sat 06:40|Release notes 2.4.1|Blocked', 'Sat 06:50|Add password reset|External.Requested',
+      'Sat 14:45|Crash grouping|Completed', 'Sat 15:10|Passkey sign-in API|External.Requested'
+    ].map((row) => { const [at, node, result] = row.split('|'); return { t: this.at(at), node, result }; }).sort((x, y) => x.t - y.t);
+    this.decisions = [
+      'Tue 09:30|Crash symbol upload|resumed|Simulator runtime added on box-mac',
+      'Tue 16:20|Mobile CI cache|resumed|Cache key fixed',
+      'Wed 11:10|Agent chain read|unblocked|Name the chain order in the requirement',
+      'Wed 14:25|Credentials table migration|unblocked|Add the unique index before the backfill',
+      'Wed 15:20|Reset token audit|unblocked|Restart from main after the conflict',
+      'Wed 17:30|Queue peek read|unblocked|Restart from main after the conflict',
+      'Thu 14:05|Eligibility read|resumed|One more run',
+      'Thu 16:40|Crash list API|unblocked|The branch holds the fix',
+      'Fri 07:10|Passkey registration API|unblocked|Use the unique index from the migration',
+      'Fri 08:05|Crash grouping|unblocked|Restart from main after the conflict',
+      'Fri 08:10|Rate limit on reset request|unblocked|Limit per IP too',
+      'Fri 08:15|Reset token audit|follow-up decided|Add the audit field for the reset email',
+      'Fri 08:15|Reset token audit|follow-up decided|Keep the current token length',
+      'Fri 10:22|Passkey screen on Android|discarded|Hoa agrees that Android leaves 2.4.',
+      'Sat 14:20|Session revoke on passkey removal|unblocked|Restart from main after the conflict',
+      'Sat 15:05|Symbolicate crash reports|resumed|One more run'
+    ].map((row) => { const [at, node, act, reason] = row.split('|'); return { t: this.at(at), node, act, reason }; });
+    const act = (label, result, confirm, confirmLabel) => ({ type: 'act', label, result, confirm, confirmLabel });
+    const chat = (label, href) => ({ type: 'link', label, href: href || 'MissionChat.dc.html' });
+    const external = (label) => ({ type: 'link', label, href: '#', external: true });
+    const discard = (held) => act('Discard', 'Discarded', held ? held + ' until you remove the dependency.' : null, 'Confirm discard');
+    const override = act('Override as success', 'Overridden as success', 'The change does not land on main. Override anyway?', 'Confirm override');
+    this.needs = [
+      'Fri 16:30|Acme Platform|Data export|1|0|q', 'Fri 16:40|Acme Platform|Passkey sign-in|1|0|b1', 'Fri 18:05|Acme Platform||1|0|mn',
+      'Sat 01:10|Acme Platform|Passkey sign-in|1|0|m', 'Sat 01:40|Acme Mobile|Crash triage|2|0|p', 'Sat 03:15|Acme Platform|Passkey sign-in|1|0|v',
+      'Sat 05:50|KanthorD|Worker V3 build|1|0|pl', 'Sat 06:10|Acme Platform|Passkey sign-in|1|Sat 14:20|c', 'Sat 06:20|Acme Mobile|Crash triage|1|Sat 15:05|tb',
+      'Sat 06:40|Acme Mobile|iOS release train|1|0|pr', 'Sat 06:50|Acme Platform|Passkey sign-in|1|0|m', 'Sat 06:55|Acme Platform|Passkey sign-in|2|0|f',
+      'Sat 15:10|Acme Platform|Passkey sign-in|1|0|m'
+    ].map((row) => { const [at, project, feature, count, closed, id] = row.split('|'); return { t: this.at(at), project, feature, count: Number(count), closedAt: closed === '0' ? null : this.at(closed), row: id }; });
+    this.rowOfNode = { 'Add recovery codes': 'b1', 'Backfill credential ids': 'v', 'Crash list screen': 'p', 'Crash detail screen': 'p', 'Release notes 2.4.1': 'pr', 'Remove the agent.open flag': 'pl' };
+    this.rowDefs = {
+      b1: { sec: 'work', quick: false, age: -320, badge: 'Blocked · review limit', title: 'Add recovery codes', project: 'Acme Platform', holds: 'Holds Recovery codes screen on web +2', since: 'since Fri',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'Blocker B1: the codes are stored as plain text, because the requirement names no hash.'],
+        suggestion: 'Suggested by the Escalation agent (planned): change the requirement to “Store each code as an argon2id hash.”',
+        acts: [chat('Edit in Passkey sign-in'), act('Unblock with this change', 'Attempt 2 opened'), override, discard('Recovery codes screen on web and 2 more nodes stay Pending')], reason: 'Requirement names argon2id' },
+      m: { sec: 'work', quick: true, age: 80, badge: 'Merge × 3', title: '3 pull requests wait for your merge', project: 'Acme Platform', holds: 'Holds Release 2.4 regression and sign-off',
+        facts: ['#42 Add password reset · api-repo', '#47 CDN header for well-known · infra', '#51 Passkey sign-in API · api-repo', 'Review passed. KanthorD does not merge (landing: human).'],
+        acts: [{ type: 'github', label: 'Open 3 on GitHub' }, { type: 'check', label: 'Check now' }] },
+      p: { sec: 'work', quick: true, age: 125, badge: 'Paused · environment × 2', title: '2 nodes paused on box-mac', project: 'Acme Mobile', holds: 'Holds Release 2.4.1 regression',
+        facts: ['Crash list screen · Crash detail screen', '3 of 3 failures. Environment failed: “xcodebuild: Xcode 16.2 not found”. The last run ended at 01:40 on box-mac.', 'One more failure pauses each node again.'],
+        acts: [act('Resume both', 'Resumed · 2 nodes Available'), chat('Open worker box-mac', 'Team.dc.html'), discard('Release 2.4.1 regression stays Pending')], reason: 'Xcode 16.2 installed on box-mac' },
+      q: { sec: 'work', quick: true, age: 370, badge: 'Question · planned', title: 'Keep the field ip_address in the export?', project: 'Acme Platform › Plan · Data export', holds: 'Holds the Data export plan',
+        facts: ['Jeremy asks in Plan · Data export. LEGAL-88 is still open. Node 3 of the draft needs the final field list.'],
+        acts: [act('Drop ip_address', 'Answer sent: drop ip_address'), act('Keep ip_address', 'Answer sent: keep ip_address'), chat('Open the chat', 'PlanResume.dc.html')] },
+      v: { sec: 'work', quick: false, age: 50, badge: 'Blocked · verification', title: 'Backfill credential ids', project: 'Acme Platform', holds: 'Holds Drop legacy TOTP columns',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'pnpm migrate:check failed: “212 duplicate emails”.'],
+        acts: [chat('Open in Passkey sign-in'), override, discard('Drop legacy TOTP columns stays Pending')], reason: 'Override: duplicates handled outside KanthorD' },
+      pl: { sec: 'work', quick: false, age: 280, badge: 'Blocked · plan conflict', title: 'Remove the agent.open flag', project: 'KanthorD', holds: 'Holds LB5 worker pool metrics',
+        facts: ['The requirement keeps agent.open for one release. The criterion says that no code reads agent.open.', 'KanthorD does not rework a plan defect.'],
+        acts: [chat('Fix the plan in Worker V3 build', '#'), discard('LB5 worker pool metrics stays Pending')] },
+      mn: { sec: 'none', quick: true, age: -50, badge: 'Mention', title: 'Issue 117 · Linh: “also handle the empty list”', project: 'Acme Platform', holds: '', since: 'since Fri',
+        facts: ['Linh · trusted author · github.com', 'Linked nodes: none.'],
+        acts: [act('Done', 'Done'), act('Snooze to Mon 7 Dec', 'Snoozed to Mon 7 Dec'), external('Open on GitHub')], reason: 'Read' },
+      f: { sec: 'none', quick: true, age: 30, badge: 'Follow-up × 2', title: '2 ended nodes got comments', project: 'Acme Platform', holds: '',
+        facts: ['Approve creates a new node that copies the plan and reads the comment.'],
+        proposals: ['Recovery email template (Completed) · Minh: “add the Vietnamese copy”', 'Rate limit on reset request (Completed) · Linh: “limit per IP too”'],
+        acts: [chat('Approve with change in Passkey sign-in')] },
+      pr: { sec: 'none', quick: true, age: 160, badge: 'Blocked · PR not merged', title: 'Release notes 2.4.1 · #89', project: 'Acme Mobile', holds: '',
+        facts: ['Pull request #89 ended without a merge.', 'Reason line (planned): “Changes requested by <reviewer>”.'],
+        acts: [act('Start attempt 2', 'Attempt 2 opened on the node branch'), override, discard(null)], reason: 'Address the review on #89' }
+    };
+    this.timeRows = ['last', '12:00', '09:00', '14:00', 'yesterday', 'yesterday 09:00', 'mon', 'mon 09:00', '-2h', '-30m'];
+    this.scenarioList = [
+      { key: 'all', name: 'No target', chat: 'daily', seeds: [{ cmd: '/status' }] },
+      { key: 'project', name: 'Project', chat: 'daily', seeds: [{ cmd: '/status Acme Mobile' }] },
+      { key: 'feature', name: 'Feature', chat: 'daily', seeds: [{ cmd: '/status Passkey sign-in' }] },
+      { key: 'nodes', name: 'Node · Available, then Blocked', chat: 'daily', seeds: [{ cmd: '/status Passkey list on iOS' }, { cmd: '/status Add recovery codes' }] },
+      { key: 'cooldown', name: 'Every model on cooldown', chat: 'daily', seeds: [{ cmd: '/status KanthorD' }] },
+      { key: 'two', name: 'Two matches', chat: 'daily', seeds: [{ cmd: '/status Passkey list' }] },
+      { key: 'errors', name: 'Unknown command, then read failed', chat: 'daily', seeds: [{ cmd: '/foo' }, { cmd: '/status', failed: true }] },
+      { key: 'today', name: 'From last message, then from 15:00', chat: 'daily', seeds: [{ cmd: '/status from=last' }, { cmd: '/status from=15:00' }] },
+      { key: 'week', name: 'From mon · all, then Acme Mobile', chat: 'daily', seeds: [{ cmd: '/status from=mon' }, { cmd: '/status Acme Mobile from=mon' }] },
+      { key: 'window', name: 'Quiet, future, then unreadable from=', chat: 'daily', seeds: [{ cmd: '/status from=15:30' }, { cmd: '/status from=+2h' }, { cmd: '/status from=lunch' }] },
+      { key: 'partial', name: 'One component fails', chat: 'daily', seeds: [{ cmd: '/status Acme Mobile', failComp: 'Nodes' }] }
+    ];
+    const first = this.scenarioList[0];
+    this.state = this.freshState(first.key, first.chat, false, first.seeds, this.startClock);
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    clearTimeout(this.focusTimer);
+  }
+  focusLater(el) {
+    if (typeof document === 'undefined') return;
+    this.focusTimer = setTimeout(() => { if (el && el.isConnected && el.focus) el.focus(); }, 0);
+  }
+  onStrip(e) {
+    if (!this.state.ctxOpen) this.stripTrigger = e && e.currentTarget ? e.currentTarget : null;
+    this.setState({ ctxOpen: !this.state.ctxOpen, ctxConfirm: false });
+  }
+  at(label) {
+    const [day, clock] = label.split(' ');
+    const [h, m] = clock.split(':').map(Number);
+    return this.weekdays.indexOf(day) * 1440 + h * 60 + m;
+  }
+  hhmm(m) { const r = ((m % 1440) + 1440) % 1440; return String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); }
+  dayLabel(day) {
+    return this.weekdays[((day % 7) + 7) % 7] + ' ' + (day >= 1 ? day + ' Dec' : 30 + day + ' Nov');
+  }
+  absolute(m) { return this.dayLabel(Math.floor(m / 1440)) + ' ' + this.hhmm(m); }
+  friendly(m) { return Math.floor(m / 1440) === this.today ? 'Today ' + this.hhmm(m) : this.absolute(m); }
+  nowOf(clock) { return this.today * 1440 + clock; }
+  now() { const clock = this.state.clock + 1; return [clock, this.hhmm(clock)]; }
+  projectOf(scope) { return scope.split(' › ')[0]; }
+  featureOf(scope) { return scope.split(' › ')[1]; }
+  nodeRow(name) { return this.nodes.find((n) => n[0] === name); }
+  freshState(key, chat, needsOpen, seeds, clock) {
+    const turns = seeds.map((x, i) => {
+      const cmd = x.failed ? this.defaultCommand(chat) : x.cmd;
+      const req = x.failed ? { kind: 'failed', name: this.defaultName(chat) } : this.parse(cmd, chat);
+      return { id: i + 1, cmd, req: x.failComp ? { ...req, failComp: x.failComp } : req, t: clock };
+    });
+    return { scenario: key, chat, seeds, turns, seq: turns.length, clock, input: '', needsOpen, cs: {}, pj: {}, cleared: {}, done: {}, wait: {}, checked: {}, props: {}, popClosed: false, ctxOpen: false, ctxConfirm: false };
+  }
+  pick(key) {
+    const sc = this.scenarioList.find((x) => x.key === key);
+    this.setState(this.freshState(key, sc.chat, this.state.needsOpen, sc.seeds, this.startClock));
+  }
+  setChat(chat) {
+    const s = this.state;
+    this.setState(this.freshState(s.scenario, chat, s.needsOpen, s.seeds, this.startClock));
+  }
+  defaultCommand(chat) { return chat === 'daily' ? '/status Acme Mobile' : '/status'; }
+  defaultName(chat) { return chat === 'daily' ? 'Acme Mobile' : this.chats[chat].name; }
+  retry(id) {
+    const s = this.state;
+    this.setState({ turns: s.turns.map((x) => (x.id === id ? { ...x, req: this.parse(x.cmd, s.chat) } : x)) });
+  }
+  inChat(c, chat) {
+    if (chat === 'daily') return true;
+    if (chat === 'feature') {
+      if (c.kind === 'feature') return c.label === this.chats.feature.name;
+      if (c.kind === 'node') return this.featureOf(this.nodeRow(c.label)[3]) === this.chats.feature.name;
+      return false;
+    }
+    const project = this.chats.project.name;
+    if (c.kind === 'project') return c.label === project;
+    if (c.kind === 'feature') return this.features.find((f) => f.label === c.label).project === project;
+    return this.projectOf(this.nodeRow(c.label)[3]) === project;
+  }
+  candidates() {
+    const list = [];
+    this.projectDefs.forEach((d) => list.push({ kind: 'project', label: d.label, keys: [d.label, d.slug], desc: 'project · ' + d.slug, scope: { type: 'project', sid: d.label } }));
+    this.features.forEach((f) => list.push({ kind: 'feature', label: f.label, keys: [f.label], desc: 'feature · ' + f.project, scope: { type: 'feature', sid: f.label } }));
+    this.nodes.forEach((n) => list.push({ kind: 'node', label: n[0], keys: [n[0]], desc: 'node · ' + n[2] + ' · ' + n[3], scope: { type: 'node', name: n[0] } }));
+    return list;
+  }
+  visibleCandidates(chat) {
+    return this.candidates().filter((c) => this.inChat(c, chat));
+  }
+  matches(q, list) {
+    const low = (x) => x.toLowerCase();
+    const prefix = list.filter((c) => c.keys.some((k) => low(k).startsWith(q)));
+    const inside = list.filter((c) => !prefix.includes(c) && c.keys.some((k) => low(k).includes(q)));
+    return prefix.concat(inside);
+  }
+  asOption(c) { return { label: c.label, desc: c.desc, scope: c.scope }; }
+  choiceOf(query, cands) {
+    return { kind: 'choice', query, options: cands.slice(0, 8).map((c) => this.asOption(c)), more: Math.max(0, cands.length - 8), none: false };
+  }
+  resolve(rest, chat) {
+    const query = rest.trim();
+    const q = query.toLowerCase();
+    const where = this.chats[chat].name;
+    if (!q) return { kind: 'status', scope: this.chats[chat].scope };
+    const list = this.candidates();
+    const usable = (cands) => cands.filter((c) => this.inChat(c, chat));
+    for (const kind of ['project', 'feature', 'node']) {
+      const exact = list.filter((c) => c.kind === kind && c.keys.some((k) => k.toLowerCase() === q));
+      if (!exact.length) continue;
+      const ok = usable(exact);
+      if (!ok.length) return { kind: 'outside', query, where };
+      if (ok.length === 1) return { kind: 'status', scope: ok[0].scope };
+      return this.choiceOf(query, ok);
+    }
+    const found = this.matches(q, list);
+    if (found.length) {
+      const ok = usable(found);
+      return ok.length ? this.choiceOf(query, ok) : { kind: 'outside', query, where };
+    }
+    if (chat !== 'daily') return { kind: 'missing', query, where };
+    return { kind: 'choice', query, options: list.filter((c) => c.kind === 'project').map((c) => this.asOption(c)), more: 0, none: true };
+  }
+  parseStatus(rest, chat) {
+    const f = rest.match(/(?:^|\s)from=(.*)$/i);
+    const spec = f ? f[1].trim() : null;
+    const base = this.resolve(f ? rest.slice(0, f.index) : rest, chat);
+    return base.kind === 'status' || base.kind === 'choice' ? { ...base, spec } : base;
+  }
+  parse(text, chat) {
+    const raw = text.trim();
+    if (!raw.startsWith('/')) return { kind: 'note', text: 'Plain text goes to Yumi. This board previews commands only.' };
+    const m = raw.match(/^(\/\S*)\s*(.*)$/);
+    const name = m[1].toLowerCase();
+    if (name === '/status') return this.parseStatus(m[2], chat);
+    if (['/plan', '/schedule'].includes(name)) return { kind: 'note', text: name + ' is not part of this preview. The board shows /status.' };
+    return { kind: 'unknown', name: m[1] };
+  }
+  submit() {
+    const raw = this.state.input.trim().replace(/\s+/g, ' ');
+    if (!raw) return;
+    const s = this.state;
+    const clock = s.clock + 1;
+    const id = s.seq + 1;
+    this.setState({ clock, seq: id, input: '', popClosed: false, turns: s.turns.concat([{ id, cmd: raw, req: this.parse(raw, s.chat), t: clock }]) });
+  }
+  cmdOf(label, spec) { return '/status ' + label + (spec === null ? '' : ' from=' + spec); }
+  appendTurn(cmd, req) {
+    const s = this.state;
+    const key = JSON.stringify(req);
+    if (s.turns.some((x) => JSON.stringify(x.req) === key)) return;
+    const clock = s.clock + 1;
+    const id = s.seq + 1;
+    this.setState({ clock, seq: id, turns: s.turns.concat([{ id, cmd, req, t: clock }]) });
+  }
+  freshContext() {
+    const s = this.state;
+    const clock = s.clock + 1;
+    const id = s.seq + 1;
+    this.setState({ clock, seq: id, ctxOpen: false, ctxConfirm: false, turns: s.turns.concat([{ id, cmd: '', req: { kind: 'fresh' }, t: clock }]) });
+  }
+  escape() {
+    const trigger = this.state.ctxOpen ? this.stripTrigger : null;
+    if (this.state.needsOpen) this.setState({ needsOpen: false });
+    this.dismiss();
+    this.focusLater(trigger);
+  }
+  dismiss() {
+    const s = this.state;
+    const open = Object.keys(s.cs).some((k) => s.cs[k].cdOpen) || s.ctxOpen;
+    if (s.popClosed && !open) return;
+    const cs = {};
+    Object.keys(s.cs).forEach((k) => { cs[k] = { ...s.cs[k], cdOpen: false }; });
+    this.setState({ popClosed: true, cs, ctxOpen: false, ctxConfirm: false });
+  }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup], #ask') : null;
+    if (!hit) this.dismiss();
+  }
+  cardState(id, o) { return { ...this.state.cs, [id]: { ...(this.state.cs[id] || {}), ...o } }; }
+  toggleFold(cardId, domId) {
+    const fold = (this.state.cs[cardId] || {}).fold || {};
+    this.setState({ cs: this.cardState(cardId, { fold: { ...fold, [domId]: fold[domId] === false } }) });
+  }
+  cooldownActive(s) { return this.cooldowns.every((x) => !s.cleared[x.id]); }
+  runNodeAct(id, name, act, k) {
+    if (act.confirm) { this.setState({ cs: this.cardState(id, { confirm: k }) }); return; }
+    this.finishNodeAct(id, name, act);
+  }
+  finishNodeAct(id, name, act) {
+    const row = this.rowOfNode[name];
+    if (!row) { this.setState({ cs: this.cardState(id, { confirm: null }) }); return; }
+    const [clock, tm] = this.now();
+    this.setState({ clock, done: { ...this.state.done, [row]: { text: act.result + ' · ' + tm, t: this.nowOf(clock) } }, cs: this.cardState(id, { confirm: null }) });
+  }
+  runRowAct(id, row, act, k) {
+    const s = this.state;
+    if (act.type === 'github') { const [clock, tm] = this.now(); this.setState({ clock, wait: { ...s.wait, [row]: 'Opened on GitHub at ' + tm + '. Each node completes when GitHub reports its merge.' } }); return; }
+    if (act.type === 'check') { const [clock, tm] = this.now(); this.setState({ clock, checked: { ...s.checked, [row]: 'Checked at ' + tm + ': no merge yet.' } }); return; }
+    if (act.confirm) { this.setState({ cs: this.cardState(id, { confirm: { row, k } }) }); return; }
+    this.finishRow(id, row, act.result);
+  }
+  finishRow(id, row, result) {
+    const [clock, tm] = this.now();
+    this.setState({ clock, done: { ...this.state.done, [row]: { text: result + ' · ' + tm, t: this.nowOf(clock) } }, cs: this.cardState(id, { confirm: null, focus: undefined }) });
+  }
+  decideProposal(id, row, i, approve) {
+    const def = this.rowDefs[row];
+    const props = { ...this.state.props, [row + i]: approve ? 'Approved' : 'Rejected' };
+    const all = def.proposals.map((_, j) => props[row + j]);
+    this.setState({ props });
+    if (all.every(Boolean)) {
+      const ap = all.filter((v) => v === 'Approved').length;
+      this.setState({ props });
+      this.finishRow(id, row, ap + ' approved, ' + (all.length - ap) + ' rejected');
+    }
+  }
+  nodesOf(sid) {
+    if (this.projects.includes(sid)) return this.nodes.filter((n) => this.projectOf(n[3]) === sid);
+    return this.nodes.filter((n) => this.featureOf(n[3]) === sid);
+  }
+  count(nodes, st) { return nodes.filter((n) => n[2] === st).length; }
+  label(m) {
+    const day = Math.floor(m / 1440);
+    if (day === this.today) return this.hhmm(m);
+    if (this.today - day <= 6) return this.weekdays[((day % 7) + 7) % 7] + ' ' + this.hhmm(m);
+    return this.absolute(m);
+  }
+  scopeRest(scope) {
+    if (scope.type === 'all') return 'all projects';
+    if (scope.type === 'project') return scope.sid;
+    if (scope.type === 'feature') return this.features.find((f) => f.label === scope.sid).project + ' › ' + scope.sid;
+    return this.nodeRow(scope.name)[3];
+  }
+  inScope(name, scope) {
+    if (scope.type === 'all') return true;
+    if (scope.type === 'node') return name === scope.name;
+    const row = this.nodeRow(name)[3];
+    return scope.type === 'project' ? this.projectOf(row) === scope.sid : this.featureOf(row) === scope.sid;
+  }
+  needsIn(n, scope) {
+    if (scope.type === 'all') return true;
+    if (scope.type === 'project') return n.project === scope.sid;
+    if (scope.type === 'feature') return n.feature === scope.sid;
+    return false;
+  }
+  cardItems(scope, stop) {
+    const done = this.state.done;
+    return this.needs.filter((n) => n.t <= stop && (n.closedAt === null || n.closedAt > stop) && this.needsIn(n, scope) && !(done[n.row] && done[n.row].t <= stop));
+  }
+  liveCount(scope, stop) {
+    return this.cardItems(scope, stop).filter((n) => !this.state.done[n.row]).reduce((n, x) => n + x.count, 0);
+  }
+  needRows(scope, stop) {
+    const open = this.cardItems(scope, stop).filter((n) => !this.state.done[n.row]);
+    const projects = scope.type === 'all' ? this.projects : this.projects.filter((p) => open.some((n) => n.project === p));
+    const rows = projects.map((p) => {
+      const mine = open.filter((n) => n.project === p);
+      const total = mine.reduce((n, x) => n + x.count, 0);
+      const byFeature = {};
+      mine.forEach((n) => { const k = n.feature || 'No feature'; byFeature[k] = (byFeature[k] || 0) + n.count; });
+      const parts = Object.keys(byFeature).map((k) => k + ' ' + byFeature[k]);
+      return { total, text: p + ' · ' + total + (parts.length ? ' · ' + parts.join(', ') : '') };
+    });
+    return (scope.type === 'all' ? rows : rows.filter((r) => r.total > 0)).map((r) => ({ text: r.text }));
+  }
+  showNeeds() {
+    if (typeof document !== 'undefined') this.needsTrigger = document.activeElement;
+    this.setState({ needsOpen: true });
+    if (typeof document !== 'undefined') setTimeout(() => { const h = document.getElementById('needshead'); if (h) { h.scrollIntoView({ block: 'nearest' }); h.focus(); } }, 0);
+  }
+  hideNeeds() {
+    this.setState({ needsOpen: false });
+    if (typeof document !== 'undefined') setTimeout(() => { const b = this.needsTrigger; if (b && b.isConnected && b.focus) b.focus(); }, 0);
+  }
+  summarize(start, stop, scope) {
+    const last = {};
+    this.ends.filter((e) => e.t >= start && e.t <= stop && this.inScope(e.node, scope)).forEach((e) => { last[e.node] = e.result; });
+    const nodes = Object.keys(last);
+    const decisions = this.decisions.filter((d) => d.t >= start && d.t <= stop && this.inScope(d.node, scope)).sort((a, b) => a.t - b.t);
+    const byProject = this.projects.map((p) => {
+      const mine = nodes.filter((n) => this.projectOf(this.nodeRow(n)[3]) === p);
+      return { project: p, ended: mine.length, completed: mine.filter((n) => last[n] === 'Completed').length };
+    }).filter((x) => x.ended > 0);
+    return {
+      completed: nodes.filter((n) => last[n] === 'Completed').length,
+      decisions, byProject
+    };
+  }
+  resolveTime(spec, chat, nowM) {
+    const text = spec.toLowerCase().replace(/\s+/g, ' ').trim();
+    const weekday = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6, monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4, saturday: 5, sunday: 6 };
+    const has = (map, key) => Object.prototype.hasOwnProperty.call(map, key);
+    const clock = (s) => {
+      const m = s.match(/^(\d{1,2}):(\d{2})$/);
+      if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+      return Number(m[1]) * 60 + Number(m[2]);
+    };
+    const finish = (start) => {
+      return { status: 'ok', start, short: this.label(start), windowText: this.absolute(start) };
+    };
+    if (!text) return { status: 'bad' };
+    if (text === 'last') {
+      const start = this.lastMessage[chat];
+      const label = Math.floor(start / 1440) === this.today ? this.hhmm(start) : this.absolute(start);
+      return { status: 'ok', start, short: 'your last message at ' + label, windowText: 'since your last message at ' + label };
+    }
+    const rel = text.match(/^([+-])(\d+)([hm])$/);
+    if (rel) return rel[1] === '+' ? { status: 'future' } : finish(nowM - Number(rel[2]) * (rel[3] === 'h' ? 60 : 1));
+    const parts = text.split(' ');
+    if (parts.length > 2) return { status: 'bad' };
+    if (parts.length === 1 && clock(parts[0]) !== null) {
+      const start = this.today * 1440 + clock(parts[0]);
+      return finish(start > nowM ? start - 1440 : start);
+    }
+    const at = parts[1] === undefined ? 0 : clock(parts[1]);
+    if (at === null) return { status: 'bad' };
+    if (parts[0] === 'tomorrow') return { status: 'future' };
+    if (parts[0] === 'today') return this.today * 1440 + at > nowM ? { status: 'future' } : finish(this.today * 1440 + at);
+    if (parts[0] === 'yesterday') return finish((this.today - 1) * 1440 + at);
+    if (!has(weekday, parts[0])) return { status: 'bad' };
+    const day = this.today - ((5 - weekday[parts[0]] + 7) % 7);
+    const start = day * 1440 + at;
+    return finish(start > nowM ? start - 7 * 1440 : start);
+  }
+  nodeActs(name, state) {
+    const deps = this.dependents[name] || [];
+    const more = deps.length - 1;
+    const discardConfirm = !deps.length ? null : deps.length === 1
+      ? deps[0] + ' stays Pending until you remove the dependency.'
+      : deps[0] + ' and ' + more + ' more ' + (more === 1 ? 'node' : 'nodes') + ' stay Pending until you remove the dependency.';
+    const override = { type: 'act', label: 'Override as success', result: 'Overridden as success', confirm: 'KanthorD marks the node Completed. The change does not land on main.', confirmLabel: 'Confirm override' };
+    const discard = { type: 'act', label: 'Discard', result: 'Discarded', confirm: discardConfirm, confirmLabel: 'Confirm discard' };
+    const chat = (label, href) => ({ type: 'link', label, href: href || 'MissionChat.dc.html' });
+    const act = (label, result) => ({ type: 'act', label, result });
+    const table = {
+      'Add recovery codes': {
+        badge: 'Blocked · review limit',
+        state: 'Blocked',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'Blocker B1: the codes are stored as plain text, because the requirement names no hash.'],
+        suggestion: 'Suggested by the Escalation agent (planned): change the requirement to “Store each code as an argon2id hash.”',
+        reason: 'Requirement names argon2id', note: '',
+        acts: [chat('Edit in Passkey sign-in'), act('Unblock with this change', 'Attempt 2 opened'), override, discard]
+      },
+      'Backfill credential ids': {
+        badge: 'Blocked · verification',
+        state: 'Blocked',
+        facts: ['Round 3 of 3 failed in attempt 1.', 'pnpm migrate:check failed: “212 duplicate emails”.'],
+        suggestion: '', reason: 'Override: duplicates handled outside KanthorD', note: '',
+        acts: [chat('Open in Passkey sign-in'), override, discard]
+      },
+      'Session revoke on passkey removal': {
+        badge: 'Blocked · merge conflict',
+        state: 'Blocked',
+        facts: ['Conflict with main in src/auth/session.ts. No failure counted.'],
+        suggestion: '', reason: 'Restart from main after the conflict',
+        note: 'Restart from main: the old branch and its pull request stay open. Close them on GitHub.',
+        acts: [act('Restart from main', 'Attempt 2 opened from main'), act('Continue on the node branch', 'Attempt 2 opened on the node branch'), discard]
+      },
+      'Crash list screen': {
+        badge: 'Paused · environment',
+        state: 'Paused',
+        facts: ['3 of 3 failures. Environment failed: “xcodebuild: Xcode 16.2 not found”. The last run ended at 01:40 on box-mac.', 'One more failure pauses the node again.'],
+        suggestion: '', reason: 'Xcode 16.2 installed on box-mac', note: '',
+        acts: [act('Resume', 'Resumed · Available'), chat('Open worker box-mac', 'Team.dc.html'), discard]
+      },
+      'Symbolicate crash reports': {
+        badge: 'Paused · turn budget',
+        state: 'Paused',
+        facts: ['3 runs in a row hit the turn budget with no task passed.'],
+        suggestion: '', reason: 'One more run', note: '',
+        acts: [chat('Split in Crash triage', '#'), act('Resume for one more run', 'Resumed · Available'), discard]
+      },
+      'Release notes 2.4.1': {
+        badge: 'Blocked · PR not merged',
+        state: 'Blocked',
+        facts: ['Pull request #89 ended without a merge.', 'Reason line (planned): “Changes requested by <reviewer>”.'],
+        suggestion: '', reason: 'Address the review on #89', note: '',
+        acts: [act('Start attempt 2', 'Attempt 2 opened on the node branch'), override, discard]
+      },
+      'Remove the agent.open flag': {
+        badge: 'Blocked · plan conflict',
+        state: 'Blocked',
+        facts: ['The requirement keeps agent.open for one release. The criterion says that no code reads agent.open.', 'KanthorD does not rework a plan defect.'],
+        suggestion: '', reason: '', note: '',
+        acts: [chat('Fix the plan in Worker V3 build', '#'), discard]
+      }
+    };
+    table['Crash detail screen'] = table['Crash list screen'];
+    const entry = table[name];
+    return entry && entry.state === state ? entry : null;
+  }
+  nodeLines(name, state, causes) {
+    const queue = this.queue[name] || [1, 1];
+    const none = ' No execution runs.';
+    if (state === 'Available') return ['Queue place ' + queue[0] + ' of ' + queue[1] + '.' + none].concat(causes.map((c) => 'Waits because: ' + c), ['KanthorD cannot tell yet which instance can run it.']);
+    if (state === 'Executing') return ['The node runs on ' + this.instances[name] + '.'];
+    if (state === 'Completed') return ['The node is completed.' + none];
+    if (state === 'Pending') return ['A node that it waits on is not completed.' + none];
+    if (state === 'Blocked') return ['The node is blocked.' + none];
+    if (state === 'Paused') return ['The node is paused.' + none];
+    if (state === 'External.Requested') return ['The node waits for a result outside KanthorD.' + none];
+    return ['The node is discarded.' + none];
+  }
+  chatHref(h) { return h && h !== '#' ? h + '?from=SlashStatus.dc.html' : '#'; }
+  chatBoard(h) { return h && h !== '#' ? h : 'none'; }
+  agentStrip(narrow, chatCfg, hasFresh, threshold) {
+    const s = this.state;
+    const title = narrow ? chatCfg.title.split(' › ').pop() : 'Yumi · ops@1 · main agent of Daily';
+    const chip = {
+      triggerId: 'stripchip', onTrigger: (e) => this.onStrip(e), expanded: s.ctxOpen ? 'true' : 'false', popId: 'strippop', reasonId: 'startreason',
+      waits: false, hasDot: false, dotColor: '', text: narrow ? chatCfg.title.split(' › ').pop() : 'Yumi',
+      hasStop: false, onStop: () => {}, stopAria: '',
+      showPop: !!s.ctxOpen, popAria: title, popAlign: 'right',
+      popTitle: title, hasLine2: false, line2: '', modelLine: !narrow ? 'Model claude-opus-4-5 · effort medium' : '', stateLine: !narrow ? 'Idle' : '', contextLine: !narrow && hasFresh ? 'Size known after the next answer.' : 'Context 38% of 200k tokens',
+      hasCompactLine: !narrow && !hasFresh, compactLine: 'Compacted 3 times · last at 15:12. Each message stays in this chat.', hasFail: false, failLine: '', autoLine: (narrow ? 'This chat' : 'Yumi') + ' compacts by itself near ' + threshold + '%.',
+      hasFooter: !narrow, hasStopBtn: false, onStopBtn: () => {}, hasGo: false, onGo: () => {}, hasSessionLink: false, sessionHref: '', sessionAria: '',
+      hasFresh: !narrow && !s.ctxConfirm, onFresh: () => this.setState({ ctxConfirm: true }), freshOff: 'false', freshDesc: '', freshReasonShow: false, freshReason: '',
+      hasConfirm: !narrow && !!s.ctxConfirm, confirmText: 'Yumi starts a new session and no longer reads the messages above. They stay here. Your schedule and Needs you stay.',
+      onYes: () => this.freshContext(), onNo: () => this.setState({ ctxConfirm: false })
+    };
+    return { groupLabel: narrow ? 'Context' : 'Agents', chips: [chip], hasMore: false, moreLabel: '', moreAria: '', moreExpanded: 'false', moreOpen: false, moreId: '', onMore: () => {}, moreRows: [] };
+  }
+  renderVals() {
+    const s = this.state;
+    const noop = () => {};
+    const chatCfg = this.chats[s.chat];
+    const narrow = s.chat !== 'daily';
+    const chatScope = chatCfg.scope;
+    const primary = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff';
+    const second = 'min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421';
+    const linkPrimary = 'min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #1f6f5c;background:#1f6f5c;color:#fff;text-decoration:none';
+    const linkSecond = 'min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;text-decoration:none';
+    const pill = (on) => 'min-height:28px;padding:0 10px;border-radius:14px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+    const color = Object.fromEntries(this.stateDefs);
+    const badgeBase = 'font-size:11.5px;border-radius:10px;padding:1px 8px;white-space:nowrap;';
+    const tkey = (req) => JSON.stringify(req);
+    const stopNow = this.nowOf(s.clock);
+    const needsLeft = this.liveCount(chatScope, stopNow);
+    const blank = {
+      sender: narrow ? 'Jeremy' : 'Yumi', hasFooter: true, footer: '',
+      senderRest: '', hasIntro: false, intro: '', hasCmd: true, hasSender: true, isDivider: false, dividerText: '',
+      isGroup: false, g: {}, isText: false, isChoice: false, isLine: false, isUnknown: false, isFailed: false, isNote: false,
+      scopeLabel: '', scopeAria: '', texts: [], hasTextScope: false,
+      question: { text: '', options: [] }, lineAria: '', lineText: '', hasLineLink: false, lineHref: '', lineLabel: '', hasLineChat: false, lineChatHref: '', lineChatBoard: '', lineChatLabel: '',
+      unknownText: '', failedText: '', retry: noop, noteText: ''
+    };
+    const flags = { isSched: false, isNeeds: false, isPast: false, isStates: false, isNode: false, isFail: false };
+    const comp = (o) => ({ ...flags, ...o });
+    const lines = (list) => list.map((text) => ({ text }));
+    const nameOf = (c) => c.heading.split(' · ')[0];
+    const slugOf = (name) => name.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-');
+    const chevron = (open) => 'flex:none;width:7px;height:7px;border-right:2px solid #1d2421;border-bottom:2px solid #1d2421;transform:rotate(' + (open ? '45deg' : '-45deg') + ');margin:0 4px 2px 2px';
+    const scoped = (cardId, base, comps) => {
+      const fold = (s.cs[cardId] || {}).fold || {};
+      const view = (c) => {
+        const domId = base + '-' + slugOf(nameOf(c));
+        const open = fold[domId] === false;
+        return { ...c, anchorRows: open ? c.hiddenRows || [] : c.allRows || [], domId, bodyId: domId + '-body', btnId: domId + '-btn', open, expanded: open ? 'true' : 'false', chevronStyle: chevron(open), toggle: () => this.toggleFold(cardId, domId), showFilter: !!c.hasFilter && open, showViews: !!c.hasViews && open, showClose: !!c.nHasClose && open };
+      };
+      return comps.map(view);
+    };
+    const sameScope = (a, b) => a.type === b.type && a.sid === b.sid && a.name === b.name;
+    const resolved = (t) => (t.req.spec === null ? { status: 'ok' } : this.resolveTime(t.req.spec, s.chat, this.nowOf(t.t)));
+    const isGroupTurn = (t) => t.req.kind === 'status' && resolved(t).status === 'ok';
+    const liveTurn = s.turns.filter((t) => isGroupTurn(t) && t.req.scope.type !== 'node' && sameScope(t.req.scope, chatScope)).pop();
+    const liveId = liveTurn ? liveTurn.id : 0;
+    const orderRows = (list) => list.slice().sort((a, b) => {
+      const x = this.rowDefs[a.id];
+      const y = this.rowDefs[b.id];
+      return (x.sec === y.sec ? 0 : x.sec === 'work' ? -1 : 1) || (x.quick === y.quick ? 0 : x.quick ? -1 : 1) || x.age - y.age;
+    });
+    const rowsAt = (scope, stop) => {
+      const byRow = {};
+      this.cardItems(scope, stop).forEach((n) => { byRow[n.row] = (byRow[n.row] || 0) + n.count; });
+      return orderRows(Object.keys(byRow).map((id) => ({ id, count: byRow[id] })));
+    };
+    const nodeCauses = (name, state, project) => {
+      const pj = s.pj[project] || {};
+      const out = [];
+      if (pj.paused) out.push(project + ' paused since ' + pj.since + '. No new work starts.');
+      if (state === 'Available' && project === 'KanthorD' && this.cooldownActive(s)) out.push('every model of swe@1 is on cooldown. The first returns at ' + this.cooldowns.map((x) => x.until).sort()[0] + '.');
+      return out;
+    };
+
+    const nodePanel = (t, name) => {
+      const c = s.cs[t.id] || {};
+      const n = this.nodeRow(name);
+      const special = this.nodeActs(name, n[2]);
+      const project = this.projectOf(n[3]);
+      const featureName = this.featureOf(n[3]);
+      const row = this.rowOfNode[name];
+      const d = row ? s.done[row] : null;
+      const acts = special ? special.acts : [{ type: 'link', label: 'Open in ' + featureName, href: featureName === 'Passkey sign-in' ? 'MissionChat.dc.html' : '#' }];
+      const conf = c.confirm !== undefined && c.confirm !== null ? acts[c.confirm] : null;
+      const deps = this.dependents[name] || [];
+      return comp({
+        isNode: true, heading: 'Node · ' + name, nBadge: special ? special.badge : n[2], nBadgeStyle: badgeBase + (d ? this.badgeTones.Discarded : this.badgeTones[n[2]]),
+        nMeta: n[1] + ' · attempt ' + (this.nodeAttempts[name] === undefined ? this.attempts[n[2]] : this.nodeAttempts[name]), nScope: n[3],
+        nHasClose: false, nClose: noop,
+        nLines: lines(this.nodeLines(name, n[2], nodeCauses(name, n[2], project))),
+        nWaits: deps.length ? 'Waits on it: ' + deps.join(' · ') + '.' : 'Nothing waits on it.',
+        nHasFacts: !!special, nFacts: special ? special.facts.map((text) => ({ text })) : [], nHasSuggestion: !!(special && special.suggestion), nSuggestion: special ? special.suggestion : '',
+        nHasConfirm: !!conf, nConfirmText: conf ? conf.confirm : '', nConfirmLabel: conf ? conf.confirmLabel : '',
+        nConfirmYes: () => this.finishNodeAct(t.id, name, conf), nConfirmNo: () => this.setState({ cs: this.cardState(t.id, { confirm: null }) }),
+        nShowActs: !conf && !d && acts.length > 0,
+        nActs: acts.map((a, k) => ({ label: a.label, isLink: a.type === 'link', isButton: a.type !== 'link', href: this.chatHref(a.href), board: this.chatBoard(a.href), linkStyle: k === 0 ? linkPrimary : linkSecond, style: k === 0 ? primary : second, fn: () => this.runNodeAct(t.id, name, a, k) })),
+        nHasReason: !!(special && special.reason), nReason: special ? special.reason : '',
+        nHasNote: !!(special && special.note), nNote: special ? special.note : '',
+        nHasReceipt: !!d, nReceipt: d ? d.text : ''
+      });
+    };
+
+    const schedComp = () => comp({
+      isSched: true, isPlanned: true, heading: 'Schedule · 1', isEmpty: false, emptyText: '',
+      sections: [{ title: 'Later today', rows: lines(['18:00 · Reminder · “Send the capacity numbers to Minh”']) }]
+    });
+
+    const needsComp = (t, scope, isLive, cardRows) => {
+      const c = s.cs[t.id] || {};
+      const hasFilter = scope.type === 'all';
+      const project = hasFilter ? c.project || 'All' : 'All';
+      const decided = (r) => isLive && !!s.done[r.id];
+      const countOf = (list) => list.filter((r) => !decided(r)).reduce((n, r) => n + r.count, 0);
+      const cardN = cardRows.reduce((n, r) => n + r.count, 0);
+      const shownN = countOf(cardRows);
+      const list = project === 'All' ? cardRows : cardRows.filter((r) => this.rowDefs[r.id].project.startsWith(project));
+      const focusId = c.focus === undefined ? (list.find((r) => !s.done[r.id]) || {}).id : c.focus;
+      const focusIdx = list.findIndex((r) => r.id === focusId);
+      const shown = c.showAll || focusIdx >= 10 ? list : list.slice(0, 10);
+      const hidden = list.slice(shown.length);
+      const prefix = isLive ? 'needs-' : 's' + t.id + '-';
+      const rowView = (r) => {
+        const x = this.rowDefs[r.id];
+        const d = s.done[r.id];
+        const isDone = !!d;
+        const expanded = !isDone && focusId === r.id;
+        const conf = c.confirm && c.confirm.row === r.id ? x.acts[c.confirm.k] : null;
+        const subParts = [scope.type === 'all' && project === 'All' ? x.project : '', x.holds].filter(Boolean);
+        return {
+          badge: x.badge, title: x.title, sub: subParts.join(' · ') || 'Holds nothing', since: x.since || '', hasSince: !!x.since && !isDone,
+          domId: prefix + r.id,
+          rowStyle: 'border-bottom:1px solid #eef1ee;' + (expanded ? 'background:#fbfcfb;box-shadow:inset 3px 0 0 #1f6f5c' : ''),
+          expanded, isDone, receipt: d ? d.text : '', receiptId: 'receipt-' + prefix + r.id, hasForm: false, form: null,
+          facts: x.facts.map((text) => ({ text })), hasSuggestion: !!x.suggestion, suggestion: x.suggestion || '',
+          proposals: (x.proposals || []).map((text, i) => ({ text, open: !s.props[r.id + i], decided: !!s.props[r.id + i], result: s.props[r.id + i] || '', approve: () => this.decideProposal(t.id, r.id, i, true), reject: () => this.decideProposal(t.id, r.id, i, false) })),
+          hasWait: !!s.wait[r.id], waitText: s.wait[r.id] || '', arrive: () => this.finishRow(t.id, r.id, 'Merged · 3 nodes completed'),
+          hasConfirm: !!conf, confirmText: conf ? conf.confirm : '', confirmLabel: conf ? conf.confirmLabel : '',
+          confirmYes: () => this.finishRow(t.id, r.id, conf.result), confirmNo: () => this.setState({ cs: this.cardState(t.id, { confirm: null }) }),
+          showActs: !conf,
+          acts: x.acts.map((a, k) => ({ label: a.label, isChatLink: a.type === 'link' && !a.external, isOtherLink: a.type === 'link' && !!a.external, board: !a.href || a.href === '#' ? 'none' : a.href, isButton: a.type !== 'link', isToggle: false, btnId: '', expanded: 'false', href: a.type === 'link' && !a.external ? this.chatHref(a.href) : a.href || '#', linkStyle: k === 0 ? linkPrimary : linkSecond, style: k === 0 ? primary : second, fn: () => this.runRowAct(t.id, r.id, a, k) })),
+          hasReason: !!x.reason, reason: x.reason || '',
+          hasNote: !!(x.note || s.checked[r.id]), note: s.checked[r.id] || x.note || '',
+          focus: () => this.setState({ cs: this.cardState(t.id, { focus: expanded ? 'none' : r.id, confirm: null }) }),
+          skip: () => { const next = list.find((q) => !s.done[q.id] && q.id !== r.id); this.setState({ cs: this.cardState(t.id, { focus: next ? next.id : 'none', confirm: null }) }); }
+        };
+      };
+      const sections = [['work', 'Holds work'], ['none', 'Holds nothing']].map(([k, title]) => ({
+        title, count: countOf(list.filter((r) => this.rowDefs[r.id].sec === k)), rows: shown.filter((r) => this.rowDefs[r.id].sec === k).map(rowView)
+      })).filter((sec) => sec.rows.length);
+      const options = [{ value: 'All', label: 'All · ' + countOf(cardRows) }].concat(this.projects.map((p) => ({ value: p, label: p + ' · ' + countOf(cardRows.filter((r) => this.rowDefs[r.id].project.startsWith(p))) })));
+      return comp({
+        isNeeds: true, isLive, notLive: !isLive, heading: 'Needs you · ' + (isLive ? shownN : cardN),
+        hasFilter, filterId: 'projf-' + t.id, project, projects: options,
+        onProject: (e) => this.setState({ cs: this.cardState(t.id, { project: e.target.value, focus: undefined, confirm: null, showAll: false }) }),
+        isEmpty: sections.length === 0, emptyText: project === 'All' ? 'Nothing needs you.' : project + ' holds nothing that needs you.',
+        sections, hiddenRows: hidden.map((r) => ({ domId: prefix + r.id })), allRows: list.map((r) => ({ domId: prefix + r.id })),
+        hasMore: hidden.length > 0, moreText: 'and ' + hidden.length + ' more', onShowAll: () => this.setState({ cs: this.cardState(t.id, { showAll: true }) }),
+        showAllLabel: 'Show all ' + countOf(list) + ' items of Needs you', allDone: isLive && cardN > 0 && shownN === 0
+      });
+    };
+
+    const statesComp = (t, scope, nodes) => {
+      const c = s.cs[t.id] || {};
+      const isProject = scope.type === 'project';
+      const feat = this.features.find((f) => f.label === scope.sid);
+      const hasViews = !isProject || scope.sid === 'Acme Platform';
+      const view = c.view || 'state';
+      const stateBar = this.stateDefs.map(([label, col]) => {
+        const count = nodes.filter((n) => n[2] === label).length;
+        return { label, count, style: 'flex:' + count + ' 1 0;background:' + col, dot: 'width:10px;height:10px;border-radius:2px;background:' + col };
+      }).filter((b) => b.count);
+      const repos = [...new Set(nodes.map((n) => n[1]))].map((r) => {
+        const mine = nodes.filter((n) => n[1] === r);
+        const parts = this.stateDefs.map(([label, col]) => ({ n: mine.filter((n) => n[2] === label).length, col })).filter((x) => x.n).map((x) => ({ style: 'flex:' + x.n + ' 1 0;background:' + x.col }));
+        return { name: r, parts, done: mine.filter((n) => n[2] === 'Completed').length + ' of ' + mine.length + ' done' };
+      });
+      const empty = nodes.length === 0;
+      const draft = feat && feat.draft ? feat.draft : scope.sid + ' · no nodes yet.';
+      return comp({
+        isStates: true, heading: 'Nodes · ' + nodes.length,
+        isEmpty: empty, emptyText: draft, hasEmptyLink: !!(feat && feat.link), emptyHref: feat && feat.link ? this.chatHref(feat.link.href) : '', emptyBoard: feat && feat.link ? this.chatBoard(feat.link.href) : '', emptyLinkLabel: feat && feat.link ? feat.link.label : '',
+        hasViews: !empty && hasViews,
+        views: [['state', 'By state'], ['repo', 'By repository']].map(([k, n]) => ({ name: n, pressed: view === k ? 'true' : 'false', style: pill(view === k), pick: () => this.setState({ cs: this.cardState(t.id, { view: k }) }) })),
+        hasNodes: !empty, stateBar, byState: view === 'state' || !hasViews, byRepo: hasViews && view === 'repo',
+        gridLabel: nodes.length + ' nodes in plan order: ' + stateBar.map((b) => b.count + ' ' + b.label).join(', '),
+        cells: nodes.map((n, i) => ({ label: (i + 1) + ' ' + n[0] + ' · ' + n[2], style: 'display:block;aspect-ratio:1;border-radius:3px;background:' + color[n[2]] })),
+        repos, hasTable: !empty
+      });
+    };
+
+    const groupItem = (t, tm, w) => {
+      const g = t.req;
+      const scope = g.scope;
+      const stop = this.nowOf(t.t);
+      const isLive = t.id === liveId;
+      const isNode = scope.type === 'node';
+      const failed = g.failComp === 'Nodes';
+      const nodes = scope.type === 'all' ? this.nodes : isNode ? [this.nodeRow(scope.name)] : this.nodesOf(scope.sid);
+      const cardRows = isNode ? [] : rowsAt(scope, stop);
+      const items = isNode ? [] : this.cardItems(scope, stop);
+      const cardN = items.reduce((n, x) => n + x.count, 0);
+      const newN = w ? items.filter((x) => x.t >= w.start).reduce((n, x) => n + x.count, 0) : 0;
+      const sum = w ? this.summarize(w.start, stop, scope) : null;
+      const runs = this.count(nodes, 'Executing');
+      let title;
+      if (isNode) {
+        const n = nodes[0];
+        const inNeeds = !!this.rowOfNode[scope.name] && this.cardItems({ type: 'all' }, stop).some((x) => x.row === this.rowOfNode[scope.name]);
+        title = scope.name + ' is ' + n[2] + '.' + (inNeeds ? ' It needs you.' : '');
+      } else {
+        const counts = [cardN + ' need you' + (w && newN > 0 ? (newN === cardN ? ' (all new)' : ' (' + newN + ' new)') : '')];
+        if (!failed) counts.push(runs + (runs === 1 ? ' runs now' : ' run now'));
+        if (w) counts.push(sum.completed + ' completed since ' + w.short);
+        else if (!failed && nodes.length > 0) counts.push(this.count(nodes, 'Completed') + ' of ' + nodes.length + ' completed');
+        title = (sameScope(scope, chatScope) ? '' : this.scopeRest(scope) + ' · ') + counts.join(' · ');
+      }
+      let comps;
+      if (scope.type === 'all') comps = [schedComp(), needsComp(t, scope, isLive, cardRows)];
+      else if (isNode) comps = [nodePanel(t, scope.name)];
+      else comps = [needsComp(t, scope, isLive, cardRows), failed ? comp({ isFail: true, heading: 'Nodes · not read', text: 'KanthorD could not read Nodes: gateway.invocation.timeout.' }) : statesComp(t, scope, nodes)];
+      comps = comps.filter(Boolean);
+      const view = scoped(t.id, 'comps-' + t.id, comps);
+      return {
+        isGroup: true, hasFooter: false, hasIntro: false, senderRest: tm,
+        g: {
+          title, aria: (narrow ? 'Jeremy' : 'Yumi') + ' · ' + tm + ' · ' + this.scopeRest(scope), compsId: 'comps-' + t.id, comps: view
+        }
+      };
+    };
+
+    const timeProblem = (t, tm, w) => {
+      const typed = t.req.spec;
+      const nowM = this.nowOf(t.t);
+      if (w.status === 'future') {
+        return { isText: true, senderRest: tm + ' · status · from=' + typed, footer: 'From KanthorD state at ' + tm, texts: [{ text: 'That time is in the future.' }, { text: 'from= takes a past time, such as from=12:00, from=mon, from=mon 09:00, from=yesterday or from=-2h.' }] };
+      }
+      const words = typed.split(' ');
+      let fix = null;
+      for (let i = 1; i < words.length && !fix; i++) {
+        const head = words.slice(0, i).join(' ');
+        const tail = words.slice(i).join(' ');
+        if (this.resolveTime(head, s.chat, nowM).status === 'ok' && this.resolve(tail, s.chat).kind === 'status') fix = { head, tail };
+      }
+      const text = typed === '' ? 'from= needs a time. Use from=last, from=14:00, from=mon, from=mon 09:00, from=yesterday or from=-2h.'
+        : fix ? 'Put from= last: /status ' + fix.tail + ' from=' + fix.head + '.'
+          : 'KanthorD cannot read “' + typed + '” as a time. Use from=last, from=14:00, from=mon, from=mon 09:00, from=yesterday or from=-2h.';
+      return { isText: true, senderRest: tm + ' · status · from=' + typed, footer: 'From KanthorD state at ' + tm, texts: [{ text }] };
+    };
+
+    const choiceItem = (t, tm) => {
+      const g = t.req;
+      const n = g.options.length + g.more;
+      const head = g.none ? 'No project, feature or node is named “' + g.query + '”.' : (n === 1 ? '1 target matches “' + g.query + '”. Pick it.' : n + ' targets match “' + g.query + '”. Pick one.');
+      return {
+        isChoice: true, senderRest: tm + ' · choice',
+        question: {
+          text: head + (g.more ? ' ' + g.more + ' more match. Type more of the name.' : ''),
+          options: g.options.map((o) => {
+            const req = { kind: 'status', scope: o.scope, spec: g.spec };
+            const shown = s.turns.some((x) => tkey(x.req) === tkey(req));
+            return { label: o.label, desc: o.desc, mark: shown ? 'Shown below' : '', pick: () => this.appendTurn(this.cmdOf(o.label, g.spec), req) };
+          })
+        }
+      };
+    };
+
+    const turns = s.turns.map((t) => {
+      const tm = this.hhmm(t.t);
+      const g = t.req;
+      let body = {};
+      if (g.kind === 'status') { const w = resolved(t); body = w.status === 'ok' ? groupItem(t, tm, g.spec === null ? null : w) : timeProblem(t, tm, w); }
+      else if (g.kind === 'choice') body = choiceItem(t, tm);
+      else if (g.kind === 'fresh') body = { hasCmd: false, hasSender: false, isDivider: true, dividerText: 'Fresh context at ' + tm + '. Yumi no longer reads the messages above. They stay here.', footer: 'From KanthorD state at ' + tm };
+      else if (g.kind === 'outside') body = { isLine: true, lineAria: 'Outside ' + g.where, senderRest: tm + ' · status', lineText: '“' + g.query + '” is outside ' + g.where + '. Use /status in Daily.', hasLineLink: true, lineHref: 'Main.dc.html', lineLabel: 'Open Daily', footer: 'From KanthorD state at ' + tm };
+      else if (g.kind === 'missing') body = { isLine: true, lineAria: 'No match', senderRest: tm + ' · status', lineText: 'No feature or node named “' + g.query + '” is in ' + g.where + '.', footer: 'From KanthorD state at ' + tm };
+      else if (g.kind === 'unknown') body = { isUnknown: true, senderRest: tm, unknownText: 'No command ' + g.name + '. Type / to see the commands.', footer: 'From KanthorD state at ' + tm };
+      else if (g.kind === 'failed') body = { isFailed: true, senderRest: tm + ' · status · ' + g.name, failedText: 'KanthorD could not read ' + g.name + ': gateway.invocation.timeout.', retry: () => this.retry(t.id) };
+      else body = { isNote: true, sender: 'Preview', hasFooter: false, senderRest: tm, noteText: g.text };
+      return { ...blank, footer: 'From KanthorD state at ' + tm, cmd: t.cmd, ...body };
+    });
+
+    const input = s.input;
+    const statusMatch = input.match(/^\/status\s(.*)$/i);
+    const rest = statusMatch ? statusMatch[1] : '';
+    const fromMatch = statusMatch ? rest.match(/(?:^|\s)from=(.*)$/i) : null;
+    const nextNow = this.nowOf(s.clock + 1);
+    const pool = this.visibleCandidates(s.chat);
+    const targetPart = fromMatch ? rest.slice(0, fromMatch.index).trim() : rest.trim();
+    const prefix = '/status ' + (targetPart ? targetPart + ' ' : '');
+    const fromQuery = fromMatch ? fromMatch[1].trim().toLowerCase() : '';
+    const targetQuery = rest.trim().toLowerCase();
+    const exactTarget = !fromMatch && !!targetQuery && pool.some((c) => c.keys.some((k) => k.toLowerCase() === targetQuery));
+    const exactTime = !!fromMatch && this.timeRows.includes(fromQuery);
+    const partial = !fromMatch && statusMatch ? rest.match(/^(.*\S)\s+(f|fr|fro|from)$/i) : null;
+    const partialHead = partial ? partial[1].trim() : '';
+    const partialExact = !!partialHead && pool.some((c) => c.keys.some((k) => k.toLowerCase() === partialHead.toLowerCase()));
+    const lastStart = this.lastMessage[s.chat];
+    const lastLabel = Math.floor(lastStart / 1440) === this.today ? this.hhmm(lastStart) : this.absolute(lastStart);
+    const scopeWords = narrow ? chatCfg.name : 'all projects';
+    const fromRowFor = (head) => ({ label: 'from=', desc: 'what changed in ' + (head || scopeWords) + ' since a time', pick: () => this.setState({ input: '/status ' + (head ? head + ' ' : '') + 'from=', popClosed: false }) });
+    const targetRow = (c) => ({ label: c.label, desc: c.desc, pick: () => this.setState({ input: '/status ' + c.label, popClosed: false }) });
+    let completionRows = [];
+    if (fromMatch) {
+      completionRows = this.timeRows.filter((x) => x.startsWith(fromQuery)).slice(0, 9).map((x) => {
+        const w = this.resolveTime(x, s.chat, nextNow);
+        return { label: 'from=' + x, desc: x === 'last' ? 'your last message · ' + lastLabel : this.friendly(w.start), pick: () => this.setState({ input: prefix + 'from=' + x, popClosed: false }) };
+      });
+    } else if (statusMatch && !targetQuery) {
+      completionRows = [fromRowFor('')].concat(pool.slice(0, 7).map(targetRow));
+    } else if (partialExact) {
+      completionRows = [fromRowFor(partialHead)];
+    } else if (exactTarget) {
+      completionRows = [fromRowFor(rest.trim())];
+    } else if (statusMatch) {
+      const found = this.matches(targetQuery, pool).slice(0, 8).map(targetRow);
+      completionRows = 'from='.startsWith(targetQuery) ? [fromRowFor('')].concat(found).slice(0, 8) : found;
+    }
+    const token = input.split(' ')[0].toLowerCase();
+    const hasFresh = s.turns.some((x) => x.req.kind === 'fresh');
+    const commandMenu = [
+      { cmd: '/status', args: s.chat === 'daily' ? '[target] [from=<when>]' : s.chat === 'feature' ? '[node] [from=<when>]' : '[feature | node] [from=<when>]', desc: narrow ? 'State of ' + chatCfg.name + ' now, or what changed since a time' : 'State now, or what changed since a time', planned: false },
+      { cmd: '/plan', args: '<project> <request>', desc: 'Start a feature chat', planned: true },
+      { cmd: '/schedule', args: '[<when> <what>]', desc: 'Schedule a reminder, a status or an act', planned: true }
+    ];
+    const menu = commandMenu.filter((m) => m.cmd.startsWith(token) && (!narrow || m.cmd !== '/plan'));
+    const threshold = Math.round((200000 - 16384) / 200000 * 100);
+    return {
+      chatTitle: chatCfg.title, chatSub: narrow ? '' : 'Sat 5 Dec · the orchestrator', hasChatSub: !narrow,
+      placeholder: chatCfg.placeholder,
+      composerLabel: chatCfg.composer,
+      agentStrip: this.agentStrip(narrow, chatCfg, hasFresh, threshold),
+      pillExpanded: s.needsOpen ? 'true' : 'false',
+      pillLabel: needsLeft <= 0 ? 'Nothing needs you' : narrow ? 'Needs you · ' + needsLeft + ' in ' + chatCfg.name : 'Needs you · ' + needsLeft,
+      onPill: () => (this.state.needsOpen ? this.hideNeeds() : this.showNeeds()),
+      needsOpen: !!s.needsOpen,
+      needsTitle: needsLeft <= 0 ? 'Nothing needs you' : narrow ? 'Needs you · ' + needsLeft + ' in ' + chatCfg.name : 'Needs you · ' + needsLeft,
+      needRows: this.needRows(chatScope, stopNow),
+      onNeedsClose: () => this.hideNeeds(),
+      scenarios: this.scenarioList.map((o) => ({ name: o.name, pressed: s.scenario === o.key ? 'true' : 'false', style: pill(s.scenario === o.key), pick: () => this.pick(o.key) })),
+      runIn: ['daily', 'feature', 'project'].map((k) => ({ name: this.chats[k].runIn, pressed: s.chat === k ? 'true' : 'false', style: pill(s.chat === k), pick: () => this.setChat(k) })),
+      turns,
+      input,
+      onInput: (e) => this.setState({ input: e.target.value, popClosed: false }),
+      onSubmit: (e) => { e.preventDefault(); this.submit(); },
+      onOutside: (e) => this.onOutside(e),
+      showMenu: input.startsWith('/') && !statusMatch && menu.length > 0 && !s.popClosed,
+      menuRows: menu.map((m) => ({ ...m, pick: () => this.setState({ input: m.cmd + ' ', popClosed: false }) })),
+      menuFoot: narrow ? 'Commands read KanthorD state' : '@ sends work to a chat or an agent · Needs you is in the header',
+      showRows: !!statusMatch && completionRows.length > 0 && !exactTime && !s.popClosed,
+      completionRows,
+      hasCompletionNote: !!fromMatch,
+      completionNote: 'from= goes last in the command.'
+    };
+  }
+}
+</script>
+</body>
+</html>

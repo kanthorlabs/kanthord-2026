@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KanthorD · Daily · agents (planned)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f7f5}
+a{color:#1f6f5c}a:hover{color:#164f42}
+button{font:inherit;cursor:pointer}
+button[aria-disabled="true"]{cursor:not-allowed}
+code{font-family:"IBM Plex Mono",monospace;font-size:12.5px;background:#eef1ee;padding:1px 5px;border-radius:4px}
+input[aria-invalid="true"]{border-color:#b7700f}
+</style>
+</helmet>
+<div onMouseDown="{{ onOutside }}" style="min-height:100vh;display:flex;flex-wrap:wrap;font-family:'IBM Plex Sans',sans-serif;color:#1d2421;font-size:14.5px;line-height:1.55">
+
+<div style="flex:1 1 240px;max-width:280px;display:flex"><dc-import name="Rail" active="daily" hint-size="100%,900px"></dc-import></div>
+
+<main style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column">
+<header style="position:relative;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 28px;border-bottom:1px solid #d9ded9;background:#fff">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px"><span style="font-weight:600;font-size:16px">Daily</span><span style="font-size:12.5px;color:#5d6963">Sat 5 Dec · the orchestrator</span><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">Agents · planned</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<dc-import name="AgentStrip" strip="{{ strip }}" hint-size="100%,40px"></dc-import>
+<button type="button" id="needspill" onClick="{{ onPill }}" aria-expanded="{{ pillExpanded }}" style="min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #e3c9a4;background:#fbefd9;color:#7a470c;font-weight:500;font-size:13px">{{ pillLabel }}</button>
+</div>
+</header>
+
+<sc-if value="{{ needsOpen }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Needs you" style="background:#fff;border-bottom:1px solid #d9ded9">
+<div style="padding:10px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #eef1ee">
+<span id="needshead" tabindex="-1" style="font-weight:600;font-size:15px;outline:none">{{ pillLabel }}</span>
+<button type="button" id="needsclose" onClick="{{ onNeedsClose }}" aria-label="Close Needs you" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #d9ded9;background:#fff;color:#1d2421;font-size:12.5px">Close</button>
+</div>
+<sc-if value="{{ hasNeedRows }}" hint-placeholder-val="{{ true }}"><div style="padding:8px 28px;background:#f6f7f5;border-bottom:1px solid #eef1ee;font-size:12.5px;font-weight:600;color:#3c4641">Holds work</div></sc-if>
+<sc-for list="{{ needRows }}" as="r" hint-placeholder-count="2">
+<div style="padding:10px 28px;border-bottom:1px solid #eef1ee;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">{{ r.badge }}</span><span style="font-weight:600;overflow-wrap:anywhere">{{ r.title }}</span></div>
+<div style="font-size:13px;color:#5d6963">{{ r.sub }}</div>
+<div style="font-size:13px;color:#5d6963">{{ r.holds }}</div>
+<sc-if value="{{ r.hasButtons }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ r.buttons }}" as="b" hint-placeholder-count="2"><button type="button" onClick="{{ b.fn }}" aria-label="{{ b.aria }}" style="{{ b.style }}">{{ b.label }}</button></sc-for></div></sc-if>
+<sc-if value="{{ r.hasReceipt }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#1f6f5c;font-weight:500">{{ r.receipt }}</div></sc-if>
+</div>
+</sc-for>
+<sc-for list="{{ projectRows }}" as="p" hint-placeholder-count="4"><div style="padding:8px 28px;border-bottom:1px solid #eef1ee;font-size:13px">{{ p.text }}</div></sc-for>
+<div style="padding:10px 28px;font-size:13px;color:#5d6963">{{ needsOther }} <a href="Main.dc.html">Open Main</a></div>
+</section>
+</sc-if>
+
+<div style="padding:10px 28px;background:#fbfcfb;border-bottom:1px solid #d9ded9;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="previewlabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Preview scenario</span>
+<div role="group" aria-labelledby="previewlabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ scenarios }}" as="o" hint-placeholder-count="9"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+<sc-if value="{{ hasSubs }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<span id="sublabel" style="font-size:12.5px;color:#5d6963;font-weight:500">Yumi popover state</span>
+<div role="group" aria-labelledby="sublabel" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px">
+<sc-for list="{{ subs }}" as="o" hint-placeholder-count="7"><button type="button" onClick="{{ o.pick }}" aria-pressed="{{ o.pressed }}" style="{{ o.style }}">{{ o.name }}</button></sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#5d6963">
+<span>{{ note }}</span>
+<sc-for list="{{ controls }}" as="k" hint-placeholder-count="2"><button type="button" onClick="{{ k.fn }}" style="min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500">{{ k.label }}</button></sc-for>
+</div>
+</div>
+
+<div style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:20px;max-width:880px;width:100%;box-sizing:border-box;margin:0 auto">
+
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div>Today · Sat 5 Dec<div style="flex:1;height:1px;background:#1f6f5c"></div></div>
+
+<sc-for list="{{ thread }}" as="t" hint-placeholder-count="6">
+<div style="display:flex;flex-direction:column;gap:8px">
+
+<sc-if value="{{ t.isHuman }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:70%;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+<sc-if value="{{ t.hasChipLabel }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#5d6963">{{ t.chipLabel }}</span></sc-if>
+<div style="background:#1f6f5c;color:#fff;border-radius:12px 12px 2px 12px;padding:10px 14px;overflow-wrap:anywhere">{{ t.text }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ t.hasSender }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#5d6963"><span><strong style="color:#1d2421">{{ t.sender }}</strong> · {{ t.senderRest }}</span><sc-if value="{{ t.planned }}" hint-placeholder-val="{{ true }}"><span style="font-size:11.5px;border-radius:8px;padding:1px 8px;background:#fbefd9;color:#7a470c;border:1px solid #e3c9a4">planned</span></sc-if></div>
+</sc-if>
+
+<sc-if value="{{ t.isDaily }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Answer" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="overflow-wrap:anywhere">{{ t.text }}</div>
+<sc-if value="{{ t.hasLink }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#5d6963">Diary: <a href="DailyDay.dc.html">{{ t.linkText }}</a></div></sc-if>
+<sc-if value="{{ t.live }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#5d6963" role="status">{{ t.liveText }}</div></sc-if>
+<sc-if value="{{ t.hasStop }}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;color:#7a470c;font-weight:500">{{ t.stopText }}</div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ t.isMarker }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><div style="font-size:12.5px;color:#5d6963;background:#eef1ee;border-radius:8px;padding:8px 12px">{{ t.text }}</div></div>
+</sc-if>
+
+<sc-if value="{{ t.isDivider }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:12px;font-size:12.5px;color:#1d2421;font-weight:600"><div style="flex:1;height:1px;background:#1f6f5c"></div><span style="text-align:center">{{ t.text }}</span><div style="flex:1;height:1px;background:#1f6f5c"></div></div>
+</sc-if>
+
+<sc-if value="{{ t.isNotice }}" hint-placeholder-val="{{ false }}">
+<section aria-label="Notice" style="background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:12px 16px;overflow-wrap:anywhere">{{ t.text }}</section>
+</sc-if>
+
+<sc-if value="{{ t.isSched }}" hint-placeholder-val="{{ false }}">
+<dc-import name="ScheduleCard" card="{{ t.scheduleCard }}" hint-size="100%,200px"></dc-import>
+</sc-if>
+
+<sc-if value="{{ t.isHandoff }}" hint-placeholder-val="{{ false }}">
+<dc-import name="HandoffCard" handoff="{{ t.handoffCard }}" target="agent" hint-size="100%,300px"></dc-import>
+</sc-if>
+
+<sc-if value="{{ t.isResult }}" hint-placeholder-val="{{ false }}">
+<dc-import name="ResultCard" result="{{ t.resultCard }}" hint-size="100%,200px"></dc-import>
+</sc-if>
+
+<sc-if value="{{ t.isApproval }}" hint-placeholder-val="{{ false }}">
+<dc-import name="ApprovalCard" approval="{{ t.approvalCard }}" variant="agent" hint-size="100%,200px"></dc-import>
+</sc-if>
+
+<sc-if value="{{ t.hasFooter }}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;color:#5d6963">{{ t.footer }}</div></sc-if>
+</div>
+</sc-for>
+
+</div>
+
+<form style="position:sticky;bottom:0;background:#f6f7f5;padding:10px 28px 18px" onSubmit="{{ onSubmit }}">
+<div style="max-width:880px;margin:0 auto;position:relative">
+<sc-if value="{{ showMenu }}" hint-placeholder-val="{{ false }}">
+<div data-popup="true" role="group" aria-label="Commands" style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #d9ded9;border-radius:12px;box-shadow:0 6px 24px rgba(29,36,33,0.10);overflow:hidden;z-index:5">
+<div style="padding:8px 14px;font-size:12px;font-weight:600;color:#5d6963;border-bottom:1px solid #eef1ee">Commands</div>
+<sc-for list="{{ menuRows }}" as="m" hint-placeholder-count="3">
+<button type="button" onClick="{{ m.pick }}" style="width:100%;min-height:36px;border:0;background:none;text-align:left;padding:7px 14px;display:grid;grid-template-columns:84px minmax(0,1.3fr) minmax(0,2fr);gap:12px;align-items:baseline;font-size:13px">
+<span style="font-family:'IBM Plex Mono',monospace;font-weight:500">{{ m.cmd }}</span>
+<span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:#5d6963">{{ m.args }}</span>
+<span>{{ m.desc }}<sc-if value="{{ m.planned }}" hint-placeholder-val="{{ false }}"><span style="color:#9a5b12"> · planned</span></sc-if></span>
+</button>
+</sc-for>
+<div style="padding:8px 14px;border-top:1px solid #eef1ee;font-size:12.5px;color:#5d6963">{{ menuFoot }}</div>
+</div>
+</sc-if>
+<sc-if value="{{ showPicker }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;box-shadow:0 6px 24px rgba(29,36,33,0.10);border-radius:12px;z-index:5"><dc-import name="HandoffPicker" picker="{{ picker }}" hint-size="100%,200px"></dc-import></div>
+</sc-if>
+<sc-if value="{{ showReason }}" hint-placeholder-val="{{ false }}"><div id="sendreason" role="status" style="font-size:12.5px;color:#7a470c;margin-bottom:6px">{{ reasonText }}</div></sc-if>
+<div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #d9ded9;border-radius:12px;padding:8px">
+<sc-if value="{{ hasChip }}" hint-placeholder-val="{{ false }}"><span role="group" aria-label="Hand off to" style="display:inline-flex;align-items:center;gap:2px;background:#e4edf5;color:#2d5878;border-radius:8px;padding:0 2px 0 10px;min-height:36px;font-size:13px;white-space:nowrap">{{ chipLabel }}<button type="button" onClick="{{ onChipRemove }}" aria-label="{{ chipRemoveAria }}" style="min-height:36px;min-width:36px;border:0;background:none;color:#2d5878;font-size:15px">×</button></span></sc-if>
+<label for="ask" style="position:absolute;left:-9999px">Message Daily</label>
+<input id="ask" value="{{ input }}" onChange="{{ onInput }}" onKeyDown="{{ onKey }}" autocomplete="off" placeholder="{{ placeholder }}" style="flex:1;border:0;outline:none;font:inherit;padding:8px;min-width:0">
+<sc-if value="{{ dailyBusy }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ onStopDaily }}" style="min-height:40px;padding:0 16px;border-radius:8px;border:1px solid #1f6f5c;background:#fff;color:#1f6f5c;font-weight:500">Stop Yumi</button></sc-if>
+<button type="submit" aria-disabled="{{ sendOff }}" aria-describedby="{{ sendDesc }}" style="{{ sendStyle }}">Send</button>
+</div>
+</div>
+</form>
+</main>
+
+<div style="flex:1 1 260px;max-width:300px;display:flex"><dc-import name="Diary" active="today" hint-size="100%,900px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.base = Date.UTC(2026, 11, 5, 0, 0);
+    this.minute = 60000;
+    this.hour = 3600000;
+    this.dayMs = 86400000;
+    this.dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    this.dayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    this.monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    this.monthKeys = this.monthNames.map((x) => x.toLowerCase());
+    this.rules = ['day', 'weekday'].concat(this.dayKeys);
+    this.horizon = 30 * this.dayMs;
+    this.zoneOffset = 7;
+    this.notTime = 'is not a time. Use 14:00, mon, mon 09:00, tomorrow or +2h.';
+    this.notRepeat = 'is not a repeat. Use every day, every weekday or every mon.';
+    this.minuteError = 'The minute takes one number. An item runs at most once an hour.';
+    this.utcError = 'This pattern has no single UTC pattern. Split it into two items, or pick another hour.';
+    this.noRunError = 'This pattern runs on no day in the next 30 days.';
+    this.cronExample = 'Use five fields: minute hour day month weekday. Example: cron "30 8 * * 1-5".';
+    this.timers = [];
+    this.reserve = 16384;
+    this.afterCompaction = 14;
+    this.afterFresh = 3;
+    this.baseNeeds = 13;
+    this.agents = {
+      daily: { name: 'Yumi', model: 'claude-opus-4-5', effort: 'medium', window: 200000, dot: '' },
+      re: { name: 'Reviewer · re@1', model: 'gpt-5', effort: 'high', window: 400000, dot: '#1f6f5c' },
+      swe: { name: 'Engineer · swe@1', model: 'claude-opus-4-5', effort: 'medium', window: 200000, dot: '#2d5878' }
+    };
+    this.answers = {
+      re: 'The criterion asks for one account per email. 212 rows share an email, so the node cannot pass until the backfill merges them.',
+      swe: 'The backfill now merges rows that share an email. Reviewer · re@1 judges the criterion.',
+      reCalled: 'The criterion passes on the merged rows: no two rows share an email. Run pnpm migrate:check again before the node retries.'
+    };
+    this.reviewerAsk = 'Check the criterion of “Backfill credential ids” against the duplicate email rule.';
+    this.engineerAsk = 'Fix the empty-list case of Issue 117 in its own directory.';
+    this.mergeAsk = 'Merge the 212 duplicate emails in the backfill of Backfill credential ids.';
+    this.callAsk = 'Judge whether Backfill credential ids passes its criterion after the merge of the 212 duplicate emails.';
+    this.judgeAsk = 'Judge whether Backfill credential ids can pass its criterion.';
+    this.judgeAttached = 'the criterion of Backfill credential ids';
+    this.chats = [
+      { key: 'plan', name: 'Plan · Data export', block: 'Acme Platform', attached: 'the answer of LEGAL-88 · the criterion of node 3 of draft v4' },
+      { key: 'release', name: 'Release 2.4 sign-off', block: 'Acme Platform', attached: 'the checklist "Release 2.4 checklist" · the membership of Hoa (guest, planned)' },
+      { key: 'team', name: 'Team · capacity', block: 'Acme Platform', attached: 'the instance records and work pulls of Acme Platform' },
+      { key: 'worker', name: 'Worker V3 build', block: 'KanthorD', attached: 'the LB page and the last CI run of engine main' },
+      { key: 'site', name: 'Site refresh', block: 'Bakery client', attached: 'nothing: the block has no open node' }
+    ];
+    this.menu = [
+      { cmd: '/status', args: '[target] [from=<when>]', desc: 'State now, or what changed since a time', planned: false },
+      { cmd: '/plan', args: '<project> <request>', desc: 'Start a feature chat', planned: true },
+      { cmd: '/schedule', args: '[<when> <what>]', desc: 'Schedule a reminder, a status or an act', planned: true }
+    ];
+    this.scenarioList = [
+      { key: 'chip', name: 'Yumi chip and popover' },
+      { key: 'invoke', name: 'Invoke an agent' },
+      { key: 'popover', name: 'Agent popover' },
+      { key: 'three', name: 'Three agents at once, Stop one' },
+      { key: 'approvals', name: 'Approval and a schedule by Yumi' },
+      { key: 'session', name: 'Result card and Open the session' },
+      { key: 'refused', name: 'Start refused and run failed' },
+      { key: 'fresh', name: 'Fresh context while an agent works' },
+      { key: 'propose', name: 'An agent proposes a handoff (L3)' },
+      { key: 'call', name: 'An agent calls an agent (L4)' }
+    ];
+    this.subList = [
+      { key: 'open', name: 'Open the popover' },
+      { key: 'compacted', name: 'Right after a compaction' },
+      { key: 'fresh', name: 'Start a fresh context' },
+      { key: 'ask', name: 'Ask about an old message' },
+      { key: 'high', name: 'High usage' },
+      { key: 'answering', name: 'Yumi is answering' },
+      { key: 'failed', name: 'Compaction failed' }
+    ];
+    this.engineerNote = 'Engineer · swe@1 shows L4, after the tool sandbox of the Workbench. ';
+    this.notes = {
+      chip: 'Click Yumi in the strip. The second bar holds the states of the Yumi popover. Escape or a click outside closes a popover.',
+      invoke: 'Type @re, pick Reviewer · re@1, write the request and send. Then press Result arrives.',
+      popover: 'Click Reviewer · re@1 in the strip. Compacts and Compaction failed change that session.',
+      three: this.engineerNote + 'Three agents work at once. Stop Yumi, or press ■ on a chip. Send is on only for a draft with a chip.',
+      approvals: this.engineerNote + 'Yumi scheduled one item and one approval waits. Use Go to the approval, Approve, or the Needs you panel. Edit and Cancel are on the schedule card.',
+      session: 'Open the session on the result card or in the Reviewer popover. It goes to the agent session page.',
+      refused: this.engineerNote + 'Refused configuration arms the next handoff. Run fails ends one Engineer session. KanthorD stops ends every run.',
+      fresh: 'Open the Yumi popover and start a fresh context while Reviewer · re@1 works. Then press Result arrives.',
+      call: this.engineerNote + 'Approve the call, then press Engineer answers, Reviewer calls back and Result arrives. Reject and Edit the request are on the card.',
+      propose: 'Type: Ask the reviewer whether Backfill credential ids can pass. Then use Approve, Edit the request or Reject.'
+    };
+    this.sampleAnswer = 'Sample answer. This board previews agents in Daily only.';
+    this.state = this.seed('chip');
+    this.onEscape = (e) => { if (e.key === 'Escape') this.escape(); };
+    if (typeof document !== 'undefined') document.addEventListener('keydown', this.onEscape);
+  }
+  componentWillUnmount() {
+    if (typeof document !== 'undefined') document.removeEventListener('keydown', this.onEscape);
+    this.timers.forEach(clearTimeout);
+  }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  focusLater(el) {
+    if (typeof document === 'undefined') return;
+    this.later(() => { if (el && el.isConnected && el.focus) el.focus(); }, 0);
+  }
+  pad(n) { return String(n).padStart(2, '0'); }
+  stamp(m) { return this.pad(Math.floor(m / 60)) + ':' + this.pad(m % 60); }
+  mss(sec) { return Math.floor(sec / 60) + ':' + this.pad(sec % 60); }
+  copy() { return JSON.parse(JSON.stringify(this.state)); }
+  threshold(agent) { const w = this.agents[agent].window; return Math.round((w - this.reserve) / w * 100); }
+  windowText(agent) { return Math.round(this.agents[agent].window / 1000) + 'k'; }
+  label(s) { return this.agents[s.agent].name + (s.order > 1 ? ' · ' + s.order : ''); }
+  stateWord(s) { return s.state === 'works' ? 'works ' + this.mss(s.sec) : s.state === 'waits' ? 'waits for you' : s.state === 'compacts' ? 'compacts' : ''; }
+  chipText(s) { const w = this.stateWord(s); return this.label(s) + (w ? ' · ' + w : ''); }
+  busy(s) { return s.state !== 'idle'; }
+  shortName(s) { return s.id === 'daily' ? 'Yumi' : this.agents[s.agent].name.split(' · ')[1]; }
+  makeSession(id, agent, o) {
+    return Object.assign({ id, agent, caller: '', refused: false, order: 1, request: '', state: 'idle', sec: 0, started: '', waitSince: '', size: this.afterFresh, compactions: 0, last: '', floor: this.afterFresh, failed: false, failAt: '', lastAnswer: '' }, o || {});
+  }
+  addItem(st, item) { st.seq += 1; st.items.push(Object.assign({ id: st.seq }, item)); }
+  dailyItem(time, text, extra) { return Object.assign({ kind: 'daily', time, text, live: false, stopped: '', link: '' }, extra || {}); }
+  compactedText(time) { return 'Context compacted at ' + time + '. Each message above stays here.'; }
+  blankState(key) {
+    return { scenario: key, sub: '', clock: 970, seq: 0, sessions: [this.makeSession('daily', 'daily', { size: 38, compactions: 3, last: '15:12', floor: this.afterCompaction })], items: [], approvals: [], input: '', chip: null, popClosed: false, pop: null, moreOpen: false, confirming: false, needsOpen: false, refuse: false, editId: null, editPlace: '', draft: null, draft0: null, editError: '', editField: '', editPreview: [] };
+  }
+  baseItems(st) {
+    this.addItem(st, { kind: 'human', text: 'Where does the passkey API stand?', chipLabel: '' });
+    this.addItem(st, this.dailyItem(861, 'Revision 5 names argon2id. The Plan chat waits for your answer on the recovery codes.'));
+    this.addItem(st, { kind: 'human', text: 'When does the Monday sync start?', chipLabel: '' });
+    this.addItem(st, this.dailyItem(912, 'Mon 7 Dec 10:00, from the Release 2.4 calendar.'));
+    this.addItem(st, { kind: 'marker', text: this.compactedText('15:12') });
+  }
+  callerName(st, id) {
+    if (!id || id === 'daily') return 'Yumi';
+    return this.label(st.sessions.find((x) => x.id === id));
+  }
+  agentCaller(s) { return !!s.caller && s.caller !== 'daily'; }
+  launch(st, agent, request, attached, time, opts) {
+    st.seq += 1;
+    const caller = (opts && opts.caller) || '';
+    const callerLabel = this.callerName(st, caller);
+    const byAgent = !!caller && caller !== 'daily';
+    const order = 1 + Math.max(0, ...st.sessions.slice(1).filter((x) => x.agent === agent && this.busy(x)).map((x) => x.order));
+    const sess = this.makeSession('s' + st.seq, agent, Object.assign({ order, request, size: null, state: 'works', sec: 1, started: this.stamp(time) }, opts || {}));
+    st.sessions.push(sess);
+    this.addItem(st, { kind: 'handoff', sid: sess.id, from: caller ? callerLabel : '', attachedLabel: caller ? callerLabel + ' attached' : 'Daily attached', not: byAgent ? 'the Daily transcript, the session of ' + callerLabel + ', other sessions' : 'the Daily transcript, other sessions', to: this.agents[agent].name + ' · new session', request, attached, time, end: '', endTime: 0 });
+    return sess;
+  }
+  askAgent(st, agent, request, time, opts) {
+    this.addItem(st, { kind: 'human', text: request, chipLabel: this.agents[agent].name });
+    return this.launch(st, agent, request, 'nothing', time, opts);
+  }
+  addApproval(st, sid, kind, time, extra) {
+    st.seq += 1;
+    st.approvals.push(Object.assign({ id: st.seq, sid, kind, time, decision: '', how: '', decidedAt: 0, request: '', attached: '' }, extra || {}));
+  }
+  seed(key) {
+    const st = this.blankState(key);
+    this.baseItems(st);
+    const d = st.sessions[0];
+    if (key === 'popover' || key === 'three' || key === 'fresh') {
+      this.askAgent(st, 're', this.reviewerAsk, 968, { sec: 100, size: 9 });
+    }
+    if (key === 'three') {
+      this.askAgent(st, 'swe', this.engineerAsk, 969, { sec: 20, size: 12 });
+      this.addItem(st, { kind: 'human', text: 'Summarize what changed since the Monday sync.', chipLabel: '' });
+      this.addItem(st, this.dailyItem(970, 'Three plans moved. The passkey API revision', { live: true }));
+      d.state = 'works';
+      d.sec = 12;
+      d.started = '16:09';
+      st.input = 'Where is Passkey sign-in now?';
+    }
+    if (key === 'approvals') {
+      const e = this.askAgent(st, 'swe', this.engineerAsk, 968, { state: 'waits', sec: 25, size: 12, waitSince: '16:10' });
+      this.addItem(st, { kind: 'human', text: 'Remind me on Monday to check the empty-list fix of Issue 117.', chipLabel: '' });
+      this.addItem(st, { kind: 'sched', time: 969, who: 'Yumi', title: 'Reminder · Mon 7 Dec 09:00', text: 'Check the empty-list fix of Issue 117', at: this.base + 2 * this.dayMs + 9 * this.hour, repeat: null, chat: 'Daily', state: 'set', receipt: '' });
+      this.addApproval(st, e.id, 'snooze', 970);
+    }
+    if (key === 'session') {
+      const r = this.askAgent(st, 're', this.reviewerAsk, 970, { size: 9 });
+      st.clock = 972;
+      this.endSession(st, r, 'done');
+      this.askAgent(st, 're', this.reviewerAsk, 973, { size: 9 });
+    }
+    if (key === 'call') {
+      const e = this.askAgent(st, 'swe', this.mergeAsk, 969, { state: 'waits', sec: 1, size: 12, waitSince: '16:10' });
+      this.addApproval(st, e.id, 'handoff', 970, { request: this.callAsk, attached: this.judgeAttached });
+    }
+    if (key === 'refused') {
+      this.askAgent(st, 'swe', this.engineerAsk, 969, { sec: 40, size: 12 });
+      const e2 = this.askAgent(st, 'swe', 'Add a test for the rate limit of Reset token audit.', 970, { state: 'waits', sec: 15, size: 6, waitSince: '16:10' });
+      this.addApproval(st, e2.id, 'snooze', 970);
+    }
+    return st;
+  }
+  applySub(st, key) {
+    const d = st.sessions[0];
+    st.sub = key;
+    if (key === 'compacted') {
+      this.addItem(st, { kind: 'human', text: 'Any change on the Monday sync notes?', chipLabel: '' });
+      this.addItem(st, this.dailyItem(968, 'No change since the last note.'));
+      this.addItem(st, { kind: 'marker', text: this.compactedText('16:08') });
+      d.size = null;
+      d.compactions = 4;
+      d.last = '16:08';
+    }
+    if (key === 'ask') {
+      st.clock = 969;
+      this.fresh(st);
+      st.clock = 970;
+      this.addItem(st, { kind: 'human', text: 'What did we decide about Android?', chipLabel: '' });
+      this.addItem(st, this.dailyItem(970, 'Android leaves Release 2.4. Hoa agreed on Fri 4 Dec, and Passkey screen on Android is retired since 10:22. I did not read the messages above.', { link: 'Fri 4 Dec' }));
+      d.size = this.afterFresh;
+    }
+    if (key === 'high') d.size = 88;
+    if (key === 'answering') {
+      this.addItem(st, { kind: 'human', text: 'Summarize what changed since the Monday sync.', chipLabel: '' });
+      this.addItem(st, this.dailyItem(970, 'Three plans moved. The passkey API revision', { live: true }));
+      d.state = 'works';
+      d.sec = 12;
+      d.started = '16:09';
+    }
+    if (key === 'failed') {
+      d.size = 93;
+      d.failed = true;
+      d.failAt = '16:08';
+    }
+    if (key !== 'ask') st.pop = { where: 'strip', id: 'daily' };
+    if (key === 'fresh') st.confirming = true;
+  }
+  pickScenario(key) { this.setState(this.seed(key)); }
+  pickSub(key) {
+    const st = this.seed('chip');
+    this.applySub(st, key);
+    this.setState(st);
+  }
+  fresh(st) {
+    const d = st.sessions[0];
+    this.addItem(st, { kind: 'divider', text: 'Fresh context at ' + this.stamp(st.clock) + '. Yumi no longer reads the messages above. They stay here.' });
+    d.size = null;
+    d.compactions = 0;
+    d.last = '';
+    d.floor = this.afterFresh;
+    d.failed = false;
+  }
+  compactNow(st, s) {
+    const time = this.stamp(st.clock);
+    if (s.id === 'daily') this.addItem(st, { kind: 'marker', text: this.compactedText(time) });
+    s.compactions += 1;
+    s.last = time;
+    s.size = null;
+    s.floor = this.afterCompaction;
+    s.failed = false;
+  }
+  grow(st, s) {
+    const next = s.size === null ? s.floor : s.size + 1;
+    if (next >= this.threshold(s.agent)) { this.compactNow(st, s); return; }
+    s.size = next;
+  }
+  escape() {
+    const s = this.state;
+    if (s.editId) { this.stopEdit(); return; }
+    if (!s.pop && !s.moreOpen && !s.needsOpen && !s.confirming && s.popClosed) return;
+    const trigger = s.pop ? this.popTrigger : s.moreOpen ? this.moreTrigger : s.needsOpen ? this.needsTrigger : null;
+    this.setState({ pop: null, moreOpen: false, needsOpen: false, confirming: false, popClosed: true });
+    this.focusLater(trigger);
+  }
+  onOutside(e) {
+    const hit = e && e.target && e.target.closest ? e.target.closest('[data-popup], #ask') : null;
+    if (hit) return;
+    const s = this.state;
+    if (!s.pop && !s.moreOpen && !s.confirming && s.popClosed) return;
+    this.setState({ pop: null, moreOpen: false, confirming: false, popClosed: true });
+  }
+  togglePop(where, id, e) {
+    const s = this.state;
+    const same = !!s.pop && s.pop.where === where && s.pop.id === id;
+    if (!same) this.popTrigger = e && e.currentTarget ? e.currentTarget : (typeof document !== 'undefined' ? document.activeElement : null);
+    this.setState({ pop: same ? null : { where, id }, confirming: false, moreOpen: false });
+  }
+  toggleMore() {
+    if (typeof document !== 'undefined') this.moreTrigger = document.activeElement;
+    this.setState({ moreOpen: !this.state.moreOpen, pop: null });
+  }
+  openNeeds() {
+    if (typeof document !== 'undefined') this.needsTrigger = document.activeElement;
+    this.setState({ needsOpen: true });
+    if (typeof document !== 'undefined') this.later(() => { const h = document.getElementById('needshead'); if (h) { if (h.scrollIntoView) h.scrollIntoView({ block: 'nearest' }); h.focus(); } }, 0);
+  }
+  closeNeeds() {
+    this.setState({ needsOpen: false });
+    this.focusLater(this.needsTrigger);
+  }
+  goApproval(sid) {
+    const a = this.state.approvals.find((x) => x.sid === sid && !x.decision);
+    this.setState({ pop: null, moreOpen: false });
+    if (!a || typeof document === 'undefined') return;
+    this.later(() => {
+      const card = document.getElementById('approval-' + a.id);
+      const btn = document.getElementById('approve-' + a.id);
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
+      if (btn && btn.focus) btn.focus();
+    }, 0);
+  }
+  askFresh() {
+    if (this.busy(this.state.sessions[0])) return;
+    this.setState({ confirming: true });
+  }
+  confirmFresh() {
+    const st = this.copy();
+    if (this.busy(st.sessions[0])) return;
+    this.fresh(st);
+    st.confirming = false;
+    st.pop = null;
+    this.setState(st);
+  }
+  postSample() {
+    const st = this.copy();
+    if (this.busy(st.sessions[0])) return;
+    this.addItem(st, this.dailyItem(st.clock, this.sampleAnswer));
+    this.grow(st, st.sessions[0]);
+    this.setState(st);
+  }
+  compactDuringAnswer() {
+    const st = this.copy();
+    if (st.sessions[0].state === 'works') { st.sessions[0].state = 'compacts'; this.setState(st); }
+  }
+  endAnswer() {
+    const st = this.copy();
+    const d = st.sessions[0];
+    const live = st.items.find((x) => x.kind === 'daily' && x.live);
+    if (!live || d.state === 'idle') return;
+    live.live = false;
+    live.text = live.text + ' names argon2id. Two plans wait for you.';
+    if (d.state === 'compacts') this.compactNow(st, d); else this.grow(st, d);
+    d.state = 'idle';
+    this.setState(st);
+  }
+  haltDaily(st, how) {
+    const d = st.sessions[0];
+    st.approvals.forEach((a) => { if (a.sid === 'daily' && !a.decision) this.settle(st, a, { decision: 'rejected', how, decidedAt: st.clock }); });
+    st.items.forEach((x) => { if (x.kind === 'daily' && x.live) { x.live = false; x.stopped = this.stamp(st.clock); } });
+    d.state = 'idle';
+  }
+  stopDaily() {
+    const st = this.copy();
+    if (!this.busy(st.sessions[0])) return;
+    this.haltDaily(st, 'stop');
+    this.setState(st);
+  }
+  endSession(st, s, how) {
+    const t = st.clock;
+    st.approvals.forEach((a) => { if (a.sid === s.id && !a.decision) this.settle(st, a, { decision: 'rejected', how: how === 'server' ? 'server' : 'stop', decidedAt: t }); });
+    const compacting = s.state === 'compacts';
+    s.state = 'idle';
+    const h = st.items.filter((x) => x.kind === 'handoff' && x.sid === s.id && !x.end).pop();
+    if (how === 'done') {
+      const answer = this.agentCaller(s) ? this.answers.reCalled : this.answers[s.agent];
+      s.lastAnswer = this.stamp(t);
+      if (h) { h.end = 'result'; h.endTime = t; }
+      this.addItem(st, { kind: 'result', sid: s.id, agent: s.agent, end: 'completed', time: t, text: answer, to: this.callerName(st, s.caller), callerSid: this.agentCaller(s) ? s.caller : '' });
+      if (compacting) this.compactNow(st, s); else this.grow(st, s);
+    }
+    if (how === 'stop') {
+      if (h) { h.end = 'stopped'; h.endTime = t; }
+      this.addItem(st, { kind: 'result', sid: s.id, agent: s.agent, end: 'stopped', time: t, text: '', to: this.callerName(st, s.caller), callerSid: this.agentCaller(s) ? s.caller : '' });
+    }
+    if (how === 'fail') {
+      if (h) { h.end = 'failed'; h.endTime = t; }
+      this.addItem(st, { kind: 'result', sid: s.id, agent: s.agent, end: 'failed', time: t, text: '', to: this.callerName(st, s.caller), callerSid: this.agentCaller(s) ? s.caller : '' });
+    }
+  }
+  stopSession(id) {
+    const st = this.copy();
+    const s = st.sessions.find((x) => x.id === id);
+    if (!s || s.id === 'daily' || !this.busy(s)) return;
+    this.endSession(st, s, 'stop');
+    if (st.pop && st.pop.id === id) st.pop = null;
+    this.setState(st);
+  }
+  arrive(byAgent, time) {
+    const st = this.copy();
+    const s = st.sessions.slice(1).find((x) => (x.state === 'works' || x.state === 'compacts') && (byAgent === undefined || this.agentCaller(x) === byAgent));
+    if (!s) return;
+    st.clock = Math.max(st.clock, time || 972);
+    this.endSession(st, s, 'done');
+    this.setState(st);
+  }
+  failRun() {
+    const st = this.copy();
+    const works = st.sessions.slice(1).filter((x) => x.state === 'works');
+    const s = works.find((x) => x.agent === 'swe') || works[0];
+    if (!s) return;
+    st.clock = Math.max(st.clock, 971);
+    this.endSession(st, s, 'fail');
+    this.setState(st);
+  }
+  serverStop() {
+    const st = this.copy();
+    st.clock = Math.max(st.clock, 971);
+    if (this.busy(st.sessions[0])) this.haltDaily(st, 'server');
+    st.sessions.slice(1).forEach((s) => { if (this.busy(s)) this.endSession(st, s, 'server'); });
+    this.setState(st);
+  }
+  callBack() {
+    const st = this.copy();
+    const s = st.sessions.slice(1).find((x) => this.busy(x) && this.agentCaller(x) && !x.refused);
+    if (!s) return;
+    st.clock = Math.max(st.clock, 973);
+    s.refused = true;
+    this.setState(st);
+  }
+  armRefusal() { this.setState({ refuse: true }); }
+  endedElsewhere() {
+    const st = this.copy();
+    const pending = st.approvals.filter((a) => !a.decision);
+    const a = pending.filter((x) => x.sid !== 'daily').pop() || pending.pop();
+    if (!a) return;
+    st.clock = Math.max(st.clock, 971);
+    this.settle(st, a, { decision: 'ended', how: 'gone', decidedAt: st.clock });
+    const s = st.sessions.find((x) => x.id === a.sid);
+    this.resume(st, s);
+    this.setState(st);
+  }
+  compactsPreview() {
+    const st = this.copy();
+    const s = st.sessions.slice(1).find((x) => x.state === 'works' || x.state === 'compacts');
+    if (!s) return;
+    s.state = 'compacts';
+    st.pop = { where: 'strip', id: s.id };
+    this.setState(st);
+  }
+  failedPreview() {
+    const st = this.copy();
+    const s = st.sessions.slice(1).find((x) => x.state === 'works' || x.state === 'compacts');
+    if (!s) return;
+    s.state = 'works';
+    s.size = 97;
+    s.failed = true;
+    s.failAt = '16:09';
+    st.pop = { where: 'strip', id: s.id };
+    this.setState(st);
+  }
+  resume(st, s) {
+    s.state = 'works';
+    if (s.id === 'daily') { s.sec = 1; s.started = this.stamp(st.clock); }
+  }
+  dailyAnswers() {
+    const st = this.copy();
+    const d = st.sessions[0];
+    if (d.state !== 'works') return;
+    this.addItem(st, this.dailyItem(st.clock, this.sampleAnswer));
+    d.state = 'idle';
+    this.grow(st, d);
+    this.setState(st);
+  }
+  decide(id, act) {
+    const st = this.copy();
+    const a = st.approvals.find((x) => x.id === id);
+    if (!a || a.decision) return;
+    st.clock = Math.max(st.clock, 971);
+    const s = st.sessions.find((x) => x.id === a.sid);
+    this.settle(st, a, { decidedAt: st.clock, how: 'human', decision: act === 'approve' ? 'approved' : act === 'edit' ? 'moved' : 'rejected' });
+    this.resume(st, s);
+    if (a.kind === 'handoff' && act === 'approve') this.launch(st, 're', a.request, a.attached, st.clock, { caller: a.sid });
+    if (a.kind === 'handoff' && act === 'edit') {
+      st.chip = { kind: 'agent', key: 're', label: this.agents.re.name };
+      st.input = a.request;
+      st.popClosed = true;
+    }
+    this.setState(st);
+  }
+  cancelSched(id) {
+    const st = this.copy();
+    const x = st.items.find((i) => i.id === id);
+    if (x.state !== 'set') return;
+    st.clock = Math.max(st.clock, 971);
+    x.state = 'canceled';
+    x.receipt = 'Canceled · ' + this.stamp(st.clock);
+    this.setState(st);
+  }
+  approvalSpec(st, a) {
+    const s = st.sessions.find((x) => x.id === a.sid);
+    const who = s.id === 'daily' ? 'Yumi' : this.label(s);
+    if (a.kind === 'snooze') {
+      const act = 'Snooze Issue 117 · Linh: “also handle the empty list” to Mon 7 Dec 09:00';
+      return { who, asker: who + ' asks', question: 'Approve this act?', lines: [act, 'The item leaves Needs you until then.'], title: act };
+    }
+    const re = this.agents.re.name;
+    const not = s.id === 'daily' ? 'the Daily transcript, other sessions' : 'the Daily transcript, the session of ' + who + ', other sessions';
+    return { who, asker: who + ' asks to hand off to ' + re, question: 'Start ' + re + ' with this request?', lines: ['Request “' + a.request + '”', 'Attached ' + a.attached, 'Not attached ' + not, 'The result returns to ' + who + ' and shows here.'], title: 'Hand off to ' + re };
+  }
+  receiptOf(st, a) {
+    const s = st.sessions.find((x) => x.id === a.sid);
+    const who = s.id === 'daily' ? 'Yumi' : this.label(s);
+    const t = this.stamp(a.decidedAt);
+    if (a.decision === 'approved') return { receipt: 'Approved · ' + t, notes: [] };
+    if (a.decision === 'moved') return { receipt: 'Moved to the composer · ' + t, notes: [who + ' gets a blocked call.', 'A request that you send is your own call. Its result posts to the chat.'] };
+    if (a.decision === 'ended') return { receipt: 'Ended · ' + t, notes: ['This approval no longer waits.'] };
+    if (a.how === 'stop') return { receipt: 'Rejected · ' + t, notes: ['You stopped ' + who + ', so the call ended.'] };
+    if (a.how === 'server') return { receipt: 'Rejected · ' + t, notes: ['KanthorD stopped at ' + t + ', so the call ended.'] };
+    return { receipt: 'Rejected · ' + t, notes: [who + ' gets a blocked call.'] };
+  }
+  settle(st, a, fields) {
+    Object.assign(a, fields);
+    this.addItem(st, { kind: 'approval', aid: a.id });
+  }
+  pendingCount(st) { return st.approvals.filter((a) => !a.decision).length; }
+  needsCount(st) { return this.baseNeeds + this.pendingCount(st); }
+  pickChip(chip) {
+    this.setState({ chip, input: '', popClosed: true });
+    if (typeof document !== 'undefined') this.later(() => { const el = document.getElementById('ask'); if (el && el.focus) el.focus(); }, 0);
+  }
+  removeChip() { this.setState({ chip: null }); }
+  onKey(e) {
+    if (!e || e.key !== 'Backspace' || !this.state.chip) return;
+    const el = e.target;
+    const atStart = !el || el.selectionStart === undefined || (el.selectionStart === 0 && el.selectionEnd === 0);
+    if (!atStart) return;
+    if (e.preventDefault) e.preventDefault();
+    this.removeChip();
+  }
+  sendReason(st, hasChip) {
+    const d = st.sessions[0];
+    if (!this.busy(d) || hasChip) return '';
+    return d.state === 'waits' ? 'Yumi waits for your approval. Decide, or hand off with @.' : 'Yumi answers now. Stop Yumi, wait, or hand off with @.';
+  }
+  submit() {
+    const st = this.copy();
+    const raw = st.input.trim();
+    const d = st.sessions[0];
+    if (!raw) return;
+    if (st.chip) {
+      this.handOff(st, raw);
+    } else {
+      if (this.busy(d)) return;
+      st.input = '';
+      st.popClosed = false;
+      this.addItem(st, { kind: 'human', text: raw, chipLabel: '' });
+      if (raw.startsWith('/')) this.command(st, raw);
+      else if (raw.startsWith('@')) this.addItem(st, { kind: 'notice', time: st.clock, rest: 'refusal', text: 'No agent or chat has that name. Type @ and pick one from the list.', planned: false });
+      else if (st.scenario === 'propose' && /reviewer/i.test(raw)) this.propose(st);
+      else {
+        this.addItem(st, this.dailyItem(st.clock, this.sampleAnswer));
+        this.grow(st, d);
+      }
+    }
+    this.setState(st);
+  }
+  handOff(st, raw) {
+    const chip = st.chip;
+    st.chip = null;
+    st.input = '';
+    this.addItem(st, { kind: 'human', text: raw, chipLabel: chip.label });
+    if (chip.kind === 'chat') {
+      const c = this.chats.find((x) => x.key === chip.key);
+      this.addItem(st, { kind: 'handoff', sid: '', chat: c.key, from: '', attachedLabel: 'Daily attached', not: 'the Daily transcript, other blocks', to: c.block + ' › ' + c.name, request: raw, attached: c.attached, time: st.clock, end: '', endTime: 0 });
+      return;
+    }
+    if (st.refuse) {
+      st.refuse = false;
+      this.addItem(st, { kind: 'handoff', sid: '', chat: '', from: '', attachedLabel: 'Daily attached', not: 'the Daily transcript, other sessions', to: this.agents[chip.key].name + ' · new session', request: raw, attached: 'nothing', time: st.clock, end: 'notstarted', endTime: st.clock });
+      this.addItem(st, { kind: 'result', sid: '', agent: chip.key, end: 'notstarted', time: st.clock, text: '', to: 'Yumi', callerSid: '' });
+      return;
+    }
+    this.launch(st, chip.key, raw, 'nothing', st.clock);
+  }
+  propose(st) {
+    const d = st.sessions[0];
+    this.addItem(st, this.dailyItem(st.clock, this.agents.re.name + ' can judge it. Approve the handoff below.'));
+    this.addApproval(st, 'daily', 'handoff', st.clock, { request: this.judgeAsk, attached: this.judgeAttached });
+    d.state = 'waits';
+    d.waitSince = this.stamp(st.clock);
+  }
+  command(st, raw) {
+    const cmd = raw.split(/\s+/)[0];
+    const known = this.menu.some((m) => m.cmd === cmd);
+    const text = known ? cmd + ' is not part of this preview. The board shows agents in Daily.' : 'No command has that name. Type / and pick one from the list.';
+    this.addItem(st, { kind: 'notice', time: st.clock, rest: 'command', text, planned: false });
+  }
+  sessionKey(s, end) {
+    if (end === 'stopped' || end === 'failed') return end;
+    if (s.agent === 'swe') return 'caller';
+    if (s.caller === 'daily') return 'yumi';
+    return this.agentCaller(s) ? 'chain' : 'called';
+  }
+  sessionHref(s, end) { return 'AgentSession.dc.html?scenario=' + this.sessionKey(s, end) + '&from=DailyAgents.dc.html'; }
+  chatTarget(key) {
+    const board = { plan: 'PlanResume.dc.html', release: 'Invite.dc.html', team: 'Team.dc.html' }[key];
+    return board ? { board, href: board + '?from=DailyAgents.dc.html' } : { board: 'none', href: '#' };
+  }
+  head(text, n) {
+    const words = (text || '').split(' ');
+    return words.length > n ? words.slice(0, n).join(' ') + '…' : text;
+  }
+  buildChip(st, s, where) {
+    const a = this.agents[s.agent];
+    const isDaily = s.id === 'daily';
+    const open = !!st.pop && st.pop.where === where && st.pop.id === s.id;
+    const known = s.size !== null;
+    const active = this.busy(s);
+    const confirming = isDaily && st.confirming && !active;
+    const agentBusy = st.sessions.slice(1).some((x) => this.busy(x));
+    const quiet = known && s.size >= 80 && !s.failed;
+    const times = s.compactions === 1 ? '1 time' : s.compactions + ' times';
+    const title = isDaily ? 'Yumi · ops@1 · main agent of Daily' : this.label(s);
+    const stateLine = s.state === 'works' ? 'Works ' + this.mss(s.sec) + ' · started ' + s.started
+      : s.state === 'waits' ? 'Waits for you since ' + s.waitSince
+      : s.state === 'compacts' ? 'Compacts its context. The work continues after it.'
+      : (isDaily || !s.lastAnswer ? 'Idle' : 'Idle · last answer ' + s.lastAnswer);
+    const failLine = isDaily
+      ? 'Compaction failed at ' + s.failAt + '. Yumi tries again before the next answer. If it fails again, start a fresh context.'
+      : 'Compaction failed at ' + s.failAt + '. ' + a.name + ' tries again before the next answer. If it fails again, hand off to a new session.';
+    const hasStopBtn = !isDaily && active;
+    const hasGo = s.state === 'waits';
+    const hasSessionLink = !isDaily;
+    const hasFresh = isDaily && !confirming;
+    const freshOff = isDaily && active;
+    return {
+      id: s.id,
+      waits: s.state === 'waits',
+      dotColor: a.dot || '#1f6f5c',
+      popAlign: where === 'strip' ? 'right' : 'left',
+      reasonId: 'startreason',
+      freshReason: s.state === 'waits' ? 'Decide the approval or stop Yumi.' : 'Stop the answer or wait for it to end.',
+      popId: 'pop-' + where + '-' + s.id,
+      text: this.chipText(s),
+      hasDot: !!a.dot,
+      hasStop: !isDaily && active,
+      stopAria: 'Stop ' + this.label(s),
+      onStop: () => this.stopSession(s.id),
+      onTrigger: (e) => this.togglePop(where, s.id, e),
+      expanded: open ? 'true' : 'false',
+      showPop: open,
+      popAria: title,
+      popTitle: title,
+      hasLine2: !isDaily,
+      line2: s.caller ? 'Called by ' + this.callerName(st, s.caller) + ' · ' + this.head(s.request, 5) : this.head(s.request, 7),
+      modelLine: 'Model ' + a.model + ' · effort ' + a.effort,
+      stateLine,
+      contextLine: known ? 'Context ' + s.size + '% of ' + this.windowText(s.agent) + ' tokens' : 'Size known after the next answer.',
+      hasCompactLine: s.compactions > 0,
+      compactLine: 'Compacted ' + times + ' · last at ' + s.last + '. Each message stays in ' + (isDaily ? 'this chat.' : 'its session.'),
+      hasFail: s.failed,
+      failLine,
+      autoLine: a.name + ' compacts by itself near ' + this.threshold(s.agent) + '%.' + (quiet ? ' No action needed.' : ''),
+      hasFooter: hasStopBtn || hasGo || hasSessionLink || hasFresh || confirming,
+      hasStopBtn,
+      onStopBtn: () => this.stopSession(s.id),
+      hasGo,
+      onGo: () => this.goApproval(s.id),
+      hasSessionLink,
+      sessionHref: this.sessionHref(s, ''),
+      sessionAria: 'Open the session of ' + this.label(s),
+      hasFresh,
+      freshOff: freshOff ? 'true' : 'false',
+      freshDesc: freshOff ? 'startreason' : '',
+      onFresh: () => this.askFresh(),
+      freshReasonShow: hasFresh && freshOff,
+      hasConfirm: confirming,
+      confirmText: 'Yumi starts a new session and no longer reads the messages above. They stay here. Your schedule and Needs you stay.' + (agentBusy ? ' Agents that work keep working. Their results post here.' : ''),
+      onYes: () => this.confirmFresh(),
+      onNo: () => this.setState({ confirming: false })
+    };
+  }
+  controlList(st) {
+    const d = st.sessions[0];
+    const invoked = st.sessions.slice(1);
+    const running = invoked.some((x) => x.state === 'works' || x.state === 'compacts');
+    const key = st.scenario;
+    const out = [];
+    if (key === 'chip') {
+      if (!this.busy(d)) out.push({ label: 'Post a sample answer', fn: () => this.postSample() });
+      if (d.state === 'works') out.push({ label: 'Compact now', fn: () => this.compactDuringAnswer() });
+      if (st.items.some((x) => x.kind === 'daily' && x.live)) out.push({ label: 'End the answer', fn: () => this.endAnswer() });
+    }
+    if ((key === 'invoke' || key === 'fresh' || key === 'three' || key === 'propose') && running) out.push({ label: 'Result arrives', fn: () => this.arrive() });
+    if (key === 'popover' && running) {
+      out.push({ label: 'Compacts', fn: () => this.compactsPreview() });
+      out.push({ label: 'Compaction failed', fn: () => this.failedPreview() });
+    }
+    if (key === 'approvals' && this.pendingCount(st) > 0) out.push({ label: 'Ended in another tab', fn: () => this.endedElsewhere() });
+    if ((key === 'approvals' || key === 'propose') && d.state === 'works') out.push({ label: 'Yumi answers', fn: () => this.dailyAnswers() });
+    if (key === 'call') {
+      if (invoked.some((x) => this.busy(x) && !this.agentCaller(x))) out.push({ label: 'Engineer answers', fn: () => this.arrive(false, 972) });
+      if (invoked.some((x) => this.busy(x) && this.agentCaller(x) && !x.refused)) out.push({ label: 'Reviewer calls back', fn: () => this.callBack() });
+      if (invoked.some((x) => this.busy(x) && this.agentCaller(x))) out.push({ label: 'Result arrives', fn: () => this.arrive(true, 974) });
+    }
+    if (key === 'refused') {
+      out.push({ label: 'Refused configuration', fn: () => this.armRefusal() });
+      if (invoked.some((x) => x.state === 'works')) out.push({ label: 'Run fails', fn: () => this.failRun() });
+      if (this.busy(d) || invoked.some((x) => this.busy(x))) out.push({ label: 'KanthorD stops', fn: () => this.serverStop() });
+    }
+    return out;
+  }
+  editNow(st, ahead) { return this.base + (st.clock + (ahead ? 1 : 0)) * this.minute; }
+  closeForm(st) {
+    st.editId = null;
+    st.editPlace = '';
+    st.draft = null;
+    st.draft0 = null;
+    st.editError = '';
+    st.editField = '';
+    st.editPreview = [];
+  }
+  focusIds(ids) {
+    if (typeof document === 'undefined') return;
+    this.later(() => { const el = ids.map((id) => document.getElementById(id)).find(Boolean); if (el && el.focus) el.focus(); }, 0);
+  }
+  openEdit(id, place) {
+    const st = this.copy();
+    const x = st.items.find((i) => i.id === id);
+    this.closeForm(st);
+    st.editId = id;
+    st.editPlace = place;
+    st.draft = { text: x.text, target: '', when: this.resolvedWhen(x, this.editNow(st, false)) };
+    st.draft0 = { ...st.draft };
+    st.editPreview = this.previewLines({ at: x.at, repeat: x.repeat }, { off: false, openRun: '' });
+    this.setState(st);
+    this.focusIds(['edit-what-' + id]);
+  }
+  editField(name, value) {
+    const st = this.copy();
+    const x = st.items.find((i) => i.id === st.editId);
+    st.draft[name] = value;
+    if (st.editField === name) { st.editError = ''; st.editField = ''; }
+    if (name === 'when') {
+      const check = value.trim() === st.draft0.when ? { ok: true, at: x.at, repeat: x.repeat } : this.whenCheck(value, this.editNow(st, false));
+      if (check.ok) st.editPreview = this.previewLines(check, { off: false, openRun: '' });
+    }
+    this.setState(st);
+  }
+  editIssues(st) {
+    const out = { change: null };
+    const text = st.draft.text.trim();
+    if (!text) out.text = 'Write the text of the reminder.';
+    else if (text.length > 500) out.text = 'A reminder holds at most 500 characters.';
+    if (st.draft.when.trim() !== st.draft0.when) {
+      const check = this.whenCheck(st.draft.when, this.editNow(st, true));
+      if (check.ok) out.change = check;
+      else out.when = check.error;
+    }
+    return out;
+  }
+  blurEdit(domId) {
+    const st = this.copy();
+    const field = domId.startsWith('edit-what-') ? 'text' : 'when';
+    const issue = this.editIssues(st)[field];
+    if (issue) { st.editError = issue; st.editField = field; this.setState(st); }
+  }
+  saveEdit() {
+    const st = this.copy();
+    const x = st.items.find((i) => i.id === st.editId);
+    const place = st.editPlace;
+    const issues = this.editIssues(st);
+    const field = ['text', 'when'].find((f) => issues[f]);
+    if (field) { st.editError = issues[field]; st.editField = field; this.setState(st); return; }
+    const text = st.draft.text.trim();
+    if (text !== x.text || issues.change) {
+      st.clock = Math.max(st.clock, 971);
+      x.text = text;
+      if (issues.change) {
+        x.at = issues.change.at;
+        x.repeat = issues.change.repeat;
+        x.title = 'Reminder · ' + (x.repeat ? this.repeatLabel(x.repeat) : this.longOf(x.at));
+      }
+      x.receipt = 'Changed · ' + this.stamp(st.clock);
+    }
+    const id = x.id;
+    this.closeForm(st);
+    this.setState(st);
+    this.focusIds(['editbtn-' + place + '-' + id, 'receipt-' + place + '-' + id]);
+  }
+  stopEdit() {
+    const st = this.copy();
+    const id = st.editId;
+    const place = st.editPlace;
+    this.closeForm(st);
+    this.setState(st);
+    this.focusIds(['editbtn-' + place + '-' + id]);
+  }
+  whenCheck(text, now) {
+    const tokens = text.trim().split(/\s+/).filter(Boolean);
+    const when = this.parseWhen(tokens, now);
+    if (!when.ok) return { ok: false, error: this.whenError(when) };
+    if (when.used < tokens.length) return { ok: false, error: this.whenError({ bad: tokens.slice(when.used).join(' ') }) };
+    if (!when.repeat && when.at - now > this.horizon) return { ok: false, error: 'Pick a time within 30 days.' };
+    return { ok: true, at: when.at, repeat: when.repeat };
+  }
+  previewLines(check, extra) {
+    if (!check.repeat) return [extra.dueAt === check.at ? 'Due ' + this.longOf(check.at) + '. It waits in Needs you.' : 'Runs ' + this.longOf(check.at) + '.'];
+    const head = this.repeatLabel(check.repeat);
+    const utc = this.utcLine(check.repeat);
+    if (extra.off) return [head, utc, 'Turned off. Turn on to start the runs.'];
+    return [head, this.nextLine(check.repeat, check.at), utc].concat(extra.openRun ? ['The open run of ' + extra.openRun + ' stays open.'] : []);
+  }
+  parseClock(token) {
+    const m = (token || '').match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    const mi = Number(m[2]);
+    return h < 24 && mi < 60 ? [h, mi] : null;
+  }
+  parseWhen(tokens, now) {
+    const first = (tokens[0] || '').toLowerCase();
+    const start = this.dayStart(now);
+    if (first === 'cron') return this.parseCronWhen(tokens, now);
+    if (first === 'every') {
+      const rule = (tokens[1] || '').toLowerCase();
+      if (!this.rules.includes(rule)) return { ok: false, used: 0, at: 0, bad: tokens[1] || 'every', repeatError: true };
+      const second = tokens[2] || '';
+      const clock = this.parseClock(second);
+      if (!clock && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = clock || [9, 0];
+      const dow = rule === 'day' ? '*' : rule === 'weekday' ? '1-5' : String(this.dayKeys.indexOf(rule));
+      const repeat = { pattern: [hm[1], hm[0], '*', '*', dow].join(' '), raw: false };
+      return { ok: true, used: clock ? 3 : 2, at: this.nextOccurrence(repeat, now), repeat };
+    }
+    const rel = first.match(/^\+(\d+)([hm])$/);
+    if (rel && Number(rel[1]) > 0) return { ok: true, used: 1, at: now + Number(rel[1]) * (rel[2] === 'h' ? this.hour : this.minute), repeat: null };
+    const clock = this.parseClock(first);
+    if (clock) {
+      let at = start + clock[0] * this.hour + clock[1] * this.minute;
+      if (at <= now) at += this.dayMs;
+      return { ok: true, used: 1, at, repeat: null };
+    }
+    const weekday = this.dayKeys.indexOf(first);
+    if (first === 'tomorrow' || weekday >= 0) {
+      const second = tokens[1] || '';
+      const next = this.parseClock(second);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(second)) return { ok: false, used: 0, at: 0, bad: second };
+      const hm = next || [9, 0];
+      const used = next ? 2 : 1;
+      if (first === 'tomorrow') return { ok: true, used, at: start + this.dayMs + hm[0] * this.hour + hm[1] * this.minute, repeat: null };
+      for (let k = 0; k <= 7; k++) {
+        const at = start + k * this.dayMs + hm[0] * this.hour + hm[1] * this.minute;
+        if (new Date(at).getUTCDay() === weekday && at > now) return { ok: true, used, at, repeat: null };
+      }
+    }
+    const month = this.monthKeys.indexOf((tokens[1] || '').toLowerCase());
+    if (/^\d{1,2}$/.test(first) && month >= 0) {
+      const third = tokens[2] || '';
+      const next = this.parseClock(third);
+      if (!next && /^\d{1,2}(:\d{2})?$/.test(third)) return { ok: false, used: 0, at: 0, bad: third };
+      const hm = next || [9, 0];
+      const day = Number(first);
+      const year = new Date(now).getUTCFullYear();
+      let at = Date.UTC(year, month, day, hm[0], hm[1]);
+      if (new Date(at).getUTCDate() !== day) return { ok: false, used: 0, at: 0, bad: tokens[0] + ' ' + tokens[1] };
+      if (at <= now) at = Date.UTC(year + 1, month, day, hm[0], hm[1]);
+      return { ok: true, used: next ? 3 : 2, at, repeat: null };
+    }
+    return { ok: false, used: 0, at: 0, bad: tokens[0] || '' };
+  }
+  parseCronWhen(tokens, now) {
+    const rest = tokens.slice(1);
+    const opening = /^["“]/;
+    const closing = /["”]$/;
+    const fail = (bad, cronError) => ({ ok: false, used: 0, at: 0, bad, cronError });
+    if (!rest.length || !opening.test(rest[0])) return fail(rest[0] || '', 'invalid');
+    const end = rest.findIndex((t, i) => closing.test(t) && (i > 0 || t.length > 1));
+    if (end < 0) return fail(rest.slice(0, 5).join(' ').replace(opening, ''), 'invalid');
+    const pattern = rest.slice(0, end + 1).join(' ').replace(opening, '').replace(closing, '');
+    const c = this.parseCron(pattern);
+    if (!c.ok) return fail(pattern, c.error);
+    const first = this.cronRuns(c.pattern, now, 1)[0];
+    if (!first || first - now > this.horizon) return fail(pattern, 'none');
+    if (!this.utcPattern(c.pattern)) return fail(pattern, 'utc');
+    return { ok: true, used: end + 2, at: first, repeat: { pattern: c.pattern, raw: true } };
+  }
+  whenError(when) {
+    if (when.cronError === 'minute') return this.minuteError;
+    if (when.cronError === 'none') return this.noRunError;
+    if (when.cronError === 'utc') return this.utcError;
+    if (when.cronError === 'invalid') return '“' + when.bad + '” is not a cron pattern. ' + this.cronExample;
+    return '“' + when.bad + '” ' + (when.repeatError ? this.notRepeat : this.notTime);
+  }
+  nextOccurrence(rep, from) { return this.cronRuns(rep.pattern, from, 1)[0] || from + this.dayMs; }
+  repeatCommand(rep) {
+    const s = rep.raw ? null : this.shortcutOf(rep.pattern);
+    return s ? 'every ' + s.rule + ' ' + s.clock : 'cron "' + rep.pattern + '"';
+  }
+  shortcutOf(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.dom.text !== '*' || c.mon.text !== '*') return null;
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    const days = [...c.dow.set].sort((a, b) => a - b);
+    if (days.length === 7) return { rule: 'day', clock };
+    if (days.join() === '1,2,3,4,5') return { rule: 'weekday', clock };
+    if (days.length === 1) return { rule: this.dayKeys[days[0]], clock };
+    return null;
+  }
+  dk(ms) { return Math.floor((ms - this.base) / this.dayMs); }
+  dayStart(ms) { return this.base + this.dk(ms) * this.dayMs; }
+  parseField(text, spec) {
+    const set = new Set();
+    for (const part of text.split(',')) {
+      const m = part.match(/^(?:(\*)|([^-*/]+)(?:-([^-*/]+))?)(?:\/(\d+))?$/);
+      if (!m) return null;
+      const step = m[4] === undefined ? 1 : Number(m[4]);
+      if (step < 1) return null;
+      let a = spec.lo;
+      let b = spec.hi;
+      if (!m[1]) {
+        a = this.cronValue(m[2], spec);
+        if (a === null) return null;
+        b = m[3] === undefined ? a : this.cronValue(m[3], spec);
+        if (b === null || b < a) return null;
+        if (m[3] === undefined && m[4] !== undefined) return null;
+      }
+      for (let v = a; v <= b; v += step) set.add(spec.dow && v === 7 ? 0 : v);
+    }
+    return { set, text, star: text[0] === '*', single: /^[^*,\-/]+$/.test(text) };
+  }
+  cronValue(token, spec) {
+    const key = token.toLowerCase();
+    if (/^\d+$/.test(key)) { const n = Number(key); return n >= spec.lo && n <= spec.hi ? n : null; }
+    const i = spec.names ? spec.names.indexOf(key) : -1;
+    return i >= 0 ? i + spec.base : null;
+  }
+  parseCron(pattern) {
+    const parts = pattern.trim().split(/\s+/);
+    const spec = [{ lo: 0, hi: 59 }, { lo: 0, hi: 23 }, { lo: 1, hi: 31 }, { lo: 1, hi: 12, names: this.monthKeys, base: 1 }, { lo: 0, hi: 7, names: this.dayKeys, base: 0, dow: true }];
+    if (parts.length !== 5) return { ok: false, error: 'invalid' };
+    const f = parts.map((p, i) => this.parseField(p, spec[i]));
+    if (f.some((x) => !x)) return { ok: false, error: 'invalid' };
+    if (!f[0].single) return { ok: false, error: 'minute' };
+    return { ok: true, pattern: parts.join(' '), minute: [...f[0].set][0], hours: f[1].set, hourSingle: f[1].single, dom: f[2], mon: f[3], dow: f[4] };
+  }
+  cronDayOk(c, ms) {
+    const d = new Date(ms);
+    const domOk = c.dom.set.has(d.getUTCDate());
+    const dowOk = c.dow.set.has(d.getUTCDay());
+    const dayOk = !c.dom.star && !c.dow.star ? domOk || dowOk : domOk && dowOk;
+    return c.mon.set.has(d.getUTCMonth() + 1) && dayOk;
+  }
+  cronRuns(pattern, from, count) {
+    const c = this.parseCron(pattern);
+    const out = [];
+    if (!c.ok) return out;
+    const hours = [...c.hours].sort((a, b) => a - b);
+    const start = Math.floor(from / this.dayMs) * this.dayMs;
+    for (let k = 0; k <= 800 && out.length < count; k++) {
+      const day = start + k * this.dayMs;
+      if (!this.cronDayOk(c, day)) continue;
+      for (const h of hours) {
+        const at = day + h * this.hour + c.minute * this.minute;
+        if (at > from && out.length < count) out.push(at);
+      }
+    }
+    return out;
+  }
+  utcPattern(pattern) {
+    const c = this.parseCron(pattern);
+    if (!c.ok) return null;
+    const shifts = new Set();
+    const hours = [...c.hours].map((h) => {
+      shifts.add(h - this.zoneOffset < 0 ? -1 : 0);
+      return (h - this.zoneOffset + 24) % 24;
+    });
+    const hourText = c.hourSingle ? String(hours[0]) : this.fmtSet(hours, 24);
+    const domFree = c.dom.set.size === 31;
+    const monFree = c.mon.set.size === 12;
+    const dowFree = c.dow.set.size === 7;
+    const join = (dom, dow) => [c.minute, hourText, dom, c.mon.text, dow].join(' ');
+    if (domFree && monFree && dowFree) return join(c.dom.text, c.dow.text);
+    if (shifts.size > 1) return null;
+    if (!shifts.has(-1)) return join(c.dom.text, c.dow.text);
+    if (!monFree && (domFree || !c.dow.star)) return null;
+    if (!domFree && ([...c.dom.set].some((d) => d < 2 || d > 27) || (c.dow.star && !dowFree))) return null;
+    const dom = domFree ? c.dom.text : this.fmtSet([...c.dom.set].map((d) => d - 1));
+    const dow = dowFree ? c.dow.text : this.fmtSet([...c.dow.set].map((d) => (d + 6) % 7), 7);
+    return join(dom, dow);
+  }
+  fmtSet(values, size) {
+    const list = [...new Set(values)].sort((a, b) => a - b);
+    if (size && list.length === size) return '*';
+    const parts = [];
+    for (let i = 0; i < list.length;) {
+      let j = i;
+      while (j + 1 < list.length && list[j + 1] === list[j] + 1) j += 1;
+      if (j - i >= 2) parts.push(list[i] + '-' + list[j]);
+      else for (let k = i; k <= j; k++) parts.push(String(list[k]));
+      i = j + 1;
+    }
+    return parts.join(',');
+  }
+  nextRuns(rep, at) { return this.cronRuns(rep.pattern, at - 1, 3); }
+  runLabel(ms) {
+    const year = new Date(ms).getUTCFullYear();
+    return year === new Date(this.base).getUTCFullYear() ? this.longOf(ms) : this.dayOf(ms) + ' ' + year + ' ' + this.clockOf(ms);
+  }
+  nextLine(rep, at, limit) { return 'Next: ' + this.nextRuns(rep, at).filter((x) => !limit || x <= limit).map((x) => this.runLabel(x)).join(' · '); }
+  readingOf(pattern) {
+    const s = this.shortcutOf(pattern);
+    const full = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    if (s) return 'every ' + (s.rule === 'day' || s.rule === 'weekday' ? s.rule : full[this.dayKeys.indexOf(s.rule)]) + ' ' + s.clock;
+    const c = this.parseCron(pattern);
+    if (!c.ok || !c.hourSingle || c.mon.text !== '*') return '';
+    const clock = this.pad([...c.hours][0]) + ':' + this.pad(c.minute);
+    if (c.dom.text === '*' && c.dow.text !== '*') return 'at ' + clock + ' on ' + [...c.dow.set].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((i) => this.dayNames[i]).join(', ');
+    if (c.dom.text !== '*' && c.dow.text === '*' && c.dom.set.size <= 6) return 'at ' + clock + ' on day ' + [...c.dom.set].sort((a, b) => a - b).join(', ') + ' of the month';
+    return '';
+  }
+  repeatLabel(rep) {
+    const reading = this.readingOf(rep.pattern);
+    return reading ? reading + ' · ' + rep.pattern : rep.pattern;
+  }
+  utcLine(rep) { return 'UTC pattern ' + this.utcPattern(rep.pattern); }
+  clockOf(ms) { const d = new Date(ms); return this.pad(d.getUTCHours()) + ':' + this.pad(d.getUTCMinutes()); }
+  dayOf(ms) { const d = new Date(ms); return this.dayNames[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + this.monthNames[d.getUTCMonth()]; }
+  longOf(ms) { return this.dayOf(ms) + ' ' + this.clockOf(ms); }
+  resolvedWhen(item, now) {
+    if (item.repeat) return this.repeatCommand(item.repeat);
+    const gap = this.dk(item.at) - this.dk(now);
+    const clock = this.clockOf(item.at);
+    if (gap <= 0) return clock;
+    if (gap === 1) return 'tomorrow ' + clock;
+    if (gap <= 6) return this.dayKeys[new Date(item.at).getUTCDay()] + ' ' + clock;
+    const d = new Date(item.at);
+    return d.getUTCDate() + ' ' + this.monthKeys[d.getUTCMonth()] + ' ' + clock;
+  }
+  thread(st) {
+    const sessionOf = (id) => st.sessions.find((x) => x.id === id);
+    const noop = () => {};
+    const noForm = {
+      aria: '', hasText: false, text: '', onText: noop, textId: '', textInvalid: 'false', textDescribe: '', hasTarget: false, target: '', onTarget: noop, targetId: '', targetInvalid: 'false', targetDescribe: '',
+      when: '', onWhen: noop, whenId: '', whenInvalid: 'false', whenDescribe: '', whenHint: '', hintId: '', previewId: '', facts: [], preview: [], hasError: false, error: '', errorId: '', onSubmit: noop, onStop: noop, onBlur: noop
+    };
+    const blank = {
+      isHuman: false, isDaily: false, isMarker: false, isDivider: false, isNotice: false, isSched: false, isHandoff: false, isResult: false, isApproval: false,
+      hasSender: false, sender: '', senderRest: '', planned: false, hasFooter: false, footer: '',
+      text: '', hasChipLabel: false, chipLabel: '',
+      live: false, liveText: '', hasStop: false, stopText: '', hasLink: false, linkText: '',
+      handoffCard: { path: '', lead: '', request: '', attachedLabel: '', attached: '', notAttached: '', tone2: 'off', step2Label: '', tone3: 'off', step3Label: '', hasGo: false, onGo: () => {}, goAria: '', hasSession: false, sessionHref: '', linkAria: '', hasChat: false, chatHref: '', chatBoard: '' },
+      resultCard: { hasTitle: false, title: '', text: '', notes: [], hasQ: false, question: '', links: [] },
+      approvalCard: { domId: '', label: 'Approval', asker: '', question: '', lines: [], hasReceipt: false, receipt: '', notes: [], hasButtons: false, buttons: [] },
+      scheduleCard: { showBody: true, formId: '', title: '', lines: [], hasReceipt: false, receiptId: '', receipt: '', hasForm: false, form: noForm, hasButtons: false, buttons: [] }
+    };
+    const fromState = (m) => 'From KanthorD state at ' + this.stamp(m === undefined ? st.clock : m);
+    const make = (o) => Object.assign({}, blank, o);
+    const items = st.items.map((x) => {
+      if (x.kind === 'human') return make({ isHuman: true, text: x.text, hasChipLabel: !!x.chipLabel, chipLabel: x.chipLabel ? 'To ' + x.chipLabel : '' });
+      if (x.kind === 'daily') {
+        const compacting = sessionOf('daily').state === 'compacts';
+        return make({ isDaily: true, hasSender: true, sender: 'Yumi', senderRest: this.stamp(x.time), text: x.text, hasLink: !!x.link, linkText: x.link || '', live: !!x.live, liveText: compacting ? 'Yumi compacts its context. The answer continues after it.' : 'Yumi answers now.', hasStop: !!x.stopped, stopText: 'Stopped · ' + x.stopped });
+      }
+      if (x.kind === 'marker') return make({ isMarker: true, text: x.text });
+      if (x.kind === 'divider') return make({ isDivider: true, text: x.text, hasFooter: true, footer: fromState(x.time) });
+      if (x.kind === 'notice') return make({ isNotice: true, hasSender: true, sender: 'Yumi', senderRest: this.stamp(x.time) + ' · ' + x.rest, planned: !!x.planned, text: x.text, hasFooter: true, footer: fromState(x.time) });
+      if (x.kind === 'sched') {
+        const open = x.state === 'set';
+        const sBtn = (label, fn) => ({ isButton: true, isPlain: true, isToggle: false, id: '', expanded: '', label, aria: label + ': ' + x.title + ' · ' + x.text, fn });
+        const sEdit = { isButton: true, isPlain: false, isToggle: true, id: 'editbtn-card-' + x.id, expanded: st.editId === x.id ? 'true' : 'false', label: 'Edit', aria: 'Edit: ' + x.title + ' · ' + x.text, fn: () => this.openEdit(x.id, 'card') };
+        const editing = st.editId === x.id;
+        const invalid = (name) => (st.editError && st.editField === name ? 'true' : 'false');
+        const form = editing ? {
+          aria: 'Edit the reminder for ' + this.longOf(x.at),
+          hasText: true, text: st.draft.text, onText: (e) => this.editField('text', e.target.value), textId: 'edit-what-' + x.id, textInvalid: invalid('text'), textDescribe: invalid('text') === 'true' ? 'edit-error-' + x.id : '',
+          hasTarget: false, target: '', onTarget: noop, targetId: '', targetInvalid: 'false', targetDescribe: '',
+          when: st.draft.when, onWhen: (e) => this.editField('when', e.target.value), whenId: 'edit-when-' + x.id, whenInvalid: invalid('when'),
+          whenDescribe: ['edit-hint-' + x.id, 'edit-preview-' + x.id].concat(invalid('when') === 'true' ? ['edit-error-' + x.id] : []).join(' '),
+          whenHint: 'Examples: 14:00, tomorrow 10:00, mon 09:00, every weekday 08:30, cron "30 8 * * 1-5"', hintId: 'edit-hint-' + x.id, previewId: 'edit-preview-' + x.id,
+          facts: [{ text: 'Chat ' + x.chat }, { text: 'Set by ' + x.who + ' ' + this.longOf(this.base + x.time * this.minute) }],
+          preview: st.editPreview.map((text) => ({ text })),
+          hasError: !!st.editError, error: st.editError, errorId: 'edit-error-' + x.id,
+          onSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.saveEdit(); }, onStop: () => this.stopEdit(), onBlur: (e) => this.blurEdit(e.target.id)
+        } : noForm;
+        const repeatLines = x.repeat ? [this.nextLine(x.repeat, x.at), this.utcLine(x.repeat)] : [];
+        return make({ isSched: true, hasSender: true, sender: x.who, senderRest: this.stamp(x.time) + ' · schedule', planned: true, hasFooter: true, footer: fromState(x.time), scheduleCard: { showBody: !editing, title: 'Scheduled by ' + x.who, lines: [x.title, '“' + x.text + '”', 'Chat ' + x.chat].concat(repeatLines).map((text) => ({ text })), hasReceipt: !!x.receipt, receiptId: 'receipt-card-' + x.id, receipt: x.receipt, hasForm: editing, form, formId: 'editform-card-' + x.id, hasButtons: open, buttons: open ? [sEdit, sBtn('Cancel', () => this.cancelSched(x.id))] : [] } });
+      }
+      if (x.kind === 'handoff') {
+        const s = x.sid ? sessionOf(x.sid) : null;
+        const live = !!s && this.busy(s) && !x.end;
+        let step2 = 'Worked';
+        let tone2 = 'on';
+        let go = false;
+        if (x.end === 'notstarted') { step2 = 'Works'; tone2 = 'off'; }
+        else if (x.chat) step2 = 'Picked up';
+        else if (live && s.state === 'waits') { step2 = 'Waits for you'; go = true; }
+        else if (live) step2 = 'Works ' + this.mss(s.sec);
+        const t = x.endTime ? this.stamp(x.endTime) : '';
+        let step3 = 'No result yet';
+        let tone3 = 'off';
+        if (x.end === 'result') { step3 = 'Result · ' + t; tone3 = 'on'; }
+        else if (x.end === 'stopped') { step3 = 'Stopped · ' + t; tone3 = 'warn'; }
+        else if (x.end === 'failed') { step3 = 'Failed · ' + t; tone3 = 'warn'; }
+        else if (x.end === 'notstarted') { step3 = 'Not started · ' + t; tone3 = 'warn'; }
+        return make({ isHandoff: true, hasSender: true, sender: 'Yumi', senderRest: this.stamp(x.time) + ' · handoff', planned: true, hasFooter: true, footer: fromState(x.time), handoffCard: { lead: x.from ? 'From ' + x.from + ' to' : 'To', path: x.to, notAttached: x.not, request: x.request, attachedLabel: x.attachedLabel || 'Daily attached', attached: x.attached, tone2, tone3, step2Label: step2, step3Label: step3, hasGo: go, onGo: () => this.goApproval(x.sid), goAria: 'Go to the approval of ' + (s ? this.label(s) : ''), hasSession: !!s && x.end !== 'notstarted', sessionHref: s ? this.sessionHref(s, x.end === 'stopped' || x.end === 'failed' ? x.end : '') : '', hasChat: !!x.chat, chatHref: x.chat ? this.chatTarget(x.chat).href : '', chatBoard: x.chat ? this.chatTarget(x.chat).board : '', linkAria: x.chat ? 'Open the chat ' + x.to.split(' › ')[1] : s ? 'Open the session of ' + this.label(s) : '' } });
+      }
+      if (x.kind === 'result') {
+        const s = x.sid ? sessionOf(x.sid) : null;
+        const name = s ? this.label(s) : this.agents[x.agent].name;
+        const t = this.stamp(x.time);
+        const base = { isResult: true, hasSender: true, planned: true };
+        const to = x.to || 'Yumi';
+        const byAgent = !!x.callerSid;
+        if (x.end === 'completed') {
+          return make(Object.assign(base, { sender: 'Yumi', senderRest: t + ' · result from ' + name, resultCard: {
+            hasTitle: false, title: '', text: x.text,
+            notes: [{ text: byAgent ? to + ' gets the end state, not this text. It can read the text in its next run.' : 'Yumi reads this text only when you ask about it.' }].concat(byAgent ? [{ text: 'Open ' + to + ' to start that run.' }] : []),
+            hasQ: false, question: '',
+            links: [{ isChat: false, isSession: true, isPlain: false, href: this.sessionHref(s, ''), board: '', aria: 'Open the session of ' + name, text: 'Open the session', primary: true }].concat(byAgent ? [{ isChat: false, isSession: true, isPlain: false, href: 'AgentSession.dc.html?scenario=caller&from=DailyAgents.dc.html', board: '', aria: 'Open ' + to, text: 'Open ' + to, primary: false }] : [])
+          } }));
+        }
+        const kinds = {
+          stopped: { title: 'Stopped · ' + t, body: name + ' gave no result. Open the session to send a new message.' },
+          failed: { title: 'Failed · ' + t, body: name + ' ended with an error. The session page shows the error.' },
+          notstarted: { title: 'Not started · ' + t, body: 'The model runtime refused the configuration of ' + this.agents[x.agent].name.split(' · ')[1] + '. Open the agent page.' }
+        }[x.end];
+        const started = x.end !== 'notstarted';
+        return make(Object.assign(base, { sender: 'Yumi', senderRest: t + ' · result from ' + name, hasFooter: true, footer: fromState(x.time), resultCard: {
+          hasTitle: true, title: kinds.title, text: kinds.body, notes: [], hasQ: false, question: '',
+          links: [started ? { isChat: false, isSession: true, isPlain: false, href: this.sessionHref(s, x.end), board: '', aria: 'Open the session of ' + name, text: 'Open the session', primary: true } : { isChat: false, isSession: false, isPlain: true, href: '#', board: '', aria: 'Open the agent page', text: 'Open the agent page', primary: true }]
+        } }));
+      }
+      return make(this.approvalCard(st, st.approvals.find((a) => a.id === x.aid)));
+    });
+    const approvals = st.approvals.filter((a) => !a.decision).map((a) => make(this.approvalCard(st, a)));
+    return items.concat(approvals);
+  }
+  approvalCard(st, a) {
+    const spec = this.approvalSpec(st, a);
+    const done = !!a.decision;
+    const r = done ? this.receiptOf(st, a) : { receipt: '', notes: [] };
+    const btn = (label, act, primary) => ({ id: act === 'approve' ? 'approve-' + a.id : 'act-' + act + '-' + a.id, label, aria: label + ': ' + spec.who + ' asks', fn: () => this.decide(a.id, act), primary: !!primary });
+    const buttons = a.kind === 'handoff' ? [btn('Approve', 'approve', true), btn('Edit the request', 'edit', false), btn('Reject', 'reject', false)] : [btn('Approve', 'approve', true), btn('Reject', 'reject', false)];
+    return ({ isApproval: true, hasSender: true, sender: 'Yumi', senderRest: this.stamp(a.time) + ' · approval', planned: true, hasFooter: true, footer: 'From KanthorD state at ' + this.stamp(a.time), approvalCard: { domId: 'approval-' + a.id, label: 'Approval', asker: spec.asker, question: spec.question, lines: spec.lines.map((text) => ({ text })), hasReceipt: done, receipt: r.receipt, notes: r.notes.map((text) => ({ text })), hasButtons: !done, buttons } });
+  }
+  needRows(st) {
+    return st.approvals.filter((a) => !a.decision || a.how === 'human').map((a) => {
+      const spec = this.approvalSpec(st, a);
+      const s = st.sessions.find((x) => x.id === a.sid);
+      const done = !!a.decision;
+      const short = this.shortName(s);
+      const btn = (label, act, primary) => ({ label, aria: label + ': ' + spec.who + ' asks', fn: () => this.decide(a.id, act), style: 'min-height:36px;padding:0 14px;border-radius:8px;' + (primary ? 'border:0;background:#1f6f5c;color:#fff;font-weight:500' : 'border:1px solid #d9ded9;background:#fff;color:#1d2421') });
+      return {
+        badge: 'Approval · ' + short,
+        title: spec.title,
+        sub: (s.id === 'daily' ? 'Daily' : 'Daily › ' + this.label(s)) + ' · since ' + this.stamp(a.time),
+        holds: 'Holds the run of ' + spec.who,
+        hasButtons: !done,
+        buttons: [btn('Approve', 'approve', true), btn('Reject', 'reject', false)],
+        hasReceipt: done,
+        receipt: done ? this.receiptOf(st, a).receipt : ''
+      };
+    });
+  }
+  pickGroups(st) {
+    const frag = st.input.slice(1).trim().toLowerCase();
+    const match = (text) => !frag || text.toLowerCase().includes(frag);
+    const row = (label, desc, note, disabled, pick) => ({ label, desc, hasNote: !!note, note, disabled: disabled ? 'true' : 'false', pick });
+    const agents = [];
+    if (match(this.agents.re.name)) agents.push(row(this.agents.re.name, 'new session · reads and judges, changes no file', '', false, () => this.pickChip({ kind: 'agent', key: 're', label: this.agents.re.name })));
+    if (match(this.agents.swe.name)) agents.push(row(this.agents.swe.name, 'new session · works in its own directory', 'Engineer joins after the tool sandbox of the Workbench.', true, () => {}));
+    const chats = this.chats.filter((c) => match(c.name) || match(c.block)).map((c) => row(c.name, c.block, '', false, () => this.pickChip({ kind: 'chat', key: c.key, label: c.name })));
+    const groups = [];
+    const room = 8;
+    if (agents.length) groups.push({ title: 'Agents', rows: agents.slice(0, room) });
+    const left = room - agents.length;
+    if (chats.length && left > 0) groups.push({ title: 'Chats', rows: chats.slice(0, left) });
+    return groups;
+  }
+  renderVals() {
+    const s = this.state;
+    const d = s.sessions[0];
+    const invoked = s.sessions.slice(1).filter((x) => this.busy(x));
+    const shown = invoked.slice(0, 3);
+    const rest = invoked.slice(3);
+    const chips = [this.buildChip(s, d, 'strip')].concat(shown.map((x) => this.buildChip(s, x, 'strip')));
+    const needs = this.needsCount(s);
+    const pill = (on) => 'min-height:36px;padding:0 12px;border-radius:18px;border:1px solid ' + (on ? '#1f6f5c;background:#1f6f5c;color:#fff' : '#d9ded9;background:#fff;color:#1d2421');
+    const hasChip = !!s.chip;
+    const reason = this.sendReason(s, hasChip);
+    const sendOff = !hasChip && this.busy(d);
+    const sendBase = 'min-height:40px;padding:0 16px;border-radius:8px;';
+    const needRows = this.needRows(s);
+    const menu = s.input.startsWith('/') && !/\s/.test(s.input) && !s.popClosed;
+    const groups = !hasChip && s.input.startsWith('@') && !s.popClosed ? this.pickGroups(s) : null;
+    return {
+      onOutside: (e) => this.onOutside(e),
+      strip: {
+        chips,
+        hasMore: rest.length > 0,
+        moreLabel: '+' + rest.length,
+        moreAria: rest.length + ' more agents',
+        moreExpanded: s.moreOpen ? 'true' : 'false',
+        moreOpen: s.moreOpen,
+        moreId: 'morelist',
+        onMore: () => this.toggleMore(),
+        moreRows: rest.map((x) => ({ text: this.chipText(x), sessionHref: this.sessionHref(x, ''), sessionAria: 'Open the session of ' + this.label(x), stopAria: 'Stop ' + this.label(x), onStop: () => this.stopSession(x.id) }))
+      },
+      pillLabel: 'Needs you · ' + needs,
+      pillExpanded: s.needsOpen ? 'true' : 'false',
+      onPill: () => (this.state.needsOpen ? this.closeNeeds() : this.openNeeds()),
+      needsOpen: s.needsOpen,
+      onNeedsClose: () => this.closeNeeds(),
+      hasNeedRows: needRows.length > 0,
+      needRows,
+      projectRows: ['Acme Platform · 9 · Data export 1, Passkey sign-in 7, No feature 1', 'Acme Mobile · 3 · Crash triage 2, iOS release train 1', 'KanthorD · 1 · Worker V3 build 1', 'Bakery client · 0'].map((text) => ({ text })),
+      needsOther: 'The items and their actions are in Needs you on the Main board.',
+      scenarios: this.scenarioList.map((o) => ({ name: o.name, pressed: s.scenario === o.key ? 'true' : 'false', style: pill(s.scenario === o.key), pick: () => this.pickScenario(o.key) })),
+      hasSubs: s.scenario === 'chip',
+      subs: this.subList.map((o) => ({ name: o.name, pressed: s.sub === o.key ? 'true' : 'false', style: pill(s.sub === o.key), pick: () => this.pickSub(o.key) })),
+      note: this.notes[s.scenario],
+      controls: this.controlList(s),
+      thread: this.thread(s),
+      showMenu: menu,
+      menuRows: this.menu.map((m) => ({ cmd: m.cmd, args: m.args, desc: m.desc, planned: m.planned, pick: () => this.setState({ input: m.cmd + ' ', popClosed: false }) })),
+      menuFoot: '@ sends work to a chat or an agent · Needs you is in the header',
+      showPicker: !!groups,
+      picker: { groups: groups || [], empty: !!groups && groups.length === 0 },
+      showReason: reason !== '',
+      reasonText: reason,
+      hasChip,
+      chipLabel: hasChip ? s.chip.label : '',
+      chipRemoveAria: hasChip ? 'Remove ' + s.chip.label : '',
+      onChipRemove: () => this.removeChip(),
+      input: s.input,
+      placeholder: hasChip ? 'Write the request for ' + s.chip.label : 'Message Daily · / for commands · @ to hand off to a chat or an agent',
+      onInput: (e) => this.setState({ input: e.target.value, popClosed: false }),
+      onKey: (e) => this.onKey(e),
+      dailyBusy: this.busy(d),
+      onStopDaily: () => this.stopDaily(),
+      sendOff: sendOff ? 'true' : 'false',
+      sendDesc: sendOff ? 'sendreason' : '',
+      sendStyle: sendBase + (sendOff ? 'border:1px solid #d9ded9;background:#eef1ee;color:#8a948e' : 'border:0;background:#1f6f5c;color:#fff;font-weight:500'),
+      onSubmit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.submit(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
